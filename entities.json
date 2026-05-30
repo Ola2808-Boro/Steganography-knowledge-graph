@@ -1,0 +1,16 @@
+{
+  "Publication_Date": "publication date, date published, year of publication",
+  "Author_Name": "author names, authors, researchers",
+  "Affiliation": "affiliation, department, university, laboratory, institute, company",
+  "Article_Title": "article title, paper title, title",
+  "Method_Architecture": "architecture, encoder, decoder, discriminator, key module, encryption module, mapping module, network structure",
+  "Modality": "image, audio, video, text",
+  "Steganographic_Domain": "spatial domain, frequency domain, latent space, pixel domain, transform domain",
+  "Dataset_Name": "dataset, datasets, benchmark, training set, test set, validation set",
+  "Imperceptibility_Metrics": "PSNR, SSIM, LPIPS, imperceptibility, visual quality",
+  "Extraction_Accuracy": "extraction accuracy, recovery accuracy, decoding accuracy, BER, bit error rate",
+  "Steganalysis_Resistance": "steganalysis resistance, detector accuracy, detection rate, AUC, detectability",
+  "Limitations": "limitations, weakness, drawback, challenge, constraint, failure case",
+  "Strengths": "strengths, advantage, benefit, contribution, improvement",
+  "DOI": "DOI, digital object identifier"
+}
