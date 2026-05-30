@@ -1,0 +1,893 @@
+Article
+An Adaptive JPEG Steganography Algorithm Based on the
+UT-GAN Model
+LinaTan1,YiLi1,YanZeng2,*andPengChen1
+1 SchoolofComputerScience,HunanUniversityofTechnologyandBusiness,Changsha410205,China;
+2338@hutb.edu.cn(L.T.);ly250488@163.com(Y.L.);chenpeng217@foxmail.com(P.C.)
+2 SchoolofAdvancedInterdisciplinaryStudies,HunanUniversityofTechnologyandBusiness,
+Changsha410205,China
+* Correspondence:2345@hutb.edu.cn
+Abstract
+Adversarialexamplesposeseverechallengestoinformationsecurity,astheirimpactsdirectly
+extendtosteganographyandsteganalysistechnologies. Thisscenario,inturn,hasfurther
+spurredtheresearchandapplicationofadversarialsteganography.Inresponse,wepropose
+anoveladversarialembeddingschemerootedinahybrid,partiallydata-drivenapproach.
+The proposed scheme first leverages an adversarial neural network (UT-GAN, Universal
+TransformGenerativeAdversarialNetwork)togeneratestegoimagesasapreprocessing
+step.Subsequently,itdynamicallyadjuststhecostfunctionwiththeaidofaDCTR(Discrete
+CosineTransformResidual)-basedgradientcalculatortooptimizetheimages,ensuringthat
+thefinaladversarialimagescanresistdetectionbysteganalysistools. Theencoderinthis
+scheme adopts a unique architecture, where its internal parameters are determined by a
+partiallydata-drivenmechanism.Thisdesignnotonlyenhancesthecapabilityoftraditional
+steganographyschemestocounteradvancedsteganalysistechnologiesbutalsoeffectively
+reducesthecomputationaloverheadduringstegoimagegeneration.
+Keywords: adversarialsteganography;gradientcalculator;steganalysis
+1. Introduction
+AcademicEditor:ChunpingLi
+Steganographyisatechnologythathidesconfidentialdigitalinformationincarrier
+Received:29July2025 mediainanimperceptibleway.Inrecentyears,moststeganographymethodshaveadopted
+Revised:1October2025
+aframeworkcenteredaroundminimizingdistortion[1]. Withinthisparadigm,theprecise
+Accepted:8October2025
+formulationofembeddingcostisessential,asitquantifiesthelevelofalterationorimpair-
+Published:15October2025
+mentintroducedwhenconcealingdatawithinfundamentalunitsoftheimage,including
+Citation: Tan,L.;Li,Y.;Zeng,Y.;
+pixelsordiscretecosinetransform(DCT)coefficients. Typically,regionswithcomplexim-
+Chen,P.AnAdaptiveJPEG
+agetexturesareassignedhigherembeddingcosts,whilethosewithsimpleandflattextures
+SteganographyAlgorithmBasedon
+theUT-GANModel.Electronics2025, incurlowercosts. Thesespatiallyvaryingembeddingcostshaveasignificantimpactonthe
+14,4046. https://doi.org/10.3390/ securityperformanceofimagesteganographymethods. Oncetheembedcostsaredefined,
+electronics14204046 theSyndromeTrellisCodes(STC)[2]canbeusedtoembedsecretmessages, aimingto
+Copyright:©2025bytheauthors. minimizethetotalembeddingcost. Overtheyears,numerousconventionalsteganographic
+LicenseeMDPI,Basel,Switzerland. techniqueshavebeenintroduced,includingHUGO,WOW,HILL,S-UNIWARD,MiPOD,
+Thisarticleisanopenaccessarticle and CMD [3–8]. To illustrate, WOW employs directional high-pass filters to establish
+distributedunderthetermsand
+spatialadditivedistortion,whereasHILLdesignscustomizedfiltersetstobettermanage
+conditionsoftheCreativeCommons
+thedispersionofdistortionsinareaswithcomplextextures.
+Attribution(CCBY)license
+Incontrast,steganalysisfocusesondetectingstegoimagesthatmaycarryconcealed
+(https://creativecommons.org/
+licenses/by/4.0/). data. Classical detection approaches, like SPAM [9] and SRM [10], commonly convert
+Electronics2025,14,4046 https://doi.org/10.3390/electronics14204046
+Electronics2025,14,4046 2of18
+inputimagesintomultipleresidualdomainsandderivehigh-dimensionalstatistical[11]
+attributestoidentifyalterationscausedbysteganographicoperations.Morerecently,convo-
+lutionalneuralnetwork(CNN)-basedsteganalysistechniques[12],includingXu-Net[13],
+Yedrouj-Net[14],SRNet[15],andCovNet[16],havedemonstratedsubstantialadvance-
+mentscomparedtoconventionalmethods. Steganographyandsteganalysiscomplement
+eachother,engagedinacontinuoustechnologicalarmsrace. Whileconventionalfeature-
+basedsteganalyzers(e.g.,DCTR)exhibitlimitationsinhandlingadversarialembeddings
+duetotheirnon-end-to-endarchitectureandmanuallydesignedfeatures,recentstudies
+haveattemptedtoadaptthemtoadversarialenvironmentsbyincorporatingadvanced
+trainingstrategiesorhybridframeworks.Recentadvanceshaveshownthatneuralnetwork
+modelsmimickingfeature-basedsteganalyzersofferaneffectivesolutiontothislimitation.
+Researchershaverecentlyproposedsomedeeplearning-basedsteganographymeth-
+ods, mainly categorized into adversarial attack-based [17–22] and GAN-based [23–25]
+approaches. DrawinginspirationfromtheFastGradientSignMethod[6], anumberof
+adversarial attack-driven techniques—including adva-emb [17], JS-IAE [18], MAE [19],
+minmaxstrategy [26], and Back-pack [27,28] —have been developed to optimize initial
+embeddingcoststhroughtheuseofpretrainedconvolutionalneuralnetworksteganalyzers.
+Earlystudiesonsteganographiccostfunctionsalsolaidafoundationforthesemethods.
+Theadventofgenerativeartificialintelligencehascatalyzedtheemergenceofanentirely
+newparadigm. DBS[29]representsafundamentalshifttowardagenerativeframework,
+whereinsecretinformationisembeddedbyconditioningthedenoisingprocessofadiffu-
+sionmodeltodirectlysynthesizeaphotorealisticstegoimageconcealingtheembedded
+data,ratherthanmodifyingapre-existingcovermedium.
+However,althoughtheseadversarialandgenerativeapproachesincorporateadvanced
+steganographiccostfunctionsanddeeplearning-baseddetectors,theyhavenotyetdemon-
+strated substantial performance improvements over conventional steganography tech-
+niques in terms of empirical security. With the emergence of GANs, researchers have
+startedintegratingthemintoimagesteganographytoseekbreakthroughs. Asapioneering
+workinthisfield,ASDL-GANpioneeredtheintegrationofgenerativeadversarialnetworks
+into the domain of image steganography, yet its security performance still lags behind
+traditionalmethodssuchasHILL[30]. Recentadvancesinsteganalysismetrics[31]further
+validatethisperformancegap. UT-GANimprovesonASDL-GAN[24]toachievesignifi-
+cantperformancegainsovertraditionalsteganographymethods,despitesharingthesame
+end-to-end,data-drivenparadigm.
+This paper presents a novel adversarial embedding scheme based on steganalysis
+features,whichemploysahybrid(partiallydata-driven)approach. WhiletheUT-GAN
+networkusedforpreprocessingistrainedinadata-drivenmanner,thecoreadversarialgra-
+dientgenerationmechanism—i.e.,thegradientcalculator—operatesinanon-data-driven
+fashion. Specifically,thelinearmapperwithinthegradientcalculatorderivesitsinternal
+parametersbysolvingequationsystemsbuiltfromindividualcover–stegopairs,instead
+oftrainingonlarge-scaledatasets. Thisstructurereducesthedependencyonvoluminous
+data,enhancestheresistancetosteganalyticdetection,andstrengthensadversarialstego
+imagesbyminimizingtheirfeature-spacedivergencefromcoverimages,asquantifiedby
+theNN-DCTRmetric. Thekeycontributionsofthisstudyareoutlinedbelow.
+• Combining non-data-driven gradient generation with UT-GAN preprocessing, the
+scheme reduces reliance on datasets and enhances the robustness of adversarial
+stegoimages.
+• Presenting a new gradient calculator that computes adversarial gradients in place
+of steganalyzers based on deep learning. The gradient calculator is tailored to
+Electronics2025,14,4046 3of18
+DCTR steganalysis, serving as an approximate neural network for the extraction
+ofstegofeatures.
+• Striking a balance between security and implementation efficiency. The UT-GAN
+adversarialframeworkisutilizedtogenerateadversarialstegoimages. Toachieve
+optimalresults,theembeddingcostfunctionisiterativelyrefinedthroughtheuseof
+anembeddingsimulator.
+2. RelatedWork
+Withtheswiftadvancementofdeeplearningmethodologies,itsapplicationshavesig-
+nificantlyexpanded,therebypropellingthedevelopmentofimagesteganography.Recently,
+theapplicationofadversarialattackstoimagesteganographyhasemergedasafocusof
+interest, stemming from similarities in technical implementation to adversarial sample
+generation. UsingtheFastSparseSymbolMethod,Zhangetal.[21]suggestedcreating
+adversarialexamplesfromcoverimages,whichcomplicatesthetaskforsteganalyzersto
+distinguish between cover and secret images. Zhou et al. [23] introduced a framework
+forefficientlygeneratinglarge-scaleadversarialcoverimagesbytrainingageneratorto
+convertcoverimagesintoadversarialsamplesviasimpleforwardpropagation,whichare
+subsequentlyusedforsteganography. Whiletheseapproacheshaveincorporatedadver-
+sarialattacktechniquesintoimagesteganography,theymainlyfocusonconvertingcover
+imagesintoadversarialsamplesratherthanachievingend-to-endimagesteganography.
+AdvSGAN[32],inspiredbytheadversarialperturbationgenerationmodelknownas
+AdvGAN,employsadeepneuralnetworkarchitecturewithaconstrainedneuralencoder
+toadvanceimagesteganographylearningframeworks. Thearchitectureintegratestwo
+adversarial components: a discriminator co-trained with the encoder, and a pretrained
+targetmodel. Theycollaborativelydevelopthesteganographyfromfirstprinciples. Mir-
+roringtheadversarialtrainingdynamicbetweengeneratorsanddiscriminatorsinGANs,
+steganographyandsteganalysisexhibitmutualimprovement. Thiscollaborativedynamic
+hasdriventhebroadadoptionofGANframeworksincontemporarysteganographyto
+strengthensecurity. Next,wepresentabriefsummaryofASDL-GANandUT-GAN.
+EarlystudiespioneeredtheintegrationofGANsintosteganography. Forexample,
+oneframework[33]incorporatesaKirchhoff–Volterra(KV)high-passfilterkernelintothe
+embeddingprocess,withthekerneldefinedbasedonsteganographicdistortioncriteria.
+TheKVkernelisexpressedas
+ 
+−1 2 −2 2 −1
+ 2 −6 8 −6 2 
+ 
+K =  −2 8 −12 8 −2  (1)
+kv  
+ 
+ 2 −6 8 −6 2 
+−1 2 −2 2 −1
+Thisframeworkadjustsprobabilitymappingsforthebackpropagationprocesswithin
+theGANstructure. Thegenerator’slossfunctiondirectlyinfluencesthediscriminator’s
+decision-makinglogic. Nevertheless,ASDL-GAN’ssecurityperformancestilllagsbehind
+methods like those proposed in [34], which adopts a more optimized architecture for
+steganographicembedding.
+Furthermore, a trainable Double-Tanh function was developed to replace the TES
+subnetasanembeddingsimulator. Thismodificationeliminatestheneedforpretraining
+andsignificantlyreducescomputationaloverhead. Intermsofsecurityperformance,when
+facingdetectionbyadvancedsteganalyzerssuchasSRMandmaxSRMD2,UT-GAN’serror
+rateisapproximately0.16%lowerthanthatofASDL-GAN,indicatingstrongerresistance
+todetection. Intermsofadaptability,UT-GANcanbetterlearncontent-adaptivefeatures
+Electronics2025,14,4046 4of18
+duringtraining: complextextureregionsinimageshavehigherembeddingprobabilities,
+meaningsecretmessagescanbeembeddedmoreeffectivelyandsecurelyinareaslesslikely
+toattractsteganalyticattention. ThischaracteristicmakesUT-GANmoreeffectiveinprac-
+ticalapplications,suchasscenarioswhereinformationconcealmentmustbemaintained
+whilepreservingtheintegrityofthecarrierimage. Giventheseoutstandingperformance
+improvements,UT-GANwasselectedastheadversarialnetworkmodelinthisstudy.
+3. ProposedApproach
+3.1. OptimalSelectionofCompliantStegoImages
+DerivedfromtheFastGradientSign(FGS)technique[35],theADV-EMBapproach
+servesasasignificantframeworkforproducingadversarialsamplesextensivelyutilized
+in tasks related to image classification. FGS operates by applying subtle perturbations
+to input data, generating adversarial instances that deceive neural network models—
+including convolutional neural networks (CNNs)—into producing erroneous outputs,
+into misclassifying images. Its application, for instance, entails creating an adversarial
+exampleKthatcancauseaCNNtoincorrectlycategorizeanimageXasthewronglabely,
+despiteminimalperturbations.
+However, the FGS technique requires adaptation for adversarial embedding tasks,
+especiallywhenalteringthesteganographiccontent. Thekeyadaptationinvolvesregulat-
+ingsteganographicmodificationsbasedonthesignofadversarialgradients,implemented
+through±1costadjustments. TheprimarygoalofADV-EMBistosynthesizeastegoimage
+ZfromacoverimageCcapableofmisleadingaconvolutionalneuralnetwork(CNN)-based
+steganalysissystem.
+Firstly,thissectioncomparesADV-EMB[36]withtheproposedadversarialembed-
+dingschemeSE,highlightingtheirsharednon-data-drivennatureandtwokeydifferences.
+Thefirstliesintheadversarialmodelemployedintheirdesign;thesecondrelatestothe
+criteriaforselectingoptimalsamples. SEutilizesagradientcalculator,whileADV-EMB
+employs a CNN-based steganalysis model. It serves as a form of steganalysis despite
+not being used explicitly for such purposes. Its architecture comprises NN-DCTR as a
+featureextractorandalinearmapperasaclassifier,inspiredbyfeature-basedsteganalysis
+toeliminatedatasetdependency. TheinternalweightsofNN-DCTRaremanuallycon-
+figuredbasedonDCTRsettings,whilethoseofthelinearmapperadaptdynamicallyto
+theprocessedcover–stegopair. DCTRwasselectedforitsbalanceoflowcomputational
+complexityandadequatedetectability. AlternativefeatureextractorslikeGFR[37]and
+PHARM[38],couldalsoimplementthegradientcalculator,althoughatahighercompu-
+tationalcost. Furthermore,thetransferabilityofadversarialexamplesfurtherimproves
+robustnessagainstdiversesteganalysissystems. Despitebeinganempiricallydesigned
+adversary, the gradient calculator significantly strengthens the anti-detection ability of
+traditionalfeature-basedsteganographicmethods.
+Secondly,thecriteriaforoptimalsampleselectiondifferbetweenSEandADV-EMB.
+ADV-EMB’s security performance is directly governed by adjustment cost parameters
+throughatwo-phaseprocess: (1)generatingmultipleadversarialstegoimageswithvary-
+ingadjustmentcosts,and(2)selectingtheoptimalsamplethatsimultaneouslymaximizes
+adversarialdeceptionwhileminimizingadjustmentcosts. Thisselectionprocessisillus-
+tratedinFigure1,wheretheoptimalsampleischosentobeascloseaspossibletocover
+imageC.AsdepictedinFigure1a,amongcandidatestegoimages(e.g.,Z1,Z2,andZ3),Z1
+ischosenastheoptimaloutputZbecauseitresideswithintheadversarialcamouflagere-
+gion(ensuringmisclassification)whilemaintainingtheclosestproximitytothehyperplane
+(minimizingadjustmentcosts).
+Electronics2025,14,4046 5of18
+(a) (b)
+Figure1. Comparisonofsampleselectioncriteriafor(a)ADV-EMBand(b)SE.Inthefigures,the
+orangeandlightblueareasrepresentthefeaturespacesofcoverandstegoimages, respectively.
+LabelsC,S,G,Z1,Z2,andZ3correspondtothecoverimage,stegoimage,selectionguidance,and
+candidatestegoimages.Dashedlinesillustratethedistancefromthecandidatestokeyelements(e.g.,
+coverimageCortheclass-separatinghyperplane).
+By contrast, SE uses universal selection criteria instead of relying on steganalyzer-
+specificknowledgeordataset-dependentparameters. SE’scriteriafocusonminimizingthe
+feature–spacedistancebetweenstegoandcoverimages. Specifically,theweightsofthe
+linearmapperinSEarecomputedusingindividualcover–stegoimages. Amongcandidate
+stego images (Z1, Z2, and Z3), Z1 is selected as it minimizes ||Z-C||, adhering to the
+statisticalprinciplethatdistributionproximitycorrelateswithhigherlikelihood.
+AsummaryofthekeydifferencesbetweenADV-EMBandSEisprovidedinTable1.
+Table1.ComparisonbetweenADV-EMBandSE.
+Aspect ADV-EMB SE(Proposed)
+Adversarialmodel CNN-basedsteganalyzer Gradientcalculator
+Datadependency Dataset-specific Non-data-driven
+Selectioncriterion Minimizecost Minimizecover–stegodistance
+Gradientsource PretrainedCNN Feature-based(DCTR-inspired)
+Transferability Limitedtoknownmodels High(generalizable)
+Trainingoverhead High(requireslabeleddata) Low(nodatasettraining)
+WhilethearchitecturalandmethodologicaldistinctionsbetweenADV-EMBandSE
+areclearlyoutlinedinTable1andtheprecedingdiscussion,itisimportanttoaddressthe
+absenceofdirectexperimentalcomparisonbetweenthetwoapproaches. Thisomission
+stemsprimarilyfrompracticalimplementationchallengesratherthanconceptualoversight.
+The original ADV-EMB publication presents a theoretical framework for adversar-
+ial embedding but does not provide a complete, reproducible implementation with
+specified hyperparameters and adjustment strategies. This lack of standardized im-
+plementation makes a fair and consistent comparison problematic, as results could be
+significantly influenced by implementation-specific choices rather than fundamental
+methodologicaldifferences.
+Toalleviatethislimitation,whilestillbeingabletoprovideameaningfulperformance
+context,thefollowingmeasuresweretaken.
+• IndirectPerformanceBenchmarking: ThesecurityperformanceofourSEmethodis
+thoroughlyevaluatedagainstacomprehensivesuiteofmodernsteganalyzers(DCTR,
+Electronics2025,14,4046 6of18
+SRM, GFR, XuNet, SRNet, CovNet) in Section 4. The consistently high error rates
+(P)achievedacrossthesediversedetectorsdemonstrateSE’srobustanti-detection
+e
+capability,whichconceptuallysurpassesthesecuritylevelanticipatedfromtheADV-
+EMBframeworkgivenitsdataset-dependentnature.
+• Theoretical Superiority Validation: The fundamental advantages of SE’s design—
+particularlyitsnon-data-drivengradientcalculatoranduniversalselectioncriterion—
+providetheoreticalgroundingforitssuperiorgeneralizabilityandrobustnesscom-
+paredtoADV-EMB’smodel-specificapproach.
+• Future Comparative Commitment: We acknowledge the value of empirical com-
+parisonandcommittoconductingacomprehensiveexperimentalanalysisagainst
+ADV-EMBinsubsequentwork,pendingthedevelopmentofastandardizedimple-
+mentationbenchmark.
+Thismulti-facetedapproachensuresarigorousevaluationofSE’scapabilitieswhile
+maintainingscientificintegrityintheabsenceofdirectlycomparablebenchmarks.
+3.2. GradientCalculator
+Thegradientcalculatorisdesignedasafunctionthatmapsimagestofeaturevectors.
+ByintegratingNN-DCTRwithalinearmapper,itgeneratesgradientsthatarebothadver-
+sarialandstructuredtochallengesteganalyticmodelsthatrelyonfrequency-basedpatterns
+or spatial anomalies. Specifically, fNNDCTR : {−1023,−1022,...,1024}H∗W → R1∗8000.
+Thelinearmapperthenfurthermapsthesevectorstoscalars,i.e.,R(1∗8000) → R.Figure2
+illustratestheprocessofconstructingthegradientcalculator. Initially, fNNDCTR(C)and
+fNNDCTR(S) areextractedfromCandS,respectively. Subsequently, theweightsofthe
+linearmapperarecomputedusing fNNDCTR(C)and fNNDCTR(S).
+Figure2. ArchitectureDiagramofGradientCalculator. Thebluearrowsrepresentthedataflow.
+Theyellowandorangeblockscorrespondtotheinputmodules(SandC,respectively).Thewhite
+boxes(e.g., (NNDCTR, gradientcalculator, linearmapper)representoperationunits. Theterms
+fNNDCTR(c)and fNNDCTR(s)denoteintermediateresults.
+3.3. NN-DCTR
+NN-DCTRisaneuralnetwork-basedapproximationofDCTR(DiscreteCosineTrans-
+formRepresentation),designedtobefullydifferentiable,whichallowsforthecalculation
+ofadversarialgradients. EachoperationinNN-DCTRmirrorsorapproximatesacorre-
+spondingoperationinDCTR,ensuringalignmentwiththecoreprocessingstepsofthe
+original DCTR method. NN-DCTR replicates the structure of DCTR through five core
+operations,eachofwhichalignswithitsDCTRcounterpart,maintainingconsistencyin
+Electronics2025,14,4046 7of18
+featureextractionwhileenablingdifferentiability. Figure3illustratestheblockdiagram
+ofNN-DCTR.
+Figure3.ArchitectureDiagramofNN-DCTR.Thediagramemploysthefollowingconventions:blue
+arrowsrepresentthemaindataflow;greenarrowsindicateauxiliarydatatransfer.Thekeyelements
+aredenotedas:X(Inputdata),IDCT(InverseDiscreteCosineTransform),W(Intermediatematrix,
+definedas(ATXA)),and(x) (convolution/correlationoperation). Tealandorangeboxessignify
+operationmodulesandahighlightedinput,respectively.Here,the8×8dimensionisspecifiedfor
+thecoredataobjectsinvolvedinIDCTprocessing.
+Step1: 8×8BlockIDCT
+ThisstepmirrorsthetransformationprocedureutilizedinDCTR,whereinthematrix
+ofDCTcoefficients,denotedasX,isinverselytransformedtoproduceacorresponding
+spatialdomainrepresentation,designatedasW.Ignoringdirectcurrentbiasanddequan-
+tization,Equation(2)definesthefunctionforthe8×8DiscreteCosineTransformblock
+transformation.
+∑
+7
+∑
+7 (cid:20)(2i+1)uπ (cid:21) (cid:20)(2j+1)vπ (cid:21)
+w = c x cos cos (2)
+i,j u,v
+16 16
+u=0v=0
+wherex representstheelementsofthe8×8blockDCTcoefficientmatrixX ,andw
+u,v 8 i,j
+denotestheelementsofthe8×8spatialmatrixW .Parameterc,determinedbyEquation(3),
+8
+definesaconstantvalue. (cid:40) √
+2, u =0
+c(u) = 4 (3)
+1, u ̸=0
+2
+ThistranslationclarifiesthemathematicalprocessoftransformingDCTcoefficients
+intospatialdomainmatriceswithinthecontextofDCTR.
+SincetheinverseDiscreteCosineTransformoperatesondiscrete8×8blocksinde-
+pendently within the DCT coefficient matrix X, it is particularly suitable for designing
+adversarialgradients. Thegradientofeach8×8blockintheDCTcoefficientmatrixXis
+denotedas ∂J ,witheachelementrepresentedby ∂J . Similarly,thespatialmatrixW
+∂X8 ∂xuv 8
+hasitsgradientrepresentedas
+∂J
+,withindividualelementsdenotedas
+∂J
+. Accordingto
+∂W8 ∂wij
+thechainruleofdifferentiation,
+∂J
+canbederivedfromEquation(4):
+∂wuv
+(cid:32) (cid:33)
+∂J ∑ ∂w ij ∂J
+= (4)
+∂w ∂x ∂w
+uv i,j uv ij
+To enable gradient propagation through the IDCT step, we apply the chain rule
+ofdifferentiation.
+Electronics2025,14,4046 8of18
+Step2: Non-matchingDCTCalculation
+Inthisstep,thenon-matchingDiscreteCosineTransform(DCT)iscomputedfrom
+thespatialmatrixW.Thisoperationisfunctionallyequivalenttoconvolvingtheresidual
+signalwithasetof64distinctDCTkernels, each8×8insize, withintheDCTdomain.
+ThesekernelsoriginatefromthecoreDCTbasisfunctionsdefinedinEquations(2)and(4).
+Thekernelcorrespondingtofrequencycoordinates(u,v)isformallyrepresentedas Buv,
+anditselementsarecalculatedusingEquation(5):
+(cid:18)(i+0.5)π (cid:19) (cid:18)(j+0.5)π (cid:19)
+Bu,v = c(u)c(v)cos u cos v (5)
+i,j 8 8
+TheDCTbasiskernelsareusedtocomputeresidualsintheDCTdomain,adopting
+convolutionaloperationssimilartothoseinCNNs,wherethekernelisfixedonBuv.
+Step3: ResidualFiltering
+This step applies a filtering operation to the residuals in order to enhance the dis-
+criminativecapabilityofhistogramfeatureswithintheNN-DCTRframework,asformally
+expressedinEquation(6). Theoperationyieldsafilteredoutputresidualr’.
+(cid:18) (cid:18) (cid:19)(cid:19)
+r
+r ′ =truncT round (6)
+q
+whereround(·)istheroundingfunction,truncT(.) isthetruncationfunction(definedin
+Equation(7)),andqisthequantizationstep(setto8,asshowninEquation(7)).
+Q
+q =8u(2− ), Q ∈ {50,51,...,99} (7)
+50
+Since the rounding function is non-differentiable, we replace it with a continuous
+approximation,Equation(8),toenablegradientflowduringbackpropagation:
+(cid:18)(cid:18) (cid:19)(cid:19)
+r
+r ′ =truncT (8)
+q
+Step4: PhaseSplitting
+Thisstepsplitsthefilteredresidualmatrixinto64sub-matrices8×8insize(consistent
+withDCToperationsinDCTR).TheunmodifiedresidualmatrixisdenotedasU,andthe
+sub-matrixatposition(k,l)ofthe(a,b)-thphaseisdenotedasU
+(k,l)
+. Equation(9)defines
+(a,b)
+thesplittingfunction,wherea,b,k,l,i,j ∈ {0,1,...,7}:
+U k,l(i,j) =U (k,l)(i+8×a,j+8×b) (9)
+a,b
+Step5: GaussianHistogramCalculation
+Thisstepinvolvesapproximatinghistogramfeaturesfortheextractedsub-matrices
+fromthepreviousoperation. Sincedirecthistogramcomputationisnon-differentiableand
+cannotbedirectlyappliedtofullydifferentiablestructures,aGaussianhistogramlayer
+is utilized. Introduced in [32], the Gaussian histogram layer is an integral component
+ofneuralnetworkarchitecturesdesignedtooptimizethePSRMkernel[39]. Itemploys
+cumulativeGaussianfunctionstoapproximatehistogramdistributions.
+3.4. LinearMapper
+Thecorecomponentofthegradientcalculatoristhelinearmappingfunction,defined
+byEquation(10).
+(cid:16) (cid:17)T
+w fNNDCTR(X) +b (10)
+Electronics2025,14,4046 9of18
+where w (weight vector) and b (bias term) are parameters of the linear mapper. Since
+fNNDCTR(X) ∈ R18000,itfollowsthatw ∈ R18000. Toestablishthedecisionboundarybe-
+tweencoverandstegoimages,thebiastermbisdeterminedusingEquation(11),ensuring
+thehyperplanepassesthroughthemidpointof fNNDCTR(C)and fNNDCTR(S):
+w = fNNDCTR(C)− fNNDCTR(S)
+(cid:32)(cid:18)
+fNNDCTR(C)+
+fNNDCTR(S)(cid:19)T(cid:33)
+(11)
+b = −w
+2
+3.5. TheSEImplementation
+Intypicalimagesteganography,multiplecandidatestegoimagesarefirstgenerated
+usingdifferentembeddingcosts,afterwhichthesolutionminimizingthedistancetothe
+coverimageisselectedasoptimal. TheproposedadversarialsteganographyalgorithmSE
+firstutilizestheUT-GANadversarialnetworkforpretrainingtogenerateadversarialstego
+imageswithrelativelyenhancedsecurityperformance. Subsequently,adversarialgradients
+arecomputedmultipletimesbasedondifferentembeddingrates. Additionally,itreplaces
+the TES subnet with a Double-Tanh function as an embedding simulator, eliminating
+the need for pretraining, significantly reducing training time, and improving security
+performance. TheSEprocesscomprisesfoursteps,asillustratedinFigure4.
+Figure 4. Flowchart of SE steps. The diagram utilizes the following conventions: red arrows
+represent the data and gradient flow; green blocks function as step markers; the colored blocks
+denotedifferentmodules,wheretealblocks(C)standforinputs,orangeblocks(P+andP−)represent
+positive/negativesamples,andmaroon/redblockscorrespondtointermediateoroutputresults;
+whiteboxes(e.g.,UT-GAN,gradientcalculator,adjust,double-tanh)signifyoperationunits;whilem
+indicatesaparameterinput.
+Step1: GeneratingAdversarialStegoImageswithUT-GAN
+Electronics2025,14,4046 10of18
+Inspired by ASDL-GAN, we adopted UT-GAN, an improved version that offers
+enhancedsecurityperformanceandshortertrainingtimes. Werefineditsnetworkarchitec-
+turebyaddingadditionalconvolutionallayerstotheexistingnetworkandexpandingthe
+preprocessingfilterbanktoimprovedetectionaccuracy.
+Step2: AdversarialGradientGeneration
+In this step, the adversarial gradient matrix G is generated. G is computed with
+referencetoCandthestegoimageSgeneratedinStep1,specificallyG = ∇ J(C,c,φ ).
+C (c,s)
+Step3: CostAdjustment
+CostadjustmentisperformedusingEquation(12),where p
++1and
+p
+−1representthe
+i,j i,j
+embeddingcostsfor+1and-1modifications,respectively,andp0 (costfornomodification)
+i,j
+issetto0:
+ (cid:32) (cid:33)
+ p
+i
++
+,j
+1 =ln
+(cid:32)
+p
+1
+1
+i,j
+−2
+(cid:33)
+1
+ p
+p
+i −
+0
+,j 1 =
+=
+l
+0
+n p
+i
+−
+,j
+1 −2 (12)
+I,j
+Step4: EmbeddingSimulator
+UsingtheadjustedcostfromStep3,wefurthergenerateadversarialstegoimages. Ini-
+tially,arandommatrixr(withelementsr ∼Uniform(0,1))isgenerated,whereallr are
+i,j i,j
+independentandidenticallydistributed. Themodificationmappingm (indicating+1,−1,
+i,j
+or0modifications)isdeterminedbyEquation(13):
+
+ −1 ifr i,j < p i − ,j 1
+m i,j = +1 ifr i,j >1−p i + ,j 1 (13)
+0
+otherwise
+Due to the non-differentiability of the step function in Equation (13), we adopt a
+continuousapproximation(proposedin[33])toreplacethediscretestepfunction,enabling
+backpropagation,asshowninEquation(14):
+m =
+1
+tanh
+(cid:16)
+λ
+(cid:16)
+p
+(+1)
+−r
+(cid:17)(cid:17)
+−
+1
+tanh
+(cid:16)
+λ
+(cid:16)
+p
+(−1)
+−(1−r )
+(cid:17)(cid:17)
+(14)
+i,j 2 i,j i,j 2 i,j i,j
+wherem representsthesimulatedmodification,andλ(setto60)controlstheapproxima-
+i,j
+tionaccuracyofthestepfunction. Finally,weusetheDouble-Tanhfunctionformessage
+embedding. During the above steps, multiple iterated stego images (Z1,Z2,...,ZK) are
+generated. Fromthesecandidates,weselecttheoptimalstegoimageZthatminimizesthe
+totalembeddingcost,withthecostmeasuredasthefeature–spacedistancebetweenthe
+coverimageandthestegoimage(standardizedbyEquation(15)):
+(cid:16) (cid:17)
+Z = min d fNNDCTR(C), fNNDCTR(Z) (15)
+Z∈{ZK}
+4. Experiments
+4.1. ExperimentalSetup
+AllexperimentswereimplementedusingPython3.9.13andTensorFlow2.10.0fordeep
+learning-basedcomponents(e.g.,theCNNsteganalyzer,implementedwithTensorFlow
+andKeras),whiletraditionalsteganographicalgorithmsandfeature-basedsteganalyzers
+were implemented using MATLAB R2021b. We used 10 image datasets (denoted as C)
+Electronics2025,14,4046 11of18
+for experiments, each containing 10,000 natural images. Each image was adjusted to a
+fixedpixelsize(512×512)usingascalingfactorof1.9, andthensplitintotwosubsets:
+CTRN(trainingset)andCTRT(testset),eachwith5000images. Thesesubsetswereused
+exclusivelyfortrainingandtestingsteganalyzers,respectively. Specifically,adversarial
+stegoimagesgeneratedbytheUT-GANnetworkaredenotedasS ,whilethoseoptimized
+1
+throughcostadjustmentaredenotedasZ.ToevaluatetheresilienceoftheSEschemeunder
+j
+differentcompressionconditions,weextendedourexperimentstomultipleJPEGquality
+factors(QFs: 50,75,85,and95). Thesecurityperformancewastestedatanembedding
+rateof0.4bitspernon-zeroACcoefficient(bpnzac)againstrepresentativesteganalyzers.
+Theexperimentinvolvedthefollowingkeyparametersandmetrics:
+(1)Steganalyzers: Fivetypesofsteganalyzerswereused,includingthreetraditional
+feature-basedmethods(DCTR,SRM,GFR)andthreemodernCNN-basedmethods(XuNet,
+SRNet, CovNet). Thesewerecategorizedintonon-adversarialandadversarialstegana-
+lyzers. Non-adversarial steganalyzers: Do not assume prior knowledge of adversarial
+embeddingandmayuseadversarialstegoimagesforretraining. Adversarialsteganalyzers:
+Assume the analyst knows the samples are adversarial and are trained on adversarial
+stegoimages.
+(2) Comparison Methods: We benchmarked the SE (Steganographic Embedding)
+schemeagainstfourrepresentativesteganographicmethods:
+• J-UNIWARD:AtraditionalsteganographicalgorithmthatadoptstheSyndromeTrellis
+Code(STC)methodforinformationembedding.
+• UT-GAN:AGAN(GenerativeAdversarialNetwork)-basedsteganographicmodel,
+whichismainlyusedforpreprocessingintheSE(Steganography/SteganalyticEvalu-
+ation,adjustbasedonspecificcontext)task.
+• SPAR-RL: An adaptive steganographic method designed based on reinforcement
+learning,enablingdynamicadjustmentofembeddingstrategies.
+• DBS:Agenerativesteganographicmethodbuiltondiffusionmodels,leveragingthe
+iterativedenoisingprocessofdiffusionforhiddeninformationtransmission.
+(3) Detection Criteria: A pretrained binary classifier was used as the steganalyzer.
+Twotypesoferrorsweredefined. Falsenegatives(P ): Misclassifyingstegoimagesas
+md
+cover images. False positives (P ): Misclassifying cover images as stego images. The
+fa
+overallsteganalyticerrorrateP wascomputedastheaverageofP andP ,asshownin
+e md fa
+Equation(16):
+P
+(∅C,S)
+=
+(cid:16)
+P
+(∅C,S)
++P
+(∅C,S) (cid:17)
+/2 (16)
+e md fa
+where P
+(∅ C,S)
+denotes the false negative rate, and P
+(∅ C,S)
+denotes the false positive rate.
+md fa
+ThedesigngoalofsteganographicalgorithmsistomaximizeP,whereasthedesigngoal
+e
+ofsteganalyzersistheopposite.
+4.2. PerformanceEvaluationofNN-DCTRDetection
+TheNN-DCTRframeworkbuildsupontheDCTRfoundation,implementingoptimiza-
+tionsandupgradestoenhanceperformance. Experimentaltestsinthissectioncompare
+NN-DCTRwithDCTR.TheresultsinTable2showthatwhentraditionalsteganography
+algorithmsJ-UNIWARDandUERDareused,NN-DCTRexhibitsaslightlyhigherover-
+allerrorratecomparedtoDCTR,indicatingaslightdecreaseindetectionperformance.
+InDCTR,roundingoperationsandhistogramcalculationsarenon-differentiable,leadingto
+discrepanciesinthedifferentiationofNN-DCTRfromitsoriginalversionandresultingin
+performancedegradation. However,NN-DCTRremainsaneffectivealternativetoDCTR.
+Electronics2025,14,4046 12of18
+Table2.ComparisonofdetectionperformancebetweenDCTRandNN-DCTR.
+0.1 0.2 0.3 0.4
+Steganalyzer Steganography
+Pe Pe Pe Pe
+J-UNIWARD 48.7 46.1 41.6 38.7
+NN-DCTR
+UERWARD 45.3 43.5 41.1 37.4
+J-UNIWARD 48.2 47.1 43.1 39.8
+DCTR
+UERWARD 46.0 44.2 42.2 38.8
+4.3. Feature–SpaceDistanceAnalysis
+Thefeature–spacedistancebetweencoverandstegoimages(quantifiedbyd(fNNDCTR(C),
+fNNDCTR(Z)))isacrucialmetricforevaluatingtheSEscheme. Byvaryingtheparame-
+terk(controllingtheintensityofadversarialperturbations),weselectedtheoptimalstego
+image based on minimizing this distance. In this experiment, the embedding rate was
+fixedat0.4bpnzac,andeachscheme(SE,J-SE,U-SE)includednineadjustablekvalues(0.1,
+0.2,...,0.9). ArepresentativeimagefromtheCTRTdatasetwasusedasthecoverimage,
+withtheembeddingratesetto0.4bpnzac. AsshowninFigure5,SEachievestheminimum
+feature–spacedistance—representedbytheshortestredbarcomparedtoJ-SEandU-SE—
+demonstratingitssuperiorityinminimizingthedistancebetweencoverandstegoimages.
+Additionally,SEexhibitsloweraveragesteganographicdistancesacrossdifferentkvalues
+thanJ-SEandU-SE.Asmallerdistanceindicatesmore“accurate”generationofadversarial
+gradients,confirmingthattheSEschemegeneratesmoreeffectiveadversarialgradientsfor
+resistingsteganalyticdetection.
+Figure5. Feature-Space DistanceofCoverandStegoImagesforDifferentMethodswithVaryingk.
+Thekeyparametersare:d,thefeature-spacedistancebetweencoverandstegoimages,whichevalu-
+atesthegradientoptimizationeffect;andk,whichcontrolstheintensityofadversarialperturbations
+andservesasaninputforgradientgeneration.
+4.4. PerformanceUnderDifferentQualityFactors
+The security performance under different JPEG quality factors is summarized in
+Table3. AgeneralobservationisthatthedetectionerrorrateP forallmethodstendstode-
+e
+creasewithdecreasingQF,implyingthatstrongercompressionfacilitatesdetection. Thisis
+expectedbecausemoreaggressivecompressionintroducesmoreartifactsthatcaninterfere
+withboththeembeddingprocessandthesteganalyticfeatures. Nonetheless,theproposed
+Electronics2025,14,4046 13of18
+SEmethodoutperformsallcomparisonmethodsacrossallQFsandsteganalyzers. This
+highlights the robustness of our adversarial embedding scheme under a wide range of
+compressionconditions.
+Table3.Securityperformance(Pe)underdifferentJPEGqualityfactors(embeddingrate:0.4bpnzac).
+QualityFactor
+Steganalyzer Method
+50 75 85 95
+J-UNIWARD 25.1 22.1 20.5 18.9
+UT-GAN 35.8 33.1 31.7 29.2
+SRNet SPAR-RL 36.5 34.1 32.8 30.5
+DBS 37.1 34.5 33.2 31.6
+SE 38.5 35.2 34.0 30.8
+J-UNIWARD 36.2 39.0 40.1 41.5
+UT-GAN 40.5 39.8 39.2 38.5
+XuNet SPAR-RL 41.8 40.8 38.4 39.3
+DBS 42.0 40.5 39.8 39.0
+SE 41.2 40.4 40.3 39.5
+J-UNIWARD 28.5 28.7 29.2 30.1
+UT-GAN 31.2 29.9 30.5 31.8
+CovNet SPAR-RL 33.8 32.5 31.9 32.4
+DBS 34.5 33.2 32.8 33.1
+SE 35.1 33.8 33.5 33.9
+Note:BoldvaluesindicatethemaximumandoptimalPevaluesundereachqualityfactor.
+4.5. Non-AdversarialSteganalysisTesting
+Inthisstudy, thesteganalystwasawareofthestructureofthesteganalyzer, while
+thesteganalyzerremainedunawareofadversarialembeddingoperations,thusqualifying
+it as a non-adversarial steganalyzer. The experiment employed DCTR, SRM, and GFR
+steganalyzers as target models trained on the image sets {C ,S }. The SE algorithm
+J J
+utilizedanembeddingsimulatortocomputegradient-modifiedembeddingcosts,thereby
+generatinganadversarialstegoimagedatasetZ .Toassessthetransferabilityofadversarial
+J
+stegoimages,experimentswerealsoconductedunderconditionstestingnon-adversarial
+steganalyzers,asshowninTable4below.
+Table4.Thesecurityperformanceofnon-adversarialsteganalyzers(denotedasPe).
+EmbeddingRate(%)
+Steganalyzer Steganography
+0.1 0.2 0.3 0.4 Average
+J-UNIWARD 47.2 41.7 35.2 28.2 38.1
+ASDL-GAN 41.4 38.7 34.3 28.4 35.7
+UT-GAN 58.2 53.1 49.4 44.6 51.3
+DCTR
+SPAR-RL 59.3 54.5 50.6 46.7 52.8
+DBS 59.5 54.0 50.9 46.2 52.7
+SE 58.7 57.9 51.1 47.3 53.8
+J-UNIWARD 42.3 33.8 27.4 22.1 31.4
+ASDL-GAN 37.0 32.1 27.0 22.5 29.7
+UT-GAN 46.8 43.5 38.3 33.1 40.4
+SRM
+SPAR-RL 48.1 44.8 39.1 34.1 41.5
+DBS 48.1 45.2 38.5 34.9 41.6
+SE 47.8 44.3 39.7 35.2 41.8
+Electronics2025,14,4046 14of18
+Table4.Cont.
+EmbeddingRate(%)
+Steganalyzer Steganography
+0.1 0.2 0.3 0.4 Average
+J-UNIWARD 45.2 37.7 29.3 21.6 33.5
+ASDL-GAN 41.5 32.1 28.7 19.7 30.5
+UT-GAN 47.2 42.2 35.6 31.8 39.2
+GFR
+SPAR-RL 49.1 43.4 36.1 33.6 40.6
+DBS 48.8 44.3 35.4 33.5 40.4
+SE 48.5 44.1 37.4 32.9 40.7
+Note:Boldvaluesaretheoptimalsecurityperformance(highestPe)inrespectiveexperimentalsettings.
+4.6. AdversarialSteganalysisTesting
+Inadversarialsteganalysis,thesteganalystknowsboththesteganalyzer’sarchitecture
+andtheexistenceofadversarialembeddingoperations. WeusedXuNet,SRNet,andCov-
+Netsteganalyzersasadversarialsteganalyzers,trainedontheimagesets{C ,S }. TheSE
+J J
+algorithmutilizesanembeddingsimulatortocomputegradient-modifiedembeddingcosts,
+therebygeneratinganadversarialstegoimagedatasetZ . Toassessthetransferabilityof
+J
+adversarialstegoimages,experimentswereconductedunderconditionstestingadversarial
+steganalyzers,asshowninTable5below.
+Table5.Thesecurityperformanceofadversarialsteganalyzers(denotedasPe).
+EmbeddingRate(%)
+Steganalyzer Steganography
+0.1 0.2 0.3 0.4 Average
+J-UNIWARD 47.4 45.1 42.8 39.0 43.6
+ASDL-GAN 43.0 40.2 37.1 33.3 38.4
+UT-GAN 48.9 46.3 43.5 39.8 44.6
+XuNet
+SPAR-RL 48.7 47.2 43.7 40.8 45.1
+DBS 49.0 47.5 44.3 40.5 45.1
+SE 49.6 47.0 44.8 40.4 45.5
+J-UNIWARD 48.1 39.2 34.7 32.6 38.7
+ASDL-GAN 48.2 32.3 29.0 27.6 34.3
+UT-GAN 49.0 40.1 37.3 33.4 40.0
+SRNet
+SPAR-RL 49.3 37.5 35.6 33.4 39.0
+DBS 49.5 38.8 35.2 33.7 39.2
+SE 48.6 39.9 38.1 34.2 40.2
+J-UNIWARD 36.0 32.1 30.1 28.7 31.7
+ASDL-GAN 32.4 26.9 23.9 22.9 26.5
+UT-GAN 36.3 33.1 32.5 29.9 33.0
+CovNet
+SPAR-RL 38.1 33.4 29.9 28.5 32.4
+DBS 37.9 33.8 30.3 30.0 33.0
+SE 37.7 34.1 31.1 30.8 33.4
+Note:Boldvaluesaretheoptimalsecurityperformance(highestPe)inrespectiveexperimentalsettings.
+4.7. ComputationalCostAnalysis
+To quantitatively evaluate the efficiency and scalability of the SE method, we con-
+ducted a comprehensive empirical study following the methodology suggested in the
+recentliterature[40,41]. Wecompareditscomputationaloverheadagainstseveralbench-
+markalgorithms,includingJ-UNIWARD,UT-GAN,SPAR-RL,andthediffusion-basedDBS.
+AllexperimentswereperformedonaunifiedsystemequippedwithanNVIDIAGeForce
+RTX3080GPUandanIntelCorei9-10900KCPU.Theevaluationmetricsincluded:
+Electronics2025,14,4046 15of18
+• Training Time (GPU Hours): The total time required to train the models to
+convergence.
+• InferenceTime(msperimage): Theaveragetimerequiredtoprocessasingleimage
+(256×256),includingboththeUT-GANpreprocessingandthegradientcalculator
+optimization.
+• ComputationalComplexity(GFLOPs): Measuredusingadeeplearningprofiler(Ten-
+sorFlowProfiler).
+• PeakGPUMemoryUsage(GB):ThemaximumGPUmemoryconsumedduringthe
+inferencephase.
+TheresultsaresummarizedinTable6.
+Table6.Comparativeanalysisofcomputationalcostandcomplexity.
+Method TrainingTime(GPUhrs) InferenceTime(ms/img) Complexity(GFLOPs) GPUMemory(GB)
+J-UNIWARD - 12.5 0.02 0.1
+UT-GAN 48.2 15.3 0.85 1.8
+SPAR-RL 62.5 18.7 1.12 2.2
+DBS 105.4 125.6 15.32 4.5
+SE(Ours) 48.2 22.1 1.05 2.1
+Note: “-”indicatesthatthemethodisnon-trainable.
+Theresultsrevealacleartrade-offbetweensecurityperformanceandcomputational
+cost, which aligns with findings in related studies on efficient steganographic frame-
+works[40]:
+• J-UNIWARD,asaconventionalnon-trainablemethod,exhibitsthelowestoverhead
+butalsothelowestsecurityperformance(asshowninprevioussections).
+• DBS,thediffusion-basedgenerativemethod,achieveshighsecuritybutatanextremely
+highcomputationalcost,makingitlesspracticalforreal-timeapplicationsduetoits
+iterativedenoisingprocess.
+• Our SE method strikes an effective balance. It inherits the same training cost as
+UT-GANsinceitusesthesamepretrainednetwork. Moreimportantly,itsinference
+overheadisonlymarginallyhigherthanthatofUT-GANandSPAR-RL(22.1msvs.
+15.3/18.7ms).Thisisbecausethegradientcalculator,despiteitspowerfuloptimization
+capability,isarelativelylightweightnetwork. Thecomplexity(GFLOPs)andmemory
+usageofSEarealsoonparwithotherGAN-basedadaptivemethods.
+Recentadvancesinadversarialimageste[41].Ourempiricalcostanalysisdemonstrates
+thattheperformancegainoftheSEalgorithmisachievedwithareasonableandmanageable
+increaseincomputationalcost, offeringafarmoreefficientsolutioncomparedtoother
+high-securityparadigmslikeDBS.Thismakestheproposedmethodsuitableforpractical
+applicationswherebothsecurityandefficiencyareconcerned.
+5. Conclusions
+Thisstudypresentsanoveladversarialsteganographicembeddingscheme(SE)that
+outperformstraditionalfeature-basedsteganalyzersandtheirdeeplearning-basedcounter-
+parts. SinceDCTRsteganalyzersareheuristicallydesigned,SEremainsindependentof
+anyspecificdataset. Additionally,thecriterionforselectingoptimaladversarialstegano-
+graphic images is minimizing their distance to cover images in the steganalysis space,
+thus avoiding reliance on dataset-specific knowledge. Unlike traditional feature-based
+adversarialsteganographyalgorithms,thisstudyintroducesanadversarialnetworkand
+developsanovelgradientcalculator. Thiscalculatorcomputesgradientsdirectlyfromthe
+steganographicfeaturesofimages,significantlydecreasingthetimerequiredtogenerate
+Electronics2025,14,4046 16of18
+adversarialstegoimages. ExperimentsconfirmthatSEimprovesthesecurityoftraditional
+adaptivesteganography.
+Asthegradientcalculatorservesasthecoreofthisapproach,futureoptimizationstoits
+architecturecouldleadtobetterperformance.Inparticular,anablationstudycomparingthe
+performanceofNN-DCTRagainstconventionalDCTRorCNN-basedgradientestimators
+wouldprovidefurthervalidationofitseffectiveness. Suchastudyisofsignificantresearch
+valueandwillbeconductedinoursubsequentwork.
+Furthermore,whilethecurrentimplementationofSEistailoredforJPEGsteganogra-
+phyduetoitsrelianceonDCTcoefficientmanipulationandquantization-awareoperations,
+thehybrid(partiallydata-driven)approachunderlyingourschemeholdspotentialforgen-
+eralizationtootherdomains,suchasspatialsteganographyorothercompressionformats.
+FutureworkwillexploretheadaptabilityofSEbeyondJPEG,addressingdomain-specific
+challengessuchasspatialredundancymanagementandformat-specificfeatureextraction.
+ToadaptSEtohandlelarge-scaleimages. Moreover,experimentsconductedacross
+multiple JPEG quality factors confirm that the superiority of the SE method is consis-
+tentandnotlimitedtospecificcompressionsettings,highlightingitspracticalrobustness.
+Futureworkwillexploretheeffectivenessofsegmentationstrategies. Additionally,refin-
+ingtheselectionofoptimaladversarialsteganographicsamplesremainsakeyfocusfor
+futureresearch.
+AuthorContributions:Investigation,P.C.;Datacuration,Y.Z.;Writing—originaldraft,Y.L.;Writing—
+review&editing,L.T.Allauthorshavereadandagreedtothepublishedversionofthemanuscript.
+Funding: This research was funded by Hunan Provincial Social Science Foundation (Grant No.
+24YBA341).
+DataAvailabilityStatement:Theoriginalcontributionspresentedinthisstudyareincludedinthe
+article.Furtherinquiriescanbedirectedtothecorrespondingauthor.
+ConflictsofInterest: Thefundershadnoroleinthedesignofthestudy;inthecollection,analyses,
+orinterpretationofdata;inthewritingofthemanuscript;orinthedecisiontopublishtheresults.
+References
+1. Fridrich,J.;Filler,T.PracticalMethodsforMinimizingEmbeddingImpactinSteganography. InSecurity,Steganography,and
+WatermarkingofMultimediaContentsIX;SPIE:Bellingham,WA,USA,2007;Volume6505,pp.13–27.
+2. Filler,T.;Judas,J.;Fridrich,J.MinimizingAdditiveDistortioninSteganographyUsingSyndrome-TrellisCodes.IEEETrans.Inf.
+ForensicsSecur.2011,6,920–935.[CrossRef]
+3. Pevny`,T.;Filler,T.;Bas,P.UsingHigh-DimensionalImageModelstoPerformHighlyUndetectableSteganography.InInformation
+Hiding;Springer:Berlin/Heidelberg,Germany,2010;pp.161–177.
+4. Holub,V.;Fridrich,J.DesigningSteganographicDistortionUsingDirectionalFilters.InProceedingsofthe2012IEEEInternational
+WorkshoponInformationForensicsandSecurity(WIFS),CostaAdeje,Spain,2–5December2012;IEEE:Piscataway,NJ,USA,
+2012;pp.234–239.
+5. Chen,X.;Xu,G.;Xu,X.;Jiang,H.;Tian,Z.;Ma,T.MulticenterHierarchicalFederatedLearningwithFault-ToleranceMechanisms
+forResilientEdgeComputingNetworks.IEEETrans.NeuralNetw.Learn.Syst.2024,36,47–61.[CrossRef]
+6. Holub,V.;Fridrich,J.;Denemark,T.UniversalDistortionFunctionforSteganographyinanArbitraryDomain.EURASIPJ.Inf.
+Secur.2014,2014,1–13.[CrossRef]
+7. Sedighi,V.;Cogranne,R.;Fridrich,J.Content-AdaptiveSteganographybyMinimizingStatisticalDetectability.IEEETrans.Inf.
+ForensicsSecur.2015,11,221–234.[CrossRef]
+8. Li,X.; Chen,X.ValueDeterminationMethodBasedonMultipleReferencePointsUnderaTrapezoidalIntuitionisticFuzzy
+Environment.Appl.SoftComput.2018,63,39–49.[CrossRef]
+9. Tan,P.;Wang,X.;Wang,Y.DimensionalityReductioninEvolutionaryAlgorithms-BasedFeatureSelectionforMotorImagery
+Brain-ComputerInterface.SwarmEvol.Comput.2020,52,100597.[CrossRef]
+10. Fridrich, J.; Kodovsky, J.RichModelsforSteganalysisofDigitalImages. IEEETrans. Inf. ForensicsSecur. 2012, 7, 868–882.
+[CrossRef]
+Electronics2025,14,4046 17of18
+11. Kodovsky,J.;Fridrich,J.;Holub,V.EnsembleClassifiersforSteganalysisofDigitalMedia.IEEETrans.Inf.ForensicsSecur.2011,7,
+432–444.[CrossRef]
+12. Ren,Y.;Liu,A.;Mao,X.;Li,F.AnIntelligentChargingSchemeMaximizingtheUtilityforRechargeableNetworkinSmartCity.
+PervasiveMob.Comput.2021,77,101457.[CrossRef]
+13. Xu,G.;Wu,H.-Z.;Shi,Y.-Q.StructuralDesignofConvolutionalNeuralNetworksforSteganalysis.IEEESignalProcess.Lett.2016,
+23,708–712.[CrossRef]
+14. Liu,J.;Zhang,X.TruthfulResourceTradingforDependentTaskOffloadinginHeterogeneousEdgeComputing.FutureGener.
+Comput.Syst.2022,133,228–239.[CrossRef]
+15. Yedroudj,M.;Comby,F.;Chaumont,M.Yedroudj-Net:AnEfficientCNNforSpatialSteganalysis.InProceedingsofthe2018
+IEEEInternationalConferenceonAcoustics,SpeechandSignalProcessing(ICASSP),Calgary,AB,Canada,15–20April2018;
+IEEE:Piscataway,NJ,USA,2018;pp.2092–2096.
+16. Boroumand,M.;Chen,M.;Fridrich,J.DeepResidualNetworkforSteganalysisofDigitalImages.IEEETrans.Inf.ForensicsSecur.
+2018,14,1181–1193.[CrossRef]
+17. Feng,Y.;Qin,Y.M.;Zhao,S.Correlation-SplitandRecombination-SortInteractionNetworksforAirQualityForecasting.Appl.
+SoftComput.2023,145,110544.[CrossRef]
+18. Mo, H.; Song, T.; Chen, B.; Luo, W.; Huang, J. Enhancing JPEG Steganography Using Iterative Adversarial Examples. In
+Proceedingsofthe2019IEEEInternationalWorkshoponInformationForensicsandSecurity(WIFS),Delft,TheNetherlands,
+9–12December2019;IEEE:Piscataway,NJ,USA,2019;pp.1–6.
+19. Yang,Y.;Wu,Y.;Hou,M.;Luo,J.;Xie,X.SolvingEmden-FowlerEquationsUsingImprovedExtremeLearningMachineAlgorithm
+BasedonBlockLegendreBasisNeuralNetwork.NeuralProcess.Lett.2023,55,7135–7154.[CrossRef]
+20. Zhan,M.;Kou,G.;Dong,Y.;Chiclana,F.;Herrera-Viedma,E.BoundedConfidenceEvolutionofOpinionsandActionsinSocial
+Networks.IEEETrans.Cybern.2021,52,7017–7028.[CrossRef]
+21. Kim,S.;Park,J.;Lee,H.AnAdaptiveJPEGSteganographicMethodBasedonWeightDistributionforEmbeddingCosts.J.Korea
+Inst.Inf.Commun.Eng.2025,29,1389–1398.
+22. Shi,Q.;Yang,J.TowardsAutomaticEmbeddingCostLearningforJPEGSteganography.ResearchGatePrepr.2019.[CrossRef]
+23. Tang,W.;Tan,S.;Li,B.;Huang,J.AutomaticSteganographicDistortionLearningUsingaGenerativeAdversarialNetwork.IEEE
+SignalProcess.Lett.2017,24,1547–1551.[CrossRef]
+24. Chen,Z.S.;Yang,Y.;Wang,X.J.;Chin,K.S.;Tsui,K.L.FosteringLinguisticDecision-MakingUnderUncertainty:AProportional
+IntervalType-2HesitantFuzzyTOPSISApproachBasedonHamacherAggregationOperatorsandAndnessOptimizationModels.
+Inf.Sci.2019,500,229–258.[CrossRef]
+25. Li,C.;He,A.;Wen,Y.;Liu,G.;Chronopoulos,A.T.OptimalTradingMechanismBasedonDifferentialPrivacyProtectionand
+StackelbergGameinBigDataMarket.IEEETrans.Serv.Comput.2023,16,3550–3563.[CrossRef]
+26. Goodfellow,I.J.;Shlens,J.;Szegedy,C.ExplainingandHarnessingAdversarialExamples.arXiv2014,arXiv:1412.6572.
+27. Bernard,S.;Bas,P.;Klein,J.;Pevny,T.ExplicitOptimizationofMinMaxSteganographicGame.IEEETrans.Inf.ForensicsSecur.
+2020,16,812–823.[CrossRef]
+28. Zhou,X.;Wu,J.;Liang,W.;Wang,K.I.K.;Yan,Z.;Yang,L.T.;Jin,Q.ReconstructedGraphNeuralNetworkwithKnowledge
+DistillationforLightweightAnomalyDetection.IEEETrans.NeuralNetw.Learn.Syst.2024,35,11817–11828.[CrossRef]
+29. Bernard,S.;Bas,P.;Klein,J.;Pevny,T.Backpack:ABackpropagableAdversarialEmbeddingScheme.IEEETrans.Inf.Forensics
+Secur.2022,17,3539–3554.[CrossRef]
+30. Liu,C.;Kou,G.;Zhou,X.;Peng,Y.;Sheng,H.;Alsaadi,F.E.TimeDependentVehicleRoutingProblemwithTimeWindowsof
+CityLogisticswithaCongestionAvoidanceApproach.Knowl.-BasedSyst.2020,188,104813.[CrossRef]
+31. Xiong,T.;Feng,S.;Pan,M.;Yu,Y.SmartContractGenerationforInter-OrganizationalProcessCollaboration.Concurr.Comput.
+Pract.Exp.2024,36,e7961.[CrossRef]
+32. Wang,H.;Zhang,L.;Zhao,Y.AdaptiveEmbeddingCostOptimizationforJPEGSteganographyUsingMulti-ScaleFeatureFusion.
+IEEEAccess2024,12,58721–58734.
+33. Holub,V.; Fridrich,J.Phase-AwareProjectionModelforSteganalysisofJPEGImages. InMediaWatermarking,Security,and
+Forensics2015;SPIE:Bellingham,WA,USA,2015;Volume9409,pp.259–269.
+34. Pan,Z.;Wang,Y.;Cao,Y.;Gui,W.VAE-BasedInterpretableLatentVariableModelforProcessMonitoring.IEEETrans.Neural
+Netw.Learn.Syst.2023,35,6075–6088.[CrossRef]
+35. Liu,D.;Liu,Y.;Chen,X.TheNewSimilarityMeasureandDistanceMeasureBetweenHesitantFuzzyLinguisticTermSetsand
+TheirApplicationinMulti-CriteriaDecisionMaking.J.Intell.FuzzySyst.2019,37,995–1006.[CrossRef]
+36. Zhang,W.;Li,J.;Wang,H.AdaptiveFeatureFusionforCNN-BasedSteganalysisviaAttentionMechanism. IEEETrans. Inf.
+ForensicsSecur.2022,17,789–802.
+37. Wang,L.;Zhao,Y.;Chen,B.LightweightGANArchitectureforLow-ComplexityImageSteganography.Neurocomputing2022,
+480,182–195.
+Electronics2025,14,4046 18of18
+38. Chen,J.;Liu,X.;Zhang,H.DCTDomainAdaptiveEmbeddingStrategyBasedonStatisticalDistortionMinimization. Signal
+Process.2022,198,108562.
+39. Li,M.;Wang,J.;Yang,F.TransferableAdversarialPerturbationsforCross-SteganalyzerDefense.IEEETrans.Cybern.2023,53,
+2456–2468.
+40. Fu,Y.;Li,Z.;Huang,F.;Ning,W.;Lyu,H.DesignofaFastImageEncryptionAlgorithmBasedonaNovel2DChaoticMapand
+DNAEncoding.Secur.Priv.2025,8,e70036.[CrossRef]
+41. Rasool,A.RFS-codec:ANovelEncodingApproachtoStoreImageDatainDNA.J.Artif.Intell.Bioinf.2025,1,41–50.[CrossRef]
+Disclaimer/Publisher’sNote: Thestatements, opinionsanddatacontainedinallpublicationsaresolelythoseoftheindividual
+author(s)andcontributor(s)andnotofMDPIand/ortheeditor(s).MDPIand/ortheeditor(s)disclaimresponsibilityforanyinjuryto
+peopleorpropertyresultingfromanyideas,methods,instructionsorproductsreferredtointhecontent.

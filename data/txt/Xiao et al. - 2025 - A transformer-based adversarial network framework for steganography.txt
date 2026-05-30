@@ -1,0 +1,922 @@
+Expert Systems With Applications 269 (2025) 126391
+ContentslistsavailableatScienceDirect
+ExpertSystemsWithApplications
+journalhomepage:www.elsevier.com/locate/eswa
+Atransformer-basedadversarialnetworkframeworkforsteganography
+ChaoenXiao,SiruiPeng ∗,LeiZhang,JianxinWang,DingDing,JianyiZhang
+BeijingElectronicScienceandTechnologyInstitute,No.7FUfengRoad,Beijing100070,China
+A R T I C L E I N F O A B S T R A C T
+Keywords: In the digital information era, image steganography effectively protects the security and confidentiality of
+Steganography information by hiding secret information in ordinary images. Image steganography methods based on deep
+Deeplearning learninghaveenhancedtherobustnessofsecretinformationembedding,butthereisstillroomforimprovement
+Transformer in terms of imperceptibility and anti-interference capability. Therefore, we propose a Transformer-based
+GAN
+adversarial network watermark steganography framework. First, during the information embedding phase,
+our method uses attention mechanisms to extract features from the cover image and the steganographic
+information.Secondly,intheextractionnetwork,itmaintainsspatialrelationshipsbetweentensorstoenhance
+the detail extraction capability of the steganography process. Finally, a WGAN discriminator is introduced
+to cyclically adjust the steganographic image generator, improving the imperceptibility of the information
+embeddingprocess.Experimentsdemonstratethattheproposedmethodreducesthelearnedperceptualimage
+patch similarity (LPIPS) metric to 0.048 and achieves an information extraction accuracy of 98.99% on the
+ImageNet dataset. Even after various spatial disturbances such as cropping, rotation, and distortion, it can
+stillmaintainanextractionaccuracyofover60%.TheTransformer-basedadversarialnetworksteganography
+frameworknotonlysignificantlyenhancestheimperceptibilityandrobustnessofsteganographicimages.but
+alsointroducesnovelmethodologiestothefieldofimagesteganography,providingvaluablereferencesand
+insightsforfuturestudies.Codeisavailableathttps://github.com/Supersirui/TransStego.
+1. Introduction domain (Mukherjee, Paul, & Saha, 2018, Liao, Li, & Yin, 2017, Chan
+et al.,2009,Mandal & Mukherjee,2021). However, these methods have
+Steganography is a covert communication method that hides infor- drawbacks such as slow embedding speed and high costs (Mukherjee
+mation within carrier data for secret transmission. The rapid devel- et al., 2018, Wu & Liu, 2003, Atawneh, Almomani, & Sumari, 2013).
+opment of digital communication technology and significant advance- With the advent of deep learning technology, it has been found that
+ments in computing power have driven the swift expansion of internet deep learning also performs excellently in image steganography (Hu,
+usage in various governmental, economic, and social communications Wang, Ma, Chen, Wang, & Wang,2024,Song, Wei, Wu, Lin, & Zhou,
+in recent years. These communications involve the transmission of var- 2024). Implementing steganography using deep learning technology
+ious multimedia files and complex data. The extensive data exchange offers advantages such as robustness and undetectability. However, cur-
+provides a broad platform for steganographic operations. Steganog-
+rent steganography based on deep learning still faces issues such as low
+raphy is the art of concealing information, where imperceptibility is
+quality of steganographic images, poor imperceptibility to the human
+crucial. The object used to hide secret messages is called the carrier
+eye, and weak robustness (Mandal, Mukherjee, Paul, & Chatterji,2022).
+medium, while the object containing the hidden information is referred
+Therefore, to improve the imperceptibility of steganographic im-
+to as the steganographic medium. Multimedia files such as videos,
+ages,we use attention mechanisms instead of CNNs to extract features
+images, and audio are rich sources of carrier files because they contain
+from carrier images, enabling the model to better learn the texture
+a lot of redundancy that can cover messages without significantly
+structure of images. Additionally, through specific training strategies,
+affecting the quality of the information content. Additionally, com-
+the embedded data is made robust against potential noise attacks,
+pared to other digital media, images are frequently exchanged over the
+internet, arousing less suspicion.
+ensuring the correct extraction of information.
+Previous image steganography techniques primarily involved in-
+The embedding and extraction workflow of the image steganog-
+formation embedding operations in the spatial domain or transform
+raphy framework proposed in this paper is shown in Fig. 1. First,
+∗ Corresponding author.
+E-mail addresses: xce@besti.edu.cn(C. Xiao),pengsr0818@gmail.com(S. Peng),zhanglei@besti.edu.cn(L. Zhang),wangjianxin@besti.edu.cn(J. Wang),
+ding_dingy@163.com(D. Ding).
+https://doi.org/10.1016/j.eswa.2025.126391
+Received 7 July 2024; Received in revised form 4 December 2024; Accepted 1 January 2025
+Available online 10 January 2025
+0957-4174/© 2025 Elsevier Ltd. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+Fig. 1. The embedding and extraction workflow diagram of the image steganography framework.
+the steganographic information is processed into a binary string. This to the unique characteristics and widespread dissemination of multime-
+binary string is then transformed into a tensor format through a fully dia. Therefore, steganography, as alternative or supplementary means,
+connected layer and concatenated with the input image tensor. The has attracted increasing attention. A series of steganographic meth-
+concatenated tensor is then fed into the encoder network to generate ods for multimedia data have been proposed (Cox, Kilian, Leighton,
+the steganographic image. After the steganographic image is transmit- & Shamoon, 1997, Petitcolas, Anderson, & Kuhn, 1999, Swanson,
+ted through multiple channels, the receiving end inputs the received Kobayashi, & Tewfik,1998,Kundur & Hatzinakos,1999).
+steganographic image into the decoder network to decode the binary With the continuous maturation of deep learning technology, people
+string. have begun to explore the use of neural networks for image steganog-
+The overall contributions of this paper are as follows: raphy. The work of Ghamizi, Cordy, Papadakis, and Traon (2019)
+has confirmed the robustness and undetectability advantages of deep
+1. In the feature extraction phase of the encoder, an attention learning techniques in steganography. Traditional image steganography
+mechanism is introduced to ensure that the network fully learns methods often struggle to balance imperceptibility with improved ro-
+the pixel-level relationships of the carrier image features. This bustness and undetectability. The work ofBaluja(2017) attempted to
+enables the model to better understand the image structure and use deep learning methods for steganography, Compared to traditional
+restore the carrier image more effectively after embedding the
+methods, steganography implemented using deep learning algorithms
+steganographic information to hide it.
+is more undetectable, and the steganographic data is harder to trace.
+2. A spatial transformation network is incorporated into the de- To reduce the difference between the stego image and the cover im-
+coder, enhancing the decoder’s ability to resist positional de- age,Hayes and Danezis(2017) proposed a secure steganography tech-
+formation noise. Additionally, the extraction network retains nique based on generative adversarial networks (GANs), while Yang,
+the spatial positional relationships of image tensors, thereby Liu, Kang, Wong, and Shi (2018) introduced a novel steganography
+improving the model’s robustness and the extraction capability
+technique combining a hybrid loss function and GANs. The works of
+of the extraction network.
+Hayes, Jamie, et al. (Zhang, Dong, & Liu, 2019) and Tang, Weixuan,
+3. The WGAN network (Arjovsky, Chintala, & Bottou,2017) is in-
+et al. (Tang, Tan, Li, & Huang,2017) have demonstrated the excellent
+troduced to improve the imperceptibility of the encoder network
+performance of GANs in steganographic tasks. In terms of payload
+through discriminative training, while allowing the decoder to
+for steganographic information, deep learning steganography has also
+restore the hidden information effectively.
+shown advantages over traditional methods, as confirmed by related
+Finally, during the training process, the addition of a random irreg- works (Zhang, Cuesta-Infante, Xu & and Veeramachaneni, 2019, Wu,
+ular occlusion method effectively enhances the embedding and extrac- Yang, & Li,2018). However, these deep learning methods have not es-
+tion capabilities of the overall steganographic model. This also provides tablished a complete framework encompassing embedding, extraction,
+a certain error-correction effect, boosting its robustness. Using the error correction, and targeted robustness training. The work of Zhu,
+proposed framework, the imperceptibility metric of the steganographic Jiren, et al. (Zhu, Kaplan, Johnson, & Fei-Fei,2018) demonstrated the
+images, LPIPS, is reduced to 0.048, PSNR is improved to 35.53, and unique robustness of adversarial generative deep learning in steganog-
+MS-SSIM is increased to 0.9582. In terms of robustness, the model raphy by addressing the sensitivity of GANs to minor perturbations.
+maintains a higher extraction accuracy compared to existing mod- They established a complete encoder–decoder with an additional GAN
+els after various spatial disturbances such as cropping, rotation, and network architecture, but did not take measures to ensure the correct-
+distortion. ness of the steganographic information. The work of Tancik, Matthew,
+The rest of the paper is organized as follows. Section2introduces et al. (Tancik, Mildenhall, & Ng, 2020) improved the structure and
+related work, Section 3 describes the design ideas of the proposed workflow of the watermark embedding model by adding an error
+model, Section4provides a detailed explanation of the training process correction mechanism. However, their model did not fully consider the
+design, Section5presents comparative tests of the model, and Section6 relationships between image pixels when extracting carrier features,
+offers a summary. and it neglected the spatial correlation of steganographic information
+features during extraction. Building on the aforementioned research,
+2. Related work recent years have seen the emergence of some improved methods to
+further enhance steganographic performance. In 2022, Kishore et al.
+2.1. Steganography proposed the FNNS (Kishore, Chen, Wang, Li, & Weinberger, 2021)
+method, which utilizes the sensitivity of neural networks to small
+With the rapid development of digital multimedia communication, perturbations in the input to embed secret information into images,
+the demand for the security of multimedia data has become increas- increasing payload and ensuring a 0% decoding error rate. In 2023,
+ingly urgent. Traditional encryption techniques have achieved certain Bui et al. introduced the RoSteALS (Bui, Agarwal, Yu, & Collomosse,
+successes in protecting data integrity and confidentiality, but their 2023) method, which uses a frozen pretrained autoencoder to directly
+application in the digital multimedia field faces some limitations due embed secret information into the latent space of the autoencoder,
+2
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+thereby eliminating the need to learn the distribution of the cover 3. Network frame
+image. Additionally, Yang et al. proposed PRIS (Yang, Xu, Liu, & Ma,
+2024), which embeds image data into carrier images and uses reversible We employ an encoder–decoder model, effectively adjusting the net-
+neural networks for information embedding and extraction. work structure and performance by simultaneously training the embed-
+Previous work usually employs CNNs to learn the features of cover ding and extraction networks. Integrating the discriminator structure
+images. These models do not fully consider the relationships between of a generative adversarial network (GAN) into the model structure
+the pixels of the image when extracting cover features, and they also provides better guidance for the network to generate higher quality and
+overlook the spatial relationships of the steganographic information more imperceptible images.
+when extracting its features. The limitations of CNNs in feature learn- The encoder part is used for extracting and learning the features of
+ing lead to poor reconstruction of image details when dealing with the cover image and performing the embedding of the steganographic
+cover images that have complex textures. This work is based on the information. The decoder part is used for position correction of the
+deep learning-based image steganography framework proposed inZhu stego image and extraction of the steganographic information. In this
+et al. (2018). It uses a Transformer-based attention mechanism to
+model, the encoder part uses an autoencoder structure entirely based on
+replace CNNs for feature extraction, achieving higher undetectability
+the attention mechanism to perform the embedding of steganographic
+and robustness in steganography.
+information, while the decoder part consists of a spatial transformation
+network and a steganographic information extraction network. This
+2.2. Transformer
+section will provide a detailed introduction to the network struc-
+ture of the model and the processes of embedding and extracting
+The attention mechanism (Mnih, Heess, Graves, et al.,2014) allows
+steganographic information.
+models to dynamically assign different weights to various positions
+when processing sequence data, thereby capturing relevant information
+in the input sequence more effectively. This is a crucial mechanism. Algorithm 1Encoder Network With Attention
+Initially, the attention mechanism was introduced to neural networks
+1: Input:binary_string, image_tensor
+to address sequence-to-sequence learning problems in natural language
+2: Convert binary_string to tensor information_tensor using fully
+processing tasks. Bahdanau et al. proposed the attention mechanism in
+connected layers
+2014 (Bahdanau, Cho, & Bengio, 2014), associating each position in
+3: Upsample information_tensor
+one sequence with all positions in another sequence and using learnable
+4: mixed_tensor = Concatenate(image_tensor, information_tensor)
+weights to calculate the weighted sum of each position. This approach
+significantly improved performance in tasks like machine translation,
+5: res1, mixed_tensor = CNN(mixed_tensor)
+marking the first introduction of the attention mechanism to the field
+6: res2, res3, mixed_tensor = Downsample(mixed_tensor)
+of natural language processing.
+7: mixed_tensor = ViT(mixed_tensor)
+The Transformer model (Vaswani et al., 2017) is a revolutionary
+8: mixed_tensor = Upsample(mixed_tensor, res3, , res2, , res1)
+deep learning architecture, first proposed by Vaswani et al. in 2017,
+9: resdiual = CNN(mixed_tensor)
+specifically designed for natural language processing (NLP) tasks. Un- 10: stego_image = resdiual + image_tensor
+like traditional recurrent neural networks (RNNs) and convolutional 11: Output:stego_image
+neural networks (CNNs), the Transformer model employs an architec-
+ture entirely based on the attention mechanism. This allows it to excel 3.1. Encoder network
+in handling long-distance dependencies and offers high parallelism.
+The Transformer model consists of an encoder and a decoder, each The encoder (i.e., the embedding network) operates by taking a
+comprising multiple stacked self-attention layers and fully connected
+string and an image as input. The binary string is transformed through a
+feedforward neural networks. The self-attention mechanism enables
+fully connected layer into a three-channel tensor resembling the shape
+the model to establish relationships between different positions, while
+of the image tensor. To match the dimensions of the image in the color
+the fully connected feedforward neural network helps capture local
+channel, the information tensor is upsampled to obtain a three-channel
+features. The advent of the Transformer model has brought about
+tensor of the same shape as the image. We concatenate the image tensor
+revolutionary changes in the NLP field and achieved remarkable perfor-
+and the steganographic information tensor along the channel dimension
+mance in various tasks. It has driven unprecedented transformations in
+to obtain a mixed tensor, which is then input into the ViT module for
+the fields of machine translation (Bahdanau et al.,2014,Luong, Pham,
+feature extraction and integration of contextual information.
+& Manning, 2015) and text generation (Radford & Wu, 2019, Brown
+In traditional CNN-based methods, the locality of convolution oper-
+et al.,2020), achieving surprising success.
+ations makes it challenging to establish global contextual relationships.
+Beyond its successful applications in natural language process-
+ing, the attention mechanism has also been widely applied in other
+Therefore, in our proposed model, we introduced an attention mecha-
+fields, such as computer vision and recommendation systems (Kang
+nism during the feature extraction process of mixed tensors of images
+& McAuley, 2018, Sun et al., 2019). In the Vision Transformer (ViT)
+and steganographic information. This enables the model to learn spatial
+(Dosovitskiy et al.,2020) work, researchers found that using patches of
+connections within image tensors, which helps to better reconstruct
+images as input to the attention mechanism also yielded good results,
+image details in the decoding phase of the autoencoder by preserving
+paving the way for applying the Transformer attention mechanism
+such spatial associations. By assigning different attention to different
+in image processing. This method has, in some cases, outperformed features, the model gains a stronger feature learning capability com-
+traditional convolutional networks (CNNs). pared to conventional CNN networks. The use of attention mechanisms
+CNN-based methods, due to the locality of convolution operations, for feature extraction offers significant advantages in learning and
+struggle to establish global contextual relationships and have poor per- locating suitable embedding positions for steganographic information
+formance in reconstructing detailed textures. To enhance the model’s within images. By learning better embedding positions, the model not
+ability to learn intricate texture details of images, this paper adopts only enhances the imperceptibility of the reconstructed images but also
+a Transformer framework, using the attention mechanism entirely in ensures the robustness of the steganographic information.
+place of CNN for feature extraction on carrier images. The attention In the embedding network part, we uses the attention mechanism
+mechanism offers superior feature learning capabilities in complex for feature extraction. Similar to the TransUNet network (Chen et al.,
+scenes compared to traditional CNN networks, allowing the model to 2021), after a series of downsampling operations, the transformed
+better restore the original details of the carrier images, especially in mixed tensor undergoes feature extraction in the ViT (Dosovitskiy et al.,
+scenarios involving complex textures. 2020) module. The mixed features are divided into multiple patches
+3
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+Fig. 2. The network structure diagram of the Encoder network.
+and input into multiple Transformer blocks, where multi-head attention
+mechanisms are used for feature extraction. The feature extraction
+during the steganographic information embedding stage is solely based
+on the attention mechanism, fully leveraging its excellent learning
+ability for complex features. The effectiveness of this feature extraction
+method will be verified through comparative experiments in the fifth
+section.
+The features of the mixed tensor, extracted through multiple layers
+of Transformer blocks based entirely on the attention mechanism, are
+decoded in the autoencoder network. Through upsampling and skip
+connections, the reconstructed image is output as a three-channels ten-
+sor. This output is a three-channel RGB residual image. By combining
+the residual image with the original image, a watermarked image is
+obtained.
+The network structure is shown inFig. 2. The image tensor and the
+steganographic information, concatenated in the channel dimension,
+are downsampled by a CNN, then feature extraction is performed by
+the ViT module. After upsampling and skip connections, a residual
+image with the secret information embedded in concealed locations
+is generated. Finally, the residual image is combined with the carrier
+image to produce the steganographic image.
+Fig. 3. The network structure diagram of the Decoder network.
+3.2. Decoder network
+We use a decoder to extract embedded steganographic information
+extraction network provides the embedding network with greater flex-
+from the steganographic image. The decoder consists of two parts: a
+ibility in performing information embedding operations, allowing it to
+spatial transformation network and an extraction network.
+After transmission through channels, restoring the original position
+embed in many imperceptible yet hard-to-extract locations. The final
+of the image information is crucial for the accuracy of the stegano- output of the decoder is supervised using cross-entropy loss.
+graphic information. Therefore, our model introduces a spatial trans- Algorithm 2Decoder Network
+formation network to capture and correct the encoded image, par-
+Input:stego_image
+tially restoring the carrier image to its original position and shape.
+2: stego_tensor = STN(stego_image)
+This improves the overall robustness of the model and enhances its
+stego_tensor = Conv1x1(stego_tensor)
+applicability in real-world environments.
+4: stego_tensor = CNN(stego_tensor)
+In the extraction network, we use one-dimensional convolution
+stego_tensor = Conv1x1(stego_tensor)
+layers to ensure that the spatial relationships between features are not
+6: stego_tensor = CNN(stego_tensor)
+ignored during information extraction. The one-dimensional convolu-
+stego_tensor = Conv1x1(stego_tensor)
+tion layers connect different features, expanding the receptive field
+8: binary_string = fully connected layers(stego_tensor)
+and enabling the model to better capture global features in the image,
+Output:binary_string
+thus improving the accuracy of information extraction. A more capable
+4
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+Fig. 4. The adversarial training process.
+The structure of the decoder network is depicted in Fig. 3. The 4.1. Training data
+steganographic image first enters the spatial transformation network
+(STN) for positional correction. It then passes through a series of CNN We utilized the ImageNet, COCO, and Visual Genome datasets
+layers, with one-dimensional convolution layers interspersed to connect to train the model separately, providing sufficient training data for
+global features. Finally, the image goes through an MLP network for the feature extraction network based on the Transformer attention
+classification and extraction. mechanism, thus enhancing the model’s generalization ability. During
+training, the ImageNet images were first resampled to the appropriate
+3.3. Discriminator network size, and random strings were generated as input to the generative
+network. In the experimental process, directly generating strings and
+To improve the quality of generated images and maintain training
+converting them into binary strings for embedding into images led to a
+stability, we introduce the discriminator from WGAN (Arjovsky et al.,
+decrease in image quality and the appearance of accumulated shadows.
+2017) and employs the Wasserstein distance as the loss function. The
+Therefore, in this paper, we opted to directly generate random binary
+use of this discriminator helps supervise the training process of the
+strings for training.
+generator, ensuring that the generator can produce more coherent, rea-
+sonable, and high-quality images. This approach also mitigates issues
+4.2. Loss
+such as gradient vanishing and mode collapse that can occur in tradi-
+tional GAN models. The discriminator compares the input images and
+the steganographic images generated by the embedding network. The
+In order to reduce the perceptual loss of encoded images and
+embedding network aims to confuse the discriminator by enhancing
+enhance the robustness of the model in practical applications, we utilize
+its imperceptibility. We perform adversarial training by simultaneously
+the following loss functions: L2 residual regularization loss (𝐿
+2
+), LPIPS
+updating the gradients of both the discriminator and the embedding perceptual loss (𝐿 𝑃 ), discriminator Wasserstein loss (𝐿 𝐺 ), and cross-
+network. The adversarial training process is shown inFig. 4: entropy loss between decoded and encoded information (𝐿 𝑀 ). The total
+The network consists of CNN layers, and the Wasserstein loss guides loss function(2)is formed as a weighted sum of these losses.
+the training process by classifying steganographic images and original 𝐿𝑜𝑠𝑠=𝜆 𝐿 +𝜆 𝐿 +𝜆 𝐿 +𝜆 𝐿 (2)
+images. The Wasserstein loss of the discriminator network is also used
+2 2 𝑃 𝑃 𝐺 𝐺 𝑀 𝑀
+as part of the total loss to supervise network training. The expression By adjusting the weights of each component, we can train the model
+for the Wasserstein distance is equation(1): to perform better in aspects that are more emphasized in this paper,
+such as undetectability and robustness. When dealing with different
+𝑊 𝑎𝑠𝑠𝑒𝑟𝑠𝑡𝑒𝑖𝑛(𝑃
+1
+, 𝑃
+2
+) =
+𝛾∼𝛱
+i
+(
+n
+𝑃
+f
+1,𝑃2)
+E
+(𝑥,𝑦)∼𝛾
+[‖𝑥−𝑦‖] (1)
+interferences, there is no need to adjust the model structure; only
+Using the Wasserstein distance to guide the training of GAN networks
+adjusting the training weights can effectively address them, greatly
+thoroughly addresses the issue of instability in GAN training. To ensure saving costs.
+the effectiveness of model training, the RMSProp optimizer is used to During the debugging process, we found that:
+optimize the WGAN discriminator.
+1. If𝜆 is too small, the model will prioritize ensuring extremely
+𝑀
+4. Training procedure
+high image quality at the expense of ignoring errors in extracting
+information. This results in the incorrect learning of how to
+The image steganography model in this paper is based on deep separate information features from the combined image features
+learning technology, and an effective training process is crucial to and information features. Therefore,𝜆 2 should not exceed twice
+ensuring the model’s performance and practical application quality. the value of𝜆 𝑀 .
+To ensure these key aspects, the weight of the loss function compo- 2. 𝜆 𝐺 should not be too large, as it can cause the image to become
+nents has been carefully tuned. Additionally, to improve the quality of blurry. The optimal performance is achieved when 𝜆 𝐺 is kept
+the generated steganographic images and enhance robustness against between 0.5 and 1.
+various image disturbances, training methods such as random occlu- 3. When increasing the length of the embedded steganographic
+sion have been introduced during the training process. In this paper, information, it is necessary to appropriately increase the value
+400 × 400 images are used as cover images. The detailed training of𝜆 , but it should not exceed 1.5 times the value of𝜆 .
+𝑀 2
+process is as follows.
+5
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+Table 1
+Results of basic model and advanced model.
+Dataset PSNR MS-SSIM LPIPS Acc.1 Acc.2
+Basic Advanced Basic Advanced Basic Advanced Basic Advanced Basic Advanced
+ImageNet 33.22994 35.53237 0.92442 0.95821 0.06086 0.04849 0.9873 0.9899 0.9699 0.9874
+COCO 33.49222 34.00836 0.98002 0.98223 0.03728 0.03518 0.9857 0.9897 0.9697 0.9872
+VG 33.90932 34.18878 0.96773 0.97183 0.04809 0.03425 0.9860 0.9897 0.9702 0.9870
+framework’s capability to perform steganographic tasks. Additionally,
+incorporating this method into training also aids in the recovery and
+extraction of steganographic information when the steganographic im-
+ages are damaged, effectively adding an error-correction mechanism to
+the entire deep learning framework and enhancing the robustness of
+the entire model.
+To verify the effectiveness of this method, we conduct multiple
+metric comparisons on the same test set between models that did not
+use this method, models that did use this method, and the StegaS-
+tamp (Tancik et al., 2020) model. The comparison test results are
+detailed in Section5.
+Furthermore, to improve the model’s ability to handle real-world
+disturbances, a series of image-targeted training operations were ap-
+plied to the steganographic images before the extraction network ex-
+tracted the steganographic information during the training of this
+Fig. 5. Probabilistic Generation Covering Method.
+model. The training incorporated a series of differentiable image distur-
+bances to simulate real-world distortion scenarios. The model’s training
+process included image angle transformations, random image blurring,
+4.3. Random masking
+insertion of random noise, color manipulation, and JPEG compres-
+sion (Shin & Song, 2017). These operations enhanced the model’s
+robustness to various image distortions, improving its reliability and
+To address potential situations where parts of the image might be
+stability in practical applications.
+covered and to enable the model to extract as much steganographic in-
+formation as possible from limited steganographic images, we propose
+adding randomly generated irregular polygonal occlusions to the input
+5. Experimental results and discussion
+images of the extraction network during training.
+If the occlusion operation is applied from the beginning, it will
+Based on the model design presented in Section3and the training
+severely affect the model’s ability to learn how to extract stegano-
+approach discussed in Section4, this section will showcase the experi-
+graphic information from the steganographic images, causing the model
+mental results of this study. We conducted training and testing on the
+to remain in a phase of random guessing with an accuracy rate of
+ImageNet dataset. The model’s imperceptibility was evaluated using
+around 50%. Therefore, to ensure the training process can proceed and
+metrics such as Peak Signal-to-Noise Ratio (PSNR), Multi-Scale Struc-
+the model can fully learn how to extract steganographic information
+tural Similarity Index (MS-SSIM), and Learned Perceptual Image Patch
+from the images, the model will first undergo a period of training
+Similarity (LPIPS). Additionally, the model’s robustness was assessed by
+without occlusions, allowing sufficient time for learning the extraction
+simulating various attack methods in the communication channel and
+evaluating the accuracy of information extraction. The anti-detection
+process.
+To ensure training efficiency and provide the model with time for
+performance was also analyzed. Finally, the model’s generalization abil-
+correction and buffering, the occlusion generation operation is executed
+ity was evaluated through statistical property analysis. All experiments
+with a certain probability. Performing this operation probabilistically
+were conducted on a single NVIDIA RTX 4090 GPU.
+also helps prevent certain parts of the images from being frequently
+occluded, which could lead to the model incorrectly learning to avoid
+5.1. Experimental results
+extracting information from those locations.
+The specific method for probabilistic occlusion generation in this
+Two models were developed for this study: a basic model trained
+model is illustrated inFig. 5. During the training process of this model,
+without masking and an advanced model trained with random masking
+the input images for the extraction network have a certain probability
+(Random Cover). The evaluation results of these models on the Ima-
+of being occluded. The model randomly generates an irregular polygon
+geNet, COCO, and Visual Genome datasets are summarized inTable 1.
+occlusion, which is added to the original input image to create a
+In the experiments, we used PSNR, SSIM, and LPIPS as metrics to
+randomly occluded image. The occluded input image is then fed into
+evaluate the imperceptibility of the steganographic images.
+the extraction network to extract the steganographic information.
+PSNR. In steganography tasks, Peak Signal-to-Noise Ratio (PSNR)
+We employ the method of adding random irregular occlusions dur-
+is commonly used to measure the difference between cover images and
+ing training to drive the model to restore steganographic information to
+stego images. PSNR quantifies the difference between the original im-
+the greatest extent possible under limited data conditions. Training the
+age and the reconstructed image by computing the Mean Squared Error
+model with this method significantly enhances the extraction network’s
+(MSE) between them. The formula for calculating PSNR is equation(3):
+( ) ( )
+ability to extract steganographic information. The improvement in the 𝑃 𝑆 𝑁 𝑅= 10 log 𝑀 𝐴𝑋 𝐼 2 = 20 log 𝑀 𝐴𝑋 𝐼 (3)
+extraction network’s extraction capabilities also provides the embed- 10 𝑀 𝑆 𝐸 10 √ 𝑀 𝑆 𝐸
+ding network with greater flexibility to perform steganographic infor-
+mation embedding operations, allowing it to implement embedding Where𝑀 𝐴𝑋 represents the maximum possible pixel value (255 for
+𝐼
+methods that result in higher image quality but are more challenging to eight-bit images), 𝑀 𝑆 𝐸 denotes the mean squared error between the
+extract. Therefore, this method helps improve the overall deep learning cover image and the stego image. A higher PSNR value indicates better
+6
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+Fig. 6. Comparison with state-of-the-art methods.
+image quality. information is lost.
+MS-SSIM.The Multi-Scale Structural Similarity Index (MS-SSIM) is FromTable 1, it can be observed that the proposed model demon-
+an extension of the Structural Similarity Index (SSIM) across multiple strates excellent performance on the imperceptibility metrics PSNR,
+scales. In the MS-SSIM process, images are first divided into multiple SSIM, and LPIPS across the ImageNet, COCO, and Visual Genome
+scales, followed by SSIM calculation on images at different scales. datasets. The advanced model, which incorporates the random irregular
+Finally, the SSIM values of each scale are weighted and averaged to masking training method introduced in Section4.3, outperforms the ba-
+obtain the final value of the Multi-Scale Structural Similarity Index. sic model in these metrics, indicating that adding random masking dur-
+The calculation of the SSIM value consists of three modules: lu- ing training significantly enhances imperceptibility. Furthermore, both
+minance, contrast, and structure. The formula for calculating SSIM the basic and advanced models achieve extraction accuracy rates of
+(Structural Similarity Index) is as equation(4): over 98% when no image information is lost. While the advanced model
+SSIM(𝑥, 𝑦) =
+(2𝜇 𝑥 𝜇 𝑦 +𝐶 1 )(2𝜎 𝑥𝑦 +𝐶 2 )
+(4)
+shows a slight improvement in the extraction accuracy of stegano-
+(𝜇2+𝜇2+𝐶 )(𝜎2+𝜎2+𝐶 ) graphic information under such conditions, it is noticeably less affected
+𝑥 𝑦 1 𝑥 𝑦 2
+compared to the basic model when part of the image information (less
+where𝜇is the mean pixel value of image,𝜎
+𝑥
+2 and𝜎
+𝑦
+2 are the variances
+than or equal to 10%) is lost. This effectively proves that the random
+of𝑥and y,𝜎
+𝑥𝑦
+is the covariance between𝑥and y,𝐶
+1
+and𝐶
+2
+are small
+masking method enhances the model’s robustness to partial image loss.
+constants to stabilize the division and avoid division by zero.
+The range of MS-SSIM values is between 0 and 1, where values
+5.2. Performance discussion
+closer to 1 indicate higher similarity between the image and the orig-
+inal image, thus better image quality. Unlike PSNR, MS-SSIM involves
+contrast of structural information, which better reflects human percep-
+In this section, we evaluate our model based on the ImageNet,
+tion of image quality. As an evaluation metric for measuring image
+COCO, and Visual Genome datasets, comparing it with StegaStamp
+reconstruction quality, it demonstrates good performance.
+(Tancik et al., 2020), FNNS-R (Kishore et al., 2021), RoSteALS (Bui
+LPIPS. In addition to PSNR and MS-SSIM as metrics for measur-
+et al.,2023), and PRIS (Yang et al.,2024). The comparison focuses on
+ing image similarity, we also borrow from the work of Zhang and
+four aspects: imperceptibility, robustness, anti-detection performance,
+Richard (Zhang, Isola, Efros, Shechtman, & Wang,2018), who proposed
+and generalization ability. All comparison models were obtained using
+LPIPS, a method that utilizes neural networks for feature extraction and
+the publicly available code from GitHub and trained according to the
+calculates the distance between these features to assess the perceptual
+methods described in their respective papers.
+similarity between images. Since neural networks extract features based
+on human discernment patterns to distinguish between objects, the 5.2.1. Imperceptibility test
+calculation method of LPIPS is more akin to human visual perception In the field of image steganography, imperceptibility measures
+compared to the first two methods, which operate at the pixel level. whether the embedded information can be easily perceived by human
+Therefore, using LPIPS as an evaluation metric can better assess the senses (e.g., vision or hearing). We selected PSNR, MS-SSIM, and LPIPS
+model’s imperceptibility in terms of human visual perception. The value metrics to evaluate imperceptibility. The comparison results with other
+of LPIPS ranges from 0 to 1, with smaller values indicating higher models are shown inTable 2.
+perceptual quality of the image. From Table 2, it can be observed that our basic model achieves
+Acc.1andAcc.2represent the accuracy of information extraction. better results across the three metrics: PSNR, MS-SSIM, and LPIPS.
+Specifically, Acc.1 denotes the accuracy of steganographic information Although the PRIS model slightly outperforms our basic model on the
+extraction under no attack, while Acc.2 indicates the accuracy of PSNR and MS-SSIM metrics on the ImageNet dataset, its performance
+steganographic information extraction when up to 10% of the image on the LPIPS metric is relatively poor. Moreover, our advanced model
+7
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+Table 2
+Comparison of models on various datasets.
+Dataset Model PSNR MS-SSIM LPIPS
+StegaStamp (Tancik et al.,2020) 30.17143 0.87872 0.08525
+Ours (Basic) 33.22994 0.92442 0.06086
+Ours (Advanced) 35.53237 0.95821 0.04849
+ImageNet
+FNNS-R (Kishore et al.,2021) 31.43395 0.89525 0.22345
+PRIS (Yang et al.,2024) 33.48250 0.92444 0.12997
+RoSteALS (Bui et al.,2023) 31.52895 0.91299 0.05915
+StegaStamp (Tancik et al.,2020) 30.45586 0.89970 0.07397
+Ours (Basic) 33.49222 0.98002 0.03728
+COCO Ours (Advanced) 34.00836 0.98223 0.03518
+FNNS-R (Kishore et al.,2021) 30.72085 0.83725 0.21061
+PRIS (Yang et al.,2024) 33.09274 0.92306 0.09310
+RoSteALS (Bui et al.,2023) 31.36718 0.92485 0.03969
+StegaStamp (Tancik et al.,2020) 30.50606 0.90794 0.07498
+Ours (Basic) 33.90932 0.96773 0.04809
+VG Ours (Advanced) 34.18878 0.97183 0.03425
+FNNS-R (Kishore et al.,2021) 30.3547 0.86667 0.19672
+PRIS (Yang et al.,2024) 32.19288 0.91084 0.12372
+RoSteALS (Bui et al.,2023) 30.86951 0.91124 0.05074
+achieves the best results on all three imperceptibility metrics across the
+three datasets.
+When the carrier image contains complex textures (e.g., feathers,
+raindrops), insufficient ability of the model to learn fine-grained fea-
+tures can lead to color distortion and abrupt highlights at the edges of
+the reconstructed carrier image or blurred backgrounds. We selected
+several images with complex textures for testing, and the results are
+shown inFig. 6.
+The work presented in this paper focuses on introducing the Trans-
+Fig. 7. Detail enlargement comparison.
+former framework and utilizing attention mechanisms to improve the
+feature extraction process, enabling the model to better learn the
+positions in images where steganographic information is more easily
+hidden. FromFig. 7, it is evident that the proposed model exhibits more
+to the StegaStamp model, with the advanced model demonstrating sig-
+refined reconstruction of details when handling complex patterns. In
+nificantly higher robustness under more severe attacks. Under cropping
+contrast, Other methods exhibit issues such as significant color distor-
+and random distortion attacks, both the Basic and advanced models
+tion in feather details, irregular bright spots, or background blurring.,
+proposed in this paper performed well. In particular, the advanced
+indicating that the proposed model possesses a stronger ability to learn
+model showed strong robustness against random distortion attacks.
+complex patterns.
+In robustness testing, our proposed model demonstrated higher
+extraction accuracy when faced with spatial perturbations. Moreover,
+the model trained with the probabilistic random masking method main-
+5.2.2. Roubustness test
+tained higher extraction accuracy under more severe attacks compared
+To evaluate the robustness of our proposed model, we subjected the
+to the original model. This proves that the training method significantly
+watermarked images to several common noise attacks, including JPEG
+enhances the model’s ability to extract steganographic information and
+compression quality, median filtering, Gaussian filtering, sharpening,
+performs better in handling various disturbances. By adding random
+cropping, scaling, rotation, rotation and cropping, rotation and scaling,
+affine transformations, and small-range random distortions. The robust-
+masking to the input images, the model’s feature learning and stegano-
+ness of our model was assessed by measuring the extraction accuracy
+graphic information extraction capabilities are improved. This enables
+of the watermarked information from the attacked images. The final
+the model to restore steganographic information from limited image
+accuracy results are shown inFig. 8.
+data as effectively as possible, achieving the design goal of restoring
+From the figure, it can be observed that our model demonstrates
+steganographic information as completely as possible under severe
+strong robustness against most spatial perturbation attacks, such as
+interference.
+compression, filtering, and scaling. Even under attacks with large-scale
+parameters, such as rotation, cropping, and affine transformations, the 5.2.3. Anti-detection testing
+model maintains an accuracy of approximately 50%. With the development of image steganography, significant progress
+Given the critical role of noise attacks such as rotation, cropping, has also been made in steganalysis, which aims to detect stegano-
+and random distortion in evaluating model robustness, we specifically graphic operations. Therefore, the anti-steganalysis capability of a
+selected the RoSteALS and StegaStamp models for comparison. Detailed steganography model is a critical factor in determining its security. In
+testing and comparative analysis were conducted under these specific this paper, the current state-of-the-art (SOTA) method, ZhuNet (Zhang,
+perturbation scenarios, and the comparison results are shown inFig. 9. Zhu, Liu, & Liu,2020), is selected to evaluate the anti-steganalysis abil-
+Under rotation attacks, the models exhibited good extraction accu- ity of the proposed model compared to other models. The standard used
+racy when the rotation angle was approximately within the range of to test the anti-detection capability is the accuracy that the steganalysis
+−1◦ to +1◦. However, beyond 1◦, the accuracy of the RoSteALS model model can achieve against the steganography model with different
+dropped sharply, and after 4◦, the accuracy of the StegaStamp model, amounts of leaked training samples. The number of leaked training
+our Basic model, and the advanced model also showed a significant de- samples is gradually increased to observe the detection accuracy on
+cline. Nevertheless, our models maintained higher accuracy compared the test set (1k pairs). The results are shown inFig. 10.
+8
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+Fig. 8. Results of Noise Attack.
+Table 3 Table 4
+P-test results for statistical properties of COCO and Visual Genome datasets. P-test results of PSNR, SSIM, and LPIPS metrics for our model and RoSteALS on COCO
+Image Statistical Distribution Pixel Value Gradient Noise KS Test and Visual Genome datasets.
+Metric Model Mean diff p-value Lower Upper Significant
+P-value 0.000000 0.005433 0.000000 0.000000
+Significant (𝑝 <0.05) True True True True PSNR Ours −0.1612 0.4919 −0.494 0.1716 False
+RoSteALS −0.4996 0.0071 −0.1124 −0.8869 True
+SSIM Ours 0.0029 0.309 −0.0017 0.0075 False
+RoSteALS −0.0136 0.0 −0.009 −0.0182 True
+It can be seen that the proposed model maintains the lowest de- LPIPS Ours 0.0 0.7596 −0.0002 −0.0001 False
+tection accuracy across different sizes of leaked training data. This RoSteALS 0.0114 0.0 0.0146 0.0081 True
+indicates that the model has superior resistance to steganalysis com-
+pared to other models, effectively reducing the likelihood of detection
+even when the steganalysis model is trained with a substantial amount
+did not exhibit significant differences according to the p-test statis-
+of leaked data. This result can be attributed to the use of the attention
+tical analysis. In contrast, the RoSteALS model showed significant
+mechanism and the random occlusion training strategy in the proposed
+differences in statistical characteristics across these two datasets. This
+model. The attention mechanism enables the model to focus on regions
+in the image that are more suitable for hiding information, effectively
+demonstrates that our model possesses superior generalization ability.
+reducing the success rate of steganalysis models. The introduction of
+random occlusions further increases the complexity of steganographic 5.2.5. Model advantages and limitations
+information distribution in the image, making it more difficult for ste-
+The experimental results demonstrate that the proposed model per-
+ganalysis models to extract steganographic information through image
+forms exceptionally well in terms of imperceptibility, robustness, and
+features.
+anti-detection capabilities. However, there are still potential areas for
+improvement. For instance, the model’s robustness to high-intensity
+5.2.4. Statistical test
+To further analyze the model’s performance, we conducted a p-test
+disturbances, such as the combination of rotation and cropping, could
+statistical analysis. Based on the COCO and Visual Genome datasets, the
+be further enhanced. Additionally, the introduction of the random
+analysis was performed on four aspects: pixel values, gradients, noise,
+masking strategy during training, while improving robustness, also
+and pixel distribution. The results are shown inTable 3. increases training time and computational resource requirements.
+From the table above, it can be observed that the p-test analysis
+results indicate significant differences in the image feature distribu-
+6. Conclusion
+tions between the two datasets. However, our model demonstrates
+high imperceptibility based on the visual metrics PSNR, SSIM, and
+LPIPS. Therefore, we also performed p-test statistical analysis on the In this work, we propose a Transformer-based adversarial network
+PSNR, SSIM, and LPIPS metrics calculated from the test sets of these steganography framework. Most previous deep learning-based image
+two datasets and compared the results with the RoSteALS model. The steganography techniques rely on CNN convolution operations, whose
+statistical analysis results are asTable 4: locality makes it difficult to establish global contextual information,
+It can be observed that the three metric results of our proposed resulting in poor detail restoration during the reconstruction of stegano-
+model on the significantly different COCO and Visual Genome datasets graphic images, low image quality, and insufficient imperceptibility. To
+9
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+address this problem, we use an attention mechanism in the embed-
+ding network to better extract image features and reconstruct stegano-
+graphic images. In the extraction network, we retain spatial informa-
+tion connections between features across tensors to better learn global
+features. Additionally, a series of spatial disturbances (e.g., image angle
+transformation, blurring, noise, color adjustment, and JPEG compres-
+sion) are introduced during training to simulate real-world interference.
+Moreover, by incorporating random irregular occlusion training meth-
+ods, we drive the extraction network to extract as much steganographic
+information as possible from limited data, thus improving the quality of
+the reconstructed image by the embedding network. Furthermore, we
+introduce a WGAN discriminator, using the Wasserstein distance as the
+loss function to enhance the quality of steganographic images and the
+stability of the model through adversarial training. Experimental results
+show that our proposed model performs well across multiple metrics,
+achieving a PSNR of 35.53237, MS-SSIM of 0.95821, and LPIPS reduced
+to 0.04849. Compared with other models, it has higher imperceptibility
+and robustness, demonstrating exceptional robustness in dealing with
+various disturbances and attacks (such as cropping, rotation, random
+distortion, etc.) while being able to extract valid steganographic infor-
+mation even when parts of the image are damaged. Additionally, the
+model shows superior detail restoration ability when processing com-
+plex image details (e.g., feathers and raindrops), significantly reducing
+color distortion and abrupt highlights, and demonstrating excellent
+performance in steganographic image processing.
+CRediT authorship contribution statement
+Chaoen Xiao:Conceptualization, Methodology, Investigation.Sirui
+Peng:Methodology, Data curation, Writing – original draft, Software,
+Validation, Visualization. Lei Zhang: Supervision, Resources, Project
+administration, Funding acquisition. Jianxin Wang: Supervision, Re-
+sources, Funding acquisition. Ding Ding: Writing – review & editing,
+Supervision.Jianyi Zhang:Supervision, Resources.
+Declaration of competing interest
+We declare that we have no financial and personal relationships
+with other people or organizations that can inappropriately influence
+our work, there is no professional or other personal interest of any
+nature or kind in any product, service or company that could be
+construedas influencing the position presented in, or the review of, the
+manuscript entitled.
+Fig. 9. Robustness testing for cropping, rotation, and random image distortion.
+Acknowledgments
+This work was supported by the Fundamental Research Funds for
+the Central Universities, China (3282024009, 3282024051, 20230051
+Z0114) and the National Natural Science Foundation of China (No.
+62072014). Thanks to Sen Xu(Beijing University of Posts and Telecom-
+munications) for her support, help, and companionship in our work.
+Data availability
+Data will be made available on request.
+References
+Arjovsky, M., Chintala, S., & Bottou, L. (2017). Wasserstein generative adversarial
+networks. InInternational conference on machine learning(pp. 214–223). PMLR.
+Atawneh, S., Almomani, A., & Sumari, P. (2013). Steganography in digital images:
+Common approaches and tools.IETE Technical Review,30(4), 344–358.
+Bahdanau, D., Cho, K., & Bengio, Y. (2014). Neural machine translation by jointly
+F
+tr
+i
+a
+g
+i
+.
+n in
+1
+g
+0 .
+da
+D
+t
+e
+a
+t
+.
+ection accuracy of different models with varying amounts of leaked
+Balu
+l
+I
+j
+e
+n
+a
+a
+f
+,
+o
+r
+S
+r
+n
+m
+.
+i n
+(
+a
+2
+g
+t
+0
+i o
+t
+1
+o
+n
+7 )
+P
+a
+.
+l
+r
+i
+H
+o
+g
+c
+n
+i
+e
+d
+s
+i
+a
+s
+n
+i
+n
+n
+g
+d
+g
+i m
+t
+S
+r
+y
+a
+a
+s
+n
+g
+te
+e
+s
+m
+l
+s
+a
+s
+i
+t
+,
+n
+e.
+3
+p
+a
+0
+l
+r
+a
+.
+X
+in
+iv
+s i
+p
+g
+r
+h
+e
+t
+p
+:
+r
+D
+in
+e
+t
+ep
+a r
+s
+X
+te
+iv
+g
+:
+a
+1
+n
+4
+o
+0
+g
+9
+r
+.
+a
+0
+p
+4
+h
+7
+y
+3
+.
+.
+Advances in Neural
+10
+C. Xiao et al. Expert Systems With Applications 269 (2025) 126391
+Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J. D., Dhariwal, P., et al. (2020). Petitcolas, F. A., Anderson, R. J., & Kuhn, M. G. (1999). Information hiding-a survey.
+Language models are few-shot learners. Advances in Neural Information Processing Proceedings of the IEEE,87(7), 1062–1078.
+Systems,33, 1877–1901. Radford, A., & Wu, J. (2019). Rewon child, david luan, dario amodei, and ilya
+Bui, T., Agarwal, S., Yu, N., & Collomosse, J. (2023). Rosteals: Robust steganography sutskever. 2019.Language Models are Unsupervised Multitask Learners. OpenAI Blog,
+using autoencoder latent space. In Proceedings of the IEEE/CVF conference on 1(8), 9.
+computer vision and pattern recognition(pp. 933–942). Shin, R., & Song, D. (2017). Jpeg-resistant adversarial images. InNIPS 2017 workshop
+Chan, Y.-K., Chen, W.-T., Yu, S.-S., Ho, Y.-A., Tsai, C.-S., & Chu, Y.-P. (2009). A on machine learning and computer security, vol. 1(p. 8).
+HDWT-based reversible data hiding method.Journal of Systems and Software,82(3), Song, B., Wei, P., Wu, S., Lin, Y., & Zhou, W. (2024). A survey on deep-learning-based
+411–421. image steganography. Expert Systems with Applications, 254, Article 124390. http:
+Chen, J., Lu, Y., Yu, Q., Luo, X., Adeli, E., Wang, Y., et al. (2021). Transunet: //dx.doi.org/10.1016/j.eswa.2024.124390, URL https://www.sciencedirect.com/
+Transformers make strong encoders for medical image segmentation. arXiv preprint science/article/pii/S0957417424012569.
+arXiv:2102.04306. Sun, F., Liu, J., Wu, J., Pei, C., Lin, X., Ou, W., et al. (2019). BERT4rec: Sequential
+Cox, I. J., Kilian, J., Leighton, F. T., & Shamoon, T. (1997). Secure spread spec- recommendation with bidirectional encoder representations from transformer. In
+trum watermarking for multimedia. IEEE Transactions on Image Processing, 6(12), Proceedings of the 28th ACM international conference on information and knowledge
+1673–1687. management(pp. 1441–1450).
+Dosovitskiy, A., Beyer, L., Kolesnikov, A., Weissenborn, D., Zhai, X., Unterthiner, T., Swanson, M. D., Kobayashi, M., & Tewfik, A. H. (1998). Multimedia data-embedding
+et al. (2020). An image is worth 16x16 words: Transformers for image recognition and watermarking technologies.Proceedings of the IEEE,86(6), 1064–1087.
+at scale. arXiv, abs/2010.11929, URL https://api.semanticscholar.org/CorpusID: Tancik, M., Mildenhall, B., & Ng, R. (2020). Stegastamp: Invisible hyperlinks in physical
+225039882. photographs. InProceedings of the IEEE/CVF conference on computer vision and pattern
+Ghamizi, S., Cordy, M., Papadakis, M., & Traon, Y. L. (2019). Adversarial embedding: recognition(pp. 2117–2126).
+A robust and elusive steganography and watermarking technique. arXiv preprint Tang, W., Tan, S., Li, B., & Huang, J. (2017). Automatic steganographic distortion
+arXiv:1912.01487. learning using a generative adversarial network. IEEE Signal Processing Letters,
+Hayes, J., & Danezis, G. (2017). Generating steganographic images via adversarial 24(10), 1547–1551.
+training.Advances in Neural Information Processing Systems,30. Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., et al.
+Hu, K., Wang, M., Ma, X., Chen, J., Wang, X., & Wang, X. (2024). Learning-based (2017). Attention is all you need.Advances in Neural Information Processing Systems,
+image steganography and watermarking: A survey.Expert Systems with Applications, 30.
+249, Article 123715. http://dx.doi.org/10.1016/j.eswa.2024.123715, URL https: Wu, M., & Liu, B. (2003). Data hiding in image and video. I. Fundamental issues and
+//www.sciencedirect.com/science/article/pii/S0957417424005815. solutions.IEEE Transactions on Image Processing,12(6), 685–695.
+Kang, W.-C., & McAuley, J. (2018). Self-attentive sequential recommendation. In2018 Wu, P., Yang, Y., & Li, X. (2018). StegNet: Mega image steganography capac-
+IEEE international conference on data mining(pp. 197–206). IEEE. ity with deep convolutional network. arXiv, abs/1806.06357, URL https://api.
+Kishore, V., Chen, X., Wang, Y., Li, B., & Weinberger, K. Q. (2021). Fixed neural net- semanticscholar.org/CorpusID:49293363.
+work steganography: Train the images, not the network. InInternational conference Yang, J., Liu, K., Kang, X., Wong, E. K., & Shi, Y.-Q. (2018). Spatial image
+on learning representations. steganography based on generative adversarial network. arXiv preprint arXiv:
+Kundur, D., & Hatzinakos, D. (1999). Digital watermarking for telltale tamper proofing 1804.07939.
+and authentication.Proceedings of the IEEE,87(7), 1167–1180. Yang, H., Xu, Y., Liu, X., & Ma, X. (2024). PRIS: Practical robust invertible network for
+Liao, X., Li, K., & Yin, J. (2017). Separable data hiding in encrypted image based image steganography. Engineering Applications of Artificial Intelligence, 133, Article
+on compressive sensing and discrete fourier transform. Multimedia Tools and 108419.
+Applications,76, 20739–20753. Zhang, K. A., Cuesta-Infante, A., Xu, L., & Veeramachaneni, K. (2019). Steganogan:
+Luong, M.-T., Pham, H., & Manning, C. D. (2015). Effective approaches to High capacity image steganography with GANs. arXiv preprintarXiv:1901.03892.
+attention-based neural machine translation. arXiv preprintarXiv:1508.04025. Zhang, R., Dong, S., & Liu, J. (2019). Invisible steganography via generative adversarial
+Mandal, P. C., & Mukherjee, I. (2021). Integer wavelet transform based secured image networks.Multimedia Tools and Applications,78(7), 8559–8575.
+steganography using lsb and coefficient value differencing. In2021 2nd International Zhang, R., Isola, P., Efros, A. A., Shechtman, E., & Wang, O. (2018). The unreasonable
+conference on secure cyber computing and communications(pp. 332–337). IEEE. effectiveness of deep features as a perceptual metric. In Proceedings of the IEEE
+Mandal, P. C., Mukherjee, I., Paul, G., & Chatterji, B. (2022). Digital image conference on computer vision and pattern recognition(pp. 586–595).
+steganography: A literature survey.Information Sciences,609, 1451–1488. Zhang, R., Zhu, F., Liu, J., & Liu, G. (2020). Depth-wise separable convolutions and
+Mnih, V., Heess, N., Graves, A., et al. (2014). Recurrent models of visual attention. multi-level pooling for an efficient spatial CNN-based steganalysis.IEEE Transactions
+Advances in Neural Information Processing Systems,27. on Information Forensics and Security, 15, 1138–1150. http://dx.doi.org/10.1109/
+Mukherjee, N., Paul, G., & Saha, S. K. (2018). An efficient multi-bit steganography algo- TIFS.2019.2936913.
+rithm in spatial domain with two-layer security.Multimedia Tools and Applications, Zhu, J., Kaplan, R., Johnson, J., & Fei-Fei, L. (2018). Hidden: Hiding data with deep
+77, 18451–18481. networks. InProceedings of the European conference on computer vision(pp. 657–672).
+11

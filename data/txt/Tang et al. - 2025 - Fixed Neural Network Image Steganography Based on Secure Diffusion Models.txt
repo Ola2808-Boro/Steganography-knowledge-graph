@@ -1,0 +1,685 @@
+TechSciencePress
+Doi:10.32604/cmc.2025.064901
+ARTICLE
+Fixed Neural Network Image Steganography Based on Secure Diffusion Models
+YixinTang1,2, MinqingZhang1,2,3,*, PeizhengLai1,2, YaYue1,2 andFuqiangDi1,2,*
+1CollegeofCryptographyEngineering,EngineeringUniversityofPeople’sArmedPolice,Xi’an,710086,China
+2KeyLaboratoryofPeople’sArmedPoliceforCryptologyandInformationSecurity,EngineeringUniversityofPeople’sArmedPolice,
+Xi’an,710086,China
+3KeyLaboratoryofCTC&InformationEngineering,MinistryofEducation,EngineeringUniversityofPeople’sArmedPolice,Xi’an,
+710086,China
+*CorrespondingAuthors:MinqingZhang.Email:api_zmq@126.com;FuqiangDi.Email: 18710752607@163.com
+Received:27February2025;Accepted:26June2025;Published:30July2025
+ABSTRACT: Traditionalsteganographyconcealsinformationbymodifyingcoverdata,butsteganalysistoolseasily
+detect such alterations. While deep learning-based steganography often involves high training costs and complex
+deployment. Diffusion model-based methods face security vulnerabilities, particularly due to potential information
+leakageduringgeneration.Weproposeafixedneuralnetworkimagesteganographyframeworkbasedonsecurediffu-
+sionmodelstoaddressthesechallenges.Unlikeconventionalapproaches,ourmethodminimizescovermodifications
+throughneuralnetworkoptimization,achievingsuperiorsteganographicperformanceinhumanvisualperceptionand
+computer vision analyses. The cover images are generated in an anime style using state-of-the-art diffusionmodels,
+ensuringthetransmittedimagesappearmorenatural.Thisstudyintroducesfixedneuralnetworktechnologythatallows
+senderstotransmitonlyminimalcriticalinformationalongsidestego-images.Recipientscanaccuratelyreconstruct
+secretimagesusingthiscompactdata,significantlyreducingtransmissionoverheadcomparedtoconventionaldeep
+steganography. Furthermore, our framework innovatively integrates ElGamal, a cryptographic algorithm, to protect
+critical information during transmission, enhancing overall system security and ensuring end-to-end information
+protection.Thisdualoptimizationofpayloadreductionandcryptographicreinforcementestablishesanewparadigm
+forsecureandefficientimagesteganography.
+KEYWORDS:Imagesteganography;fixedneuralnetwork;securediffusionmodels;ElGamal
+1 Introduction
+Image steganography is a crucial tool for covert communication, ensuring that only authorized users
+possess the necessary information to extract and decrypt secret messages, thereby recovering the original
+data. To counter human visual inspection and machine-driven steganalysis, stego-images must be indis-
+tinguishable from cover images in visual appearance and statistical properties. The foundational covert
+communication framework, the “prisoner’s model,” was introduced by Simmons [1] in 1983. This model
+involves two prisoners (Alice and Bob) and a warden (Cain). Alice embeds a secret escape plan into a
+natural-lookingimage,transmittingittoBobthroughamonitoredchannelwithoutCain’sawareness.
+Traditionalsteganographicmethodsprimarilymodifycovermediatoembedsecretdata.Classicspatial-
+domaintechniquesincludeLSB(LeastSignificantBit)[2],WOW(WeightedOptimizationWatermarking)
+[3], and HUGO (Highly Undetectable Steganography) [4], while transform-domain approaches leverage
+Copyright©2025TheAuthors.PublishedbyTechSciencePress.
+This work is licensed under a Creative Commons Attribution 4.0 International License, which permits
+unrestricteduse,distribution,andreproductioninanymedium,providedtheoriginalworkisproperlycited.
+5734 ComputMaterContin.2025;84(3)
+DWT(DiscreteWaveletTransform)[5]andDCT(DiscreteCosineTransform)[6].However,thesemethods
+oftensufferfromhighdistortionandareeasilydetectablebyadvancedsteganalysistools.
+Inthefieldoftraditionalsteganography,therearealsoapproachesthatutilizeencryptionofimagesor
+texts, known as Reversible Data Hiding in the Encrypted Domain (RDH-ED). RDH-ED not only enables
+embeddingadditionalinformationwithintheciphertextbutalsoallowsfortheexact,losslessrecoveryofthe
+original plaintext. This technique is particularly valuable in applications where even minor distortions are
+unacceptable.Basedonhowtheyleverageredundancyinthecoverdataforembeddingpurposes,symmetric
+encryption-basedRDH-EDmethodscanbedividedintotwomaintypes:“vacatingroombeforeencryption
+(VRBE)”[7,8],and“vacatingroomafterencryption(VRAE)”[9,10].
+Withadvancementsingenerativenetworks,steganographyhastransitionedfromtraditionalmethods
+to data-driven paradigms. Hu et al. [11] further improved extraction accuracy and payload capacity using
+deepconvolutionalgenerativeadversarialnetwork(DCGAN),mappingsecretinformationtonoisevectors
+forgeneratingstego-imagesviaGANs.
+The rise of DNNs (Deep Neural Networks) has significantly advanced steganography. Notable
+frameworks like Learning-Based Neural Network Steganography (LNNS) [12–15] replace manual cover
+modification with data-driven embedding. LNNS employs an encoder-decoder architecture: the encoder
+embeds secrets into cover images, while the decoder extracts them. Training objectives aim to balance
+minimalvisualdistortionwithhighextractionaccuracy.However,DNN-basedmethodsdemandextensive
+datasets and computational resources, resulting in large model files. Securely transmitting these models
+betweenpartiesisimpractical,astheoverheadoftenexceedsthatofdirectlytransmittingencryptedimages.
+Training a high-performance neural network to complete generalized steganography tasks takes several
+hoursorevendays.
+Recentbreakthroughsfocusonfixedneuralnetworks[16–18]andotheremergingframeworks[19,20].
+In fixed neural networks, pre-trained models remain static, with only input data being optimized. This
+approach drastically reduces training time and model complexity. Fixed Neural Network Steganography
+(FNNS)eliminatestheneedfortrainableencoders.Instead,decodersgenerateweightsfromaseedwithout
+training. This method minimizes system complexity and enhances security by perturbing cover images
+to adapt to the fixed decoder. However, fixed neural networks [16–18] focus only on the protection of
+steganography itself and do not emphasize the need for ensuring the security of content transmitted over
+publicchannelstoguaranteethesafetyofsteganography.
+In summary, traditional steganography involves minor changes to an image to hide data. It’s easy to
+doandquick,butit’salsoeasierforsomeonetodetect.Imageencryptionscramblestheentireimagesothe
+hiddendataisprotectedandhardtosee,butitcanbemorecomplicatedtodecrypt.Neuralnetwork(NN)
+basedsteganographyusesAI(ArtificialIntelligence)tohidedataverysecretlyandmakedetectiondifficult.
+However,theyneedalotoftrainingdataandpowerfulcomputers.Overall,traditionalmethodsaresimple
+but less secure, encryption offers better protection but is more complex, and NN-based methods are very
+goodathidingdatabuthardertodevelop.
+1.1 RelatedWork
+Hu et al. [11] introduced a novel DCGAN-based image steganography method, which demonstrated
+outstanding performance in steganographic capacity, undetectability, and image reconstruction quality,
+achievingbetterresultsinmetricslikePSNR(PeakSignaltoNoiseRatio)andSSIM(StructuralSimilarity).
+RegardingLearningNeuralNetwork-basedsteganography,Shumeet[12]employedLaplacianPyramidNet-
+workstoenhancethesteganographicprocess,enablingsecretinformationembeddingwithoutsignificantly
+ComputMaterContin.2025;84(3) 5735
+altering the appearance of generated carrier images. Through multi-scale decomposition, this approach
+facilitates the effective reconstruction of embedded content during information extraction, ensuring high
+quality and precision. To further optimize algorithm performance, Rahim et al. [13] incorporated loss
+penalties during steganographic network training to enhance training stability. Zhang et al. [14] improved
+secretinformationprocessingbyconvertingsecretimagesintoinvisiblehigh-frequencyinformationprior
+toembedding.Inthelatestresearch,Jingetal.[15]enhancedbothsteganographicandextractionnetworks
+by proposing HiNet—a deep learning framework utilizing invertible neural network technology. This
+innovationnotonlyembedssecretinformationintoimagesbutalsoenablesaccurateextractionofhidden
+datafromstegoimages.
+During the development of FNNS, to enhance the robustness of steganography and confirmed that
+their embedding is elusive, encode data as the labels of the image that the evasion attacks produce. But
+the limitedsteganographiccapacityrestricted its practicalapplicationvalue. Kishore et al. [18] proposed a
+method that trains only on input images (without modifying the network architecture) to effectively hide
+secretinformation.Byexpandingthedecoder’soutputdimensionstoenhancesteganographiccapacity,this
+approach balances the fidelity of original images with the ability to extract and decode hidden messages.
+They improved the robustness of FNNS to JPEG (Joint Photographic Experts Group) compression by
+adding a JPEG layer (with quality factor 80) in their optimization pipeline, in which the back-propagated
+gradients are approximated with identity transformation. However, existing FNNS methods still suffer
+from high distortion in generated stego images, where visual artifacts become perceptible under high
+embeddingcapacities.
+Recentresearchhasintroducedseveralinnovativeapproachestoneuralnetwork-basedsteganography.
+Luo et al. [19] proposed a framework based on the State Space Model (SSM) that dynamically adjusts
+the information distribution among multiple carrier images to optimize the embedding process. They
+introduced the concept of “Immune-Cover” to resist steganalytic tools based on statistical analysis. Since
+images with distortion resistance reduce embedding damage, the original cover image is reconstructed
+throughtheImmune-coverconstructionmodule(ICCM)andassociatedwiththesteganographytask.The
+method demonstrates excellent robustness and efficiency. Li et al. [17] proposed Cover-separable Fixed
+NeuralNetworkSteganographyviaDeepGenerativeModels.Thismethodleveragesmaturedeepgenerative
+modelstocreatecarrierimagesandembedssecretinformationintoAI-generatedcarriersusingaminimal
+perturbationstrategy.Thesenderandreceivershareaseedasakeytogenerateidenticalcarrierimagesand
+decoders.Thisensuresnovisualdistortionevenunderhighembeddingcapacitieswhileaccuratelyextracting
+hiddeninformation,intermsofoptimizingneuralnetworks.Toaddressthelossofreconstructionaccuracy
+caused by lossy transmission during the steganographic process, they incorporated existing denoising
+networks into the steganography procedure to enhance its robustness. Zhou et al. [20] further improved
+concealment and image quality through a channel attention mechanism and multi-module collaborative
+optimization, reducing detection risks. This provides an efficient solution for secure communication and
+privacyprotection.However,Zhou’smethodoverlooksthesecurityrisksinkeytransmissionandemploys
+insufficiently complex prompt words for deep generative models, resulting in overly simplistic carrier
+images.Toovercomethesechallenges.WeproposeaSecureDiffusionModel-basedFixedNeuralNetwork
+Steganography for image steganography. This method efficiently accomplishes steganographic tasks under
+high embedding capacities while maintaining robust resistance to steganalysis but also ensures the secure
+transmission of prompt words, random seeds, and other minimal critical information through public-key
+encryption, guaranteeing the security of generated images during transmission. The key advantage of this
+approachliesinitsdualassurance:itsecuresthesteganographicprocesswithminimalcriticalinformation
+whilealsosafeguardingthesecuretransmissionofsuchinformation.
+5736 ComputMaterContin.2025;84(3)
+1.2 ObjectiveofThisStudy
+Ourresearchcontributionscanbesummarizedasfollows:
+• EnhancedAnti-SteganalysisandReducedDistortion
+Toimprovetheanti-steganalysiscapabilityofstego-imageswhileminimizingdistortion,wemapsecret
+information onto a mask image and design a composite loss function to train the mask image. This
+dual optimization ensures undetectability by steganalysis tools and high-fidelity preservation of the
+originalimage.
+• IncreasedComplexityofStegoImages
+To enhance the complexity of generated stego images, we develop a method leveraging a finely-tuned
+StableDiffusionmodel.Ourapproachensuresrichdiversityinstegoimageoutputswhilemaintaining
+semanticconsistencybyemployingsimple-to-complexpromptwordsandgeneratingimagesguidedby
+randomseeds.
+• SecureTransmissionofCriticalParameters
+WeimplementanElGamalalgorithm-basedencryptionschemeforthesecriticalparameterstosafeguard
+thesecurityofpromptwordsandseedsduringtransmission.Thiscryptographiclayerguaranteesend-
+to-endsecuritythroughoutthesteganographicprocess.
+Our work aims to advance steganography in reliability, security, anti-steganalysis resilience, and
+application versatility, addressing real-world challenges to ensure information security across diverse
+scenarios.
+2 TheProposedScheme
+The core architecture of our method comprises three distinct phases: stego image generation, secure
+transmissionofcriticalparameters,andsecretinformationextraction.
+Duringthestegoimagegenerationstage,theprocessisdividedintotwoparts:generatingacoverimage
+usingadiffusionmodelandembeddingsecretinformationintothecarrierimageviaamaskimage.Here,
+thecoverimageisnotanaturalimageselectedfromtraditionalfixeddatasetsbutratheranon-naturalimage
+synthesizedthroughthedenoisingprocessofthediffusionmodel.Underafixedneuralnetworkgenerated
+from a shared seed, we construct a mask image with minimal impact on the carrier image by balancing
+anti-steganalysis capability and the fixed neural network’s accuracy of secret information extraction. The
+stego-imageisthenobtainedbyaddingthemaskimagetothecoverimage.
+During the secret information extraction, the receiver utilizes the securely transmitted critical infor-
+mation (e.g., decrypted prompt words and seeds) to regenerate the identical cover image and fixed neural
+network. The mask image is derived by subtracting the carrier image from the received stego image, and
+theoriginalsecretinformationisaccuratelyreconstructedfromthemaskimagethroughthepreconfigured
+fixed neural network. As shown in Fig.1, this section presents the overall framework of the proposed
+algorithm.
+Inthiscontext,theacronymI standsforthesecretimage.I denotesthetrainedandoptimizedmask
+s m
+image.SDrepresentstheStableDiffusion.I isthecoverimage,whichisgeneratedbytheSDmodelunder
+c
+theseed(S )andpromptconditions.ThesteganographicimageI isobtainedbyaddingtheI totheI .KI
+2 st m c
+standsforthekeyinformation.KIincludestheseed(S )andprompts,whichareencryptedandtransmitted
+2
+alongsidetheI viaapublicchannel.
+st
+ComputMaterContin.2025;84(3) 5737
+Figure1: Theoverallframeworkofsteganographyusingfixedneuralnetworksbasedonsecurediffusionmodels
+2.1 GeneratetheCoverImage
+Inthesteganographyalgorithmproposedinthisarticle,thegenerationofthecoverimagediffersfrom
+traditional approaches to cover images. Conventional cover images typically rely on naturally captured or
+artist-createdimagesinvariousstyles,asprocedurallygeneratedimageswerenotwidelytransmittedacross
+the internet then. In recent years, however, advanced deep generative models have rapidly created vast
+quantitiesofexquisite,elaborate,andhigh-qualityimages.Manycompaniesandindividualsnowusethese
+modelsfortaskslikecartooncharacterdesign,comiccreation,andillustration.Buildingonstate-of-the-art
+deepgenerativemodels[21],weemployStableDiffusionasthefoundationalgeneratorforcoverimages.To
+addressthegrowingprevalenceofimagesgeneratedonlinebydeepanime-style,weadoptAwPaintingasthe
+generator(denotedasG).AwPaintingisagenerativemodelfine-tunedfromStableDiffusionv1.5through
+further training on a large dataset of anime-style images, achieving superior performance in generating
+professional-gradeanimeartwork.AsshowninFig.2,whencomparingrealisticimagesgeneratedbyother
+seriesofStableDiffusionwithrealphotographs,distinctartificialfeaturesareevident,drawingconsiderable
+attention from adversaries. However, when comparing generated anime images to authentic hand-drawn
+animeimages,thedetailsaremuchcloser,whichcanreducethelikelihoodofsuspicion.Wetestedtheentropy
+of the first image in each group. Entropy measures the amount of uncertainty or information contained
+inanimage.Lower entropy indicatesmore straightforwardcontentor more repetitive patterns,withpixel
+distribution more concentrated and less overall information. As shown in Table1, the results demonstrate
+statisticallythatthegeneratedanimeimagesaremoresimilartonaturalpaintings,whichismoreconducive
+tocompletingthesteganographytask.ByintroducingarandomorspecifiedseedS andadesignatedprompt,
+2
+these elements are synthesized into S , which enables the generator to precisely produce the image I , as
+C c
+showninEq.(1).
+I =G(S ) (1)
+c C
+5738 ComputMaterContin.2025;84(3)
+Figure2: Comparisonbetweengeneratinganimeimagesandgeneratingrealimages
+Table1: Entropyofthefirstimageineachgroup
+Types Animate Realperson
+Generativemodel [7.1162,6.9981,6.9451] [4.4389,4.2001,3.9596]
+Hand-drawnpaintingorphotography [6.3328,6.9053,6.7464] [6.7927,6.9064,6.7698]
+2.2 RandomlyGeneratedDecodingNetwork
+Convolutionalneuralnetworks(CNNs)haveconsistentlydemonstratedstrongperformanceforimage
+processingtasks.ACNNtypicallycomprisestwocriticalcomponents:itsnetworkarchitectureandweight
+parameters. Traditional implementations involve constructing a loss function based on input-output rela-
+tionshipsanditerativelyupdatingthenetwork’sweightsviamethodslikestochasticgradientdescent(SGD)
+tominimizetheloss.However,duetothemassivescaleoftrainingdata,thecomplexityofCNNarchitectures,
+and the substantial computational resources required for training—some algorithms employ up to 19
+convolutionallayers[22]—thesecuretransmissionofsuchmodelsmayevenexceedthecostassociatedwith
+securelytransmittingsecretinformation.TheproposedalgorithmadoptsaFNNasthedecodertoaddress
+thesechallenges.ExperimentalvalidationwasconductedtoidentifytheoptimalFNNarchitecture,asshown
+inFig.3.
+The FNN network in the algorithm design resembles classical DNN [23]. The first block comprises a
+PixelUnshuffle(PNS)layer,Convlayer,LeakyReLUlayer[24],andInstanceNorm2d(IN)layer.Thesecond
+blockconsistsofaConv,LeakyReLU,andINlayers.ThefinalblockincludesaConvlayer,Sigmoidactivation
+function,andPixelShuffle(PS)layerforoutput.TheLeakyReLUandSigmoidactivationfunctionseffectively
+mapthesecretimagefromfeaturespacebacktoconventionalimagespace,enhancingmodelperformance
+andgradientpropagationefficiency.
+The IN layer calculates the mean and standard deviation for each channel of every sample and
+performs normalization. Compared to Batch Normalization, IN focuses more on the independence of
+individual samples, making it particularly suitable for processing images with diverse styles and helping
+thenetworklearnfiner-grainedfeatures.ThePixelUnshuffle/Shufflelayersperformtensorupsamplingand
+downsampling,adjustingtensordimensionsforinput/outputcompatibility.Modifyingtheupsamplingand
+downsamplingvaluesallowsadjustmentoftheembeddingcapacity.
+ComputMaterContin.2025;84(3) 5739
+Figure3: TheoptimalFNNarchitecture
+TheFNNweightsaregeneratedbyS andremainfixedaftergeneration.Instead,thealgorithmtrainsthe
+1
+maskimageI tominimizethelossfunctionbetweentheextractedsecretimageI (afterFNNprocessing)
+m rec
+andtheoriginalsecretimageI .
+s
+Let w denote the weights of the decoding network. The generation process of these weights can be
+representedbyEq.(2).
+w =S(s ,D) (2)
+1
+whereSistheweightsettingfunctionandDrepresentsthearchitectureofthedecodernetwork.Wepresent
+thespecificstructureofthedecodingnetwork,asshowninTable2.
+Table2: Providesspecificparameterdetailsofthenetworkstructure
+Network Channels Convolutional Sizeofthe Activation Normalization Tensor
+layer kernelsize featuremap function layer reshaping
+Input 12 – 12*512*512 – – PUS
+Conv 12 3*3 96*256*256 LReLU IN –
+Conv 96 3*3 96*128*128 LReLU IN –
+Conv 96 3*3 3*128*128 Sigmoid – PS
+Output 3 – 3*256*256 – – –
+Then,weprovidethefullnameofsomecrucialacronymsinTable3foreasierreferenceandreading.
+5740 ComputMaterContin.2025;84(3)
+Table3: Importantacronymslist
+Acronyms Fullname
+FNNS FixedNeuralNetworkSteganography
+GAN GenerativeAdversarialNetwork
+CNNs ConvolutionalNeuralNetworks
+SGD StochasticGradientDescent
+KI KeyImfomation
+SD StableDiffusion
+PNS PixelUnshuffle
+IN InstanceNorm2d
+PS PixelShuffle
+2.3 TrainingtheMarkImage
+In our algorithm, I denotes the cover image generated by the deep generative network G and I
+c s
+represents the secret image to be hidden. Both images are RGB three-channel. Our objective is to ensure
+thatthestegoimageremainsundetectablebysteganalysiswhilemaintaininghighaccuracyintheextracted
+secretimage.Eq.(3)specifiesthealgorithm’sformalizedgoals,includingminimalinterference,boundedness,
+accurate extractability, and resistance to steganalysis. Eq.(4) provides the expression of the loss function,
+whereeaparameterweightseachterm.
+⎧
+⎪⎪⎪⎪⎪⎪⎪
+⎨
+m
+Im
+in
+I c
+d
++
+L1
+I
+(
+m
+I
+c
+∈
++
+[0
+I
+,
+m
+1
+,
+]
+I
+c
+)
+(3)
+⎪⎪⎪⎪⎪⎪⎪
+⎩ F
+D
+(
+w
+I c
+(
++
+I
+m
+I m
+)
+)
+=
+=
+I
+s
+0
+LOSS =α∗d (I +I ,I )+β∗F(I +I )+γ∗d (I ,D (I )) (4)
+L1 c m c c m L1 s w m
+In Eqs.(3) and (4), d (I +I ,I ) denotes the MSE loss between the stego and cover images.
+L1 c m c
+d (I ,D (I ))denotestheMSElossbetweenthestegoandrecoveredimages. F(I +I )representsthe
+L1 s w m c m
+cross-entropybetweentheoutputandlabelgeneratedbythesteganalysistool.Thevaluesofα,βandγmust
+be adjusted based on the prompt (i.e., the content generated for the cover image). We performed ablation
+studies to optimize the three parameters. The value of β =10 −5 was set based on the previous work [17],
+ensuring that the scale of the loss function for anti-steganography analysis is comparable to the other two
+items.Weemployedagridsearchapproach.Inthefirststage,acoarsesearchwasconducted:theparameters
+αandγweresetwithintherange[0,2]withastepsizeof0.5,quicklyidentifyingtheoptimalregionwhere
+α is in [0.5, 1.5] and γ is in [0.5, 1]. In the second stage, the search was refined around the coarse results,
+usingasmallerstepsizeof0.1,whichyieldedtheoptimalvaluesofα =1andγ =0.6.Further,moreprecise
+searchesresultedinminimalperformanceimprovements,soweadoptedthesevaluesastheparametersfor
+subsequentexperiments.
+2.4 ElGamalforEnsuringAlgorithmSecurity
+ElGamal encryption [25] is a public-key cryptosystem designed based on the intractability of solving
+the discrete logarithm problem over finite fields. Proposed by Taher ElGamal in 1985, it is widely used in
+ComputMaterContin.2025;84(3) 5741
+secure communication, digital signatures, and key exchange, serving as the foundation for many modern
+cryptographic protocols (e.g., the Diffie-Hellman key exchange). By leveraging ElGamal encryption, the
+criticalinformationKI canbesecurelytransmitted.InAlgorithm1,weprovidepseudocodedemonstrating
+the encryption of KI (composed of S , S , and prompt) using ElGamal and the subsequent key exchange
+1 2
+betweenAliceandBob.
+Algorithm1:ElGamalEmbedding()
+Input:KeyInformation KI,largeprime p,generator g;
+̃
+Output:Encryptedkeyinformation KI; DecryptedKI
+1. G={1,...,q−1}.//G isacyclicgroupoforder q generatedby g
+2.Choose x,where x ∈G.
+3. y≡gxmodp.//Compute y
+4.Bob sets (y,g,p)asthe publickey andx asthe privatekey.
+5.Choosek,where(k,p−1)=1&&k ∈ Z
+6.C ≡ gkmodp,C ≡ ykKImodp, K ̃ I =(C ,C )//AliceComputeC ,C as K ̃ I
+1 2 1 2 1 2
+7. KI = C2mod p.//DecryptionbyBob
+Cx
+1
+Notably, the implementation of ElGamal over elliptic curves combines enhanced security, compu-
+tational efficiency, and optimized resource utilization. We further present the encryption method on
+ellipticcurves:
+SelectanellipticcurveE (a,b)andembedKIintoapointP onthecurve.ThenChooseageneratorG
+P KI
+ofE (a,b).BobpublishesE (a,b)andGaspublicparameters,selectsn astheprivatekey,andcomputes
+P P b
+the public key P =n G. To send P to Bob, Alice selects a random positive integer k and generates the
+B B KI
+ciphertextusingEq.(5):
+K ̃ I ={kG,KI+kP } (5)
+B
+̃
+BobdecryptsKI viaEq.(6):
+KI+kP −n kG =KI+k(n G)−n kG =KI (6)
+B B B B
+̃
+AnadversaryattemptingtorecoverKIfromKImustsolvefork,whichrequirescomputingthediscrete
+logarithmofkG ontheellipticcurve(i.e.,determiningkfromG andkG).Thisproblemiscomputationally
+infeasible,ensuringthesecurityofKI undertheElGamalframework.
+3 ExperimentalResultsandAnalysis
+The experimental platform adopts PyTorch1.11.0, Cuda 11.3, programming lan-
+guagePython3.8(ubuntu20.04),RTX4090Dgraphicscardwith24GBofcomputingcapacityand18vCPU
+AMD EPYC 9754 128-Core Processor. We utilized secret images from five benchmark datasets: ImageNet
+[26],COCOdataset[27],CelebAdataset[28],DIV2KdatasetandAPTOS2019BlindnessDetectiondataset.
+From each dataset, 1000 images were randomly selected and resized to 256 × 256 pixels. AwPainting was
+employedasthecoverimagegenerator,withthefollowingprompts:Prompt-1:“1girl”,Prompt-2:“European
+andAmericanscenery”andPrompt-3:“1girl,goldenhair,sunset,tuxedo”.Thegenerationparameterswere
+configuredasfollows:samplingmethodDPM++2MKarras,samplingstepschose30,resolutionchose512×
+512pixels,CFGscaleis7,andClipSkipis2.Usingthesedistinctprompts,wegenerated1000coverimages.
+5742 ComputMaterContin.2025;84(3)
+The secret images were embedded into the cover images and extracted using our proposed method. We
+thenconductedcomprehensiveevaluations,includingsecurityandfeasibilityanalysis,quantitativemetrics
+(PSNR,SSIM,LPIPS),andanti-steganalysistesting.Thealgorithm’sperformancewasevaluatedfromhuman
+visualperceptionandmachine-baseddetectionperspectivestoensurerobustnessandimperceptibility.
+3.1 SecurityandFeasibilityAnalysis
+The primary objective and function of a steganography algorithm are to conceal secret information
+within a cover medium, ensuring secure and covert transmission over public channels. Thus, security is a
+criticalevaluationmetricforsteganographicalgorithms[29].Unliketraditionalsteganographymethodsthat
+modifycoverimagesatthepixellevel,thisstudyemploysamaskimagetominimizealterationstothecover
+image.Themodificationsareappliedtotheimagetensor,whichoffershighersecurity.Tovalidatethesecurity
+andfeasibilityofourmethod,we designedexperiments usinglinearpixelvaluedifferencingoperationsto
+generatedifferentialimagesbetweenthecoverandstegoimages,aswellasbetweentheoriginalsecretimage
+andtheextractedimage.Theresultsconfirmtheeffectivenessofourapproach,asshowninFig.4.
+Figure4: Residualimagesbetweensecretimagesandrecoveredimages
+ComputMaterContin.2025;84(3) 5743
+The columns in the figure, from left to right, display the cover image, secret image, the residual
+between the stego image and cover image (equivalent to the mask image magnified 10 times), the stego
+image, the recovered image, and the residual between the recovered image and secret image magnified
+10 times. Experimental results demonstrate that the stego image does not leak any secret information
+duringtransmissionwhileenablingcompleterecoveryofthesecretdata,therebyvalidatingthesecurityand
+feasibilityoftheproposedscheme.Wefurthercomparedourmethodwiththeapproachin[18].Asshown
+inFig.5,ourmethodsignificantlyoutperforms[18]instegoimagequality,providingstrongerevidencefor
+oursolution’ssuperiorsecurityandfeasibility.
+Figure5: Comparisonofsteganographicimageresiduals
+3.2 QuantitativeExperimentalAnalysis
+Quantitativeexperimentsnumericallyevaluatetheperformanceofthesteganographyalgorithm,with
+primarymetricsincludingPSNR,SSIM,andLPIPS.
+PSNRisawidelyusedmetricforassessingimagequality.Itmeasuresdistortionbycomparingthequality
+differencebetweenaprocessedimageanditsoriginalversion,detectingsubtledistortionscausedbynoise
+or algorithmic operations that may be imperceptible to the human eye. For the color images used in this
+5744 ComputMaterContin.2025;84(3)
+algorithm,thePSNRcalculationisdefinedbyEq.(7)whereMSEcomputedviaEq.(8),representstheaverage
+errorbetweentheoriginalandprocessedimages.
+2552
+PSNR =10⋅log10( ) (7)
+MSE
+1 N
+MSE = ∑(I(i)−J(i))2 (8)
+N
+i=1
+Here,N isthetotalnumberofpixels,I(i)isthepixelvalueoftheoriginalimage,and J(i)isthepixel
+valueoftheprocessedimage.
+SSIM evaluates the similarity between two images based on luminance, contrast, and structural
+information. Luminance compares the average brightness of the two images. Contrast quantifiesthe color
+rangethroughstandarddeviationandStructuralsimilarityisderivedfromnormalizedcovariance,reflecting
+texture,edges,andotherstructuralfeatures.ThecalculationofSSIMisgivenbyEq.(9).
+(2μ μ +C )(2σ +C )
+SSIM(x,y)= x y 1 xy 2 (9)
+(μ2 +μ2 +C )(σ2+σ2+C )
+x y 1 x y 2
+where xandy representthetwoimagestobecompared, μ andμ arethemeansoftheimages,indicating
+x y
+brightness,σ2andσ2arethevariancesoftheimages,indicatingcontrast,andσ isthecovariance,indicating
+x y xy
+structuralsimilarity.
+LPIPS is a deep learning-based metric for assessing image similarity, designed to better emulate the
+human visual system (HVS) in perceiving image differences. Unlike traditional metrics such as SSIM or
+PSNR, LPIPS extracts image features using pre-trained deep neural networks and evaluates similarity by
+computingdistancesinthefeaturespace.Wecomparedourmethodwithrelatedsteganographyapproaches
+[16,18].Tables4and5evaluatethecoverandstegoimages,whileTables6and7assessthesecretimageand
+recovered image. In each group, the first table fixes the cover image used, and the second table fixes the
+prompts. In Luo et al. [16], a FNN is employed for the embedding and extraction of secret information,
+utilizingkey-controlled perturbations generatedby theFNNtoembed thedata.In contrast,Kishore etal.
+[18]capitalizedonthesensitivityofneuralnetworkstominorperturbations,achievingsatisfactoryresults
+in the steganography task. However, experimental data indicate that the performance of both methods is
+inferior to ours when high-accuracy steganographic tasks are required. Experimental results demonstrate
+thatourmethodoutperformsothersacrossallmetrics.Ouralgorithmensuressecurityandundetectability
+duringthesteganographicprocessbyutilizinggeneratedanime-styleimagesascoverimages.Additionally,
+the results confirm that more complex prompts for generating cover images do not compromise the
+steganographic task, further enhancing the algorithm’s security. Because based on the experimental data
+from the more complex prompt-3, the results across various metrics are close to those of the simpler
+prompt.
+ComputMaterContin.2025;84(3) 5745
+Table4:Comparisonofexperimentalvaluesbetweenthecoverimageandthestegoimageunderdifferentprompts
+Prompt-1 Prompt-2 Prompt-3
+Methods
+PSNR SSIM↑ LPIPS↓ PSNR SSIM↑ LPIPS↓ PSNR SSIM↑ LPIPS↓
+(dB)↑ (dB)↑ (dB)↑
+Kishoreetal. 23.65 0.5164 0.2098 22.98 0.5361 0.2023 21.76 0.5112 0.2234
+[18]
+Luoetal.[16] 24.62 0.5735 0.1643 23.59 0.5915 0.1632 22.91 0.5632 0.1709
+Ours 42.23 0.9768 0.0030 42.39 0.9728 0.0045 42.18 0.9716 0.0038
+Table5: Comparisonofexperimentalvaluesbetweenthecoverimageandthestegoimageunderdifferentdatasets
+Kishoreetal.[18] Luoetal.[16] Ours
+Datasets
+PSNR SSIM↑ LPIPS↓ PSNR SSIM↑ LPIPS↓ PSNR SSIM↑ LPIPS↓
+(dB)↑ (dB)↑ (dB)↑
+ImageNet 21.45 0.5244 0.2094 23.58 0.5685 0.1623 42.16 0.9718 0.0038
+COCO 21.76 0.5112 0.2234 22.91 0.5632 0.1709 42.18 0.9716 0.0038
+CelebA 22.36 0.5082 0.2164 23.41 0.5572 0.1859 41.93 0.9690 0.0040
+DIV2K 22.53 0.5143 0.2214 23.75 0.5849 0.1736 42.12 0.9742 0.0039
+APTOS2019 20.45 0.5024 0.2316 22.86 0.5923 0.1689 40.32 0.9523 0.0042
+Table6: Comparisonofexperimentalvaluesbetweenthesecretimageandtherecoveredimageunderdifferentprompts
+Prompt-1 Prompt-2 Prompt-3
+Methods
+PSNR SSIM↑ LPIPS↓ PSNR SSIM↑ LPIPS↓ PSNR SSIM↑ LPIPS↓
+(dB)↑ (dB)↑ (dB)↑
+Kishoreetal. 22.91 0.7084 0.1698 22.48 0.7162 0.1705 23.51 0.7895 0.1732
+[18]
+Luoetal.[16] 23.67 0.7165 0.2413 23.61 0.7468 0.2387 22.83 0.7435 0.2313
+Ours 33.48 0.9271 0.0376 33.26 0.9248 0.0396 33.51 0.9274 0.0377
+Table7:Comparisonofexperimentalvaluesbetweenthesecretimageandtherecoveredimageunderdifferentdatasets
+Kishoreetal.[18] Luoetal.[16] Ours
+Datasets
+PSNR SSIM↑ LPIPS↓ PSNR SSIM↑ LPIPS↓ PSNR SSIM↑ LPIPS↓
+(dB)↑ (dB)↑ (dB)↑
+ImageNet 22.95 0.7816 0.1765 21.62 0.7451 0.2353 33.57 0.9184 0.0442
+COCO 23.51 0.7895 0.1732 22.83 0.7435 0.2313 33.51 0.9274 0.0377
+CelebA 22.45 0.7996 0.2035 20.78 0.7568 0.2476 37.14 0.9497 0.0302
+DIV2K 22.15 0.7689 0.1847 21.89 0.7638 0.2315 34.29 0.9288 0.0315
+APTOS2019 23.15 0.7783 0.1786 22.74 0.7789 0.1634 36.43 0.9354 0.0311
+5746 ComputMaterContin.2025;84(3)
+3.3 ResistancetoSteganalysis
+Toevaluatethealgorithm’srobustnessagainststeganalysistools,weemployedthetraditionalsteganal-
+ysistoolStegExpose[30]andthedeeplearning-basedsteganalysistoolYeNet[31].Eachexperimentutilized
+3000generatedimages.
+AsshowninFig.6a,theexperimentalresultsfromtheStegExposeareplottedascurves.Theidealcurve
+representsrandomguessing,wherethecorrectanderrorratesare50%,indicatingperfectdeceptionofthe
+steganalysistool.Ourresultsarenotablyclosertothisidealcurvethantheothertwosteganographicschemes,
+demonstratingsuperiorresistancetotraditionalstatisticalsteganalysis.
+Figure6: Comparisonofexperimentalresultsforsteganalysis
+In Fig.6b, YeNet’s detection accuracy of all three methods increases as the training samples are
+progressivelyaugmented.However,ourmethodexhibitsaslowerriseindetectionaccuracy:theothertwo
+schemesapproach100%accuracywhentrainedon20samplepairs,whileourmethodremainsaround73%
+evenat100pairs.
+These experiments confirm that our scheme achieves enhanced security and undetectability against
+traditional statistical and deep learning-based steganalysis. In addition to the two steganalysis methods
+mentionedabove,themostrecentadvancedsteganalysistechniqueisdescribedinreference[32].Weplanto
+incorporatethismethodinfutureworktoevaluatethesteganographicperformanceofourapproach.This
+steganalysis method, which combines active learning with off-policy deep reinforcement learning (DRL),
+may pose significant challenges to our steganographic scheme. HSDetect-Net [33] uses specialized small-
+sizedconvolutionalkernelstoextractcomplexdetailsandincorporatesafuzzylayertoimproveclassification
+accuracy. It performs better when handling complex textures generated by steganographic techniques. In
+futurework,wewillconsiderfurthercountermeasuresagainstthesesteganographicmethods.
+3.4 EmbeddingCapacity
+Embeddingcapacityisanimportantperformancecriterioninimagesteganography.Alargerembedding
+capacityinimagesofthesamesizeindicatesthatmoreinformationcanbetransmitted.Underthepremise
+ofensuringtransmissionperformance,wecomparedouralgorithmwithtraditionalneuralnetworkimage
+steganography[11]andreversibledatahidingoverencryptedimages[34].TheresultsareshowninTable8,
+indicate that our algorithm can achieve a higher embedding capacity, allowing for the transmission of the
+ComputMaterContin.2025;84(3) 5747
+sameamountofsecretinformationwhilerequiringlesscarrierinformation,therebyreducingthelikelihood
+ofdetection.
+Table8: Comparisonofembeddingcapacity
+Methods Embeddingcapacity(bpp)
+Huetal.[11] 7.328×10 −2
+Huaetal.[34] 4.0×10 −1~3.5
+Our 4.0
+3.5 PSNRDegradation
+Ouralgorithm’sperformancedeclinesunderreal-worldchannelconditions;therefore,weevaluatedhow
+imagequalityvarieswiththeintensityofGaussiannoise.Arandomsampleof100imagepairswasusedfor
+testing.AsshowninTable9,whenthestandarddeviationoftheGaussiannoiseis1,itsignificantlyimpacts
+the masked images in our algorithm, resulting in poor quality of the recovered secret images. After the
+standarddeviationreaches5,recoveringtheoriginalsecretimagebecomesnearlyimpossible.Weintegrated
+adenoisingnetworkintotheentiresteganographyprocess,whichhelpstorecovertheimagetosomeextent
+aftertheGaussiannoiseattackandimprovesthequalityoftheextractedsecretimage.
+Table9: PSNRvariationswithGaussiannoiseintensity
+Standarddeviation PSNR(db) DenoisingPSNR(db)
+1 28.15 28.56
+5 20.36 25.42
+10 15.29 22.37
+15 8.65 20.43
+3.6 ComputationalComplexity
+Weconductedtestsonthesegmentedruntimeofthescheme.Theprogram’sruntimereferstotheactual
+timeittakesforaprogramtoexecutefromstarttofinish(measuredinseconds,milliseconds,etc.).Itreflects
+the time required for code to run on particular hardware, operating system, programming language, and
+input data. As shown in Table10, we tested the time for cover-image generation, the time for fixed neural
+networktogeneratestego-images,theencryptionanddecryptiontimeforkeyinformation,andthesecret
+imageextractiontime.Theresultsindicatethatcomparedtotraditionalsteganographicnetworksthatrequire
+alargeamountoftimefortraining,ourmethodcancompletetheembeddingandextractionprocessesina
+veryshorttime.
+Table10:Program’sruntimes
+Steganographystage Runtime(seconds)
+Cover-imagegeneration 2.0637
+Generatestego-images 7.6588
+Encryption 0.0136
+(Continued)
+5748 ComputMaterContin.2025;84(3)
+Table10(continued)
+Steganographystage Runtime(seconds)
+Decryption 0.0004
+Secretimageextraction 7.6349
+4 Conclusion
+Inthisstudy,weproposeaconstructiveimagesteganographytechniquethatleveragesthefixedneural
+networksteganographytechnologyintroducedbyLietal.[17].Byfullyleveragingthegenerativeadvantages
+of diffusion models and their innovative combination with security, we use the latest high-fidelity anime
+generation model to create cover images. We find and complete the embedding of the secret information
+with minimal disturbance relative to the cover image. We also design a method to securely transmit the
+key information for the generated cover images using the ElGamal algorithm, ensuring the security of
+the entire image steganography process. Compared to Li et al. [17], our method innovatively combines
+with cryptography, providing stronger confidentiality during transmission and usage. In comparison to
+Kishore et al. [18], our algorithm performs better and exhibits superior steganographic effects. A series
+of extensive experiments demonstrate that the proposed algorithm can effectively resist steganalysis while
+achievingahighextractionaccuracyandbettersteganographicsecurity.However,ouralgorithmcurrently
+suffersfromlimitedrobustnessagainstcertainnoiseattacks.Toaddressthisissue,futureresearchwillfocus
+on enhancing robustness to improve fidelity under noisy channel conditions. Potential strategies include
+applyingtraditionalscramblingandchaos-basedtechniquestopromote betternoisedispersionacrossthe
+targeted pixel regions, and incorporating denoising neural networks to process attacked images, thereby
+strengtheningoverallrobustness.
+Acknowledgement: Wethankallthememberswhohavecontributedtothisworkwithus.
+FundingStatement: This work was supported in part by the National Natural Science Foundation of China under
+Grants62102450,62272478andtheIndependentResearchProjectofaCertainUnitunderGrantZZKY20243127.
+AuthorContributions: Conceptualization:YixinTang,MinqingZhang;Experimentaloperationanddataproofread-
+ing:PeizhengLai,YaYue,FuqiangDi;Analysisandinterpretationofresults:YixinTang,MinqingZhang,FuqiangDi;
+DraftManuscriptpreparation:YixinTang,PeizhengLai,YaYue;Figuredesignanddrawing:YixinTang.Allauthors
+reviewedtheresultsandapprovedthefinalversionofthemanuscript.
+AvailabilityofDataandMaterials: Duetothefactthatthesourcecodeanddataincluderesearchfindingsthatour
+experimentalteamhasnotyetmadepublic,wearecurrentlyunabletosharethemopenly.Additionally,ouracademic
+institution is bound by confidentiality protocols that require us to disclose the source code and data only after the
+designateddecryptionperiodhaselapsed.
+EthicsApproval: Notapplicable.
+ConflictsofInterest: Theauthorsdeclarenoconflictsofinteresttoreportregardingthepresentstudy.
+References
+1. SimmonsGJ.Theprisoners’problemandthesubliminalchannel.In:Advancesincryptology.Boston,MA,USA:
+Springer;1984.p.51–67.doi:10.1007/978-1-4684-4730-9_5.
+2. Yang CH, Weng CY, WangSJ, SunHM. Adaptivedatahiding inedge areasofimages withspatialLSBdomain
+systems.IEEETransInfForensicsSecur.2008;3(3):488–97.doi:10.1109/TIFS.2008.926097.
+ComputMaterContin.2025;84(3) 5749
+3. Holub V, Fridrich J. Designing steganographic distortion using directional filters. In: 2012 IEEE International
+WorkshoponInformationForensicsandSecurity(WIFS);2012Dec2–5;CostaAdeje,Spain.p.234–9.doi:10.1109/
+WIFS.2012.6412655.
+4. PevnýT,FillerT,BasP.Usinghigh-dimensionalimagemodelstoperformhighlyundetectablesteganography.In:
+Informationhiding.Berlin/Heidelberg,Germany:Springer;2010.p.161–77.doi:10.1007/978-3-642-16435-4_13.
+5. ChenWY.Colorimagesteganographyschemeusingsetpartitioninginhierarchicaltreescoding,digitalFourier
+transformandadaptivephasemodulation.ApplMathComput.2007;185(1):432–48.doi:10.1016/j.amc.2006.07.041.
+6. CoxIJ,KilianJ,LeightonFT,ShamoonT.Securespreadspectrumwatermarkingformultimedia.IEEETransImage
+Process.1997;6(12):1673–87.doi:10.1109/83.650120.
+7. PuechW,ChaumontM,StraussO.Areversibledatahidingmethodforencryptedimages.In:Security,forensics,
+steganography,andwatermarkingofmultimediacontentsX.SanJose,CA,USA:SPIE;2008.p.68191E.doi:10.1117/
+12.766754.
+8. Ma K, Zhang W, Zhao X, Yu N, Li F. Reversible data hiding in encrypted images by reserving room before
+encryption.IEEETransInfForensicsSecur.2013;8(3):553–62.doi:10.1109/TIFS.2013.2248725.
+9. ZhangX.Reversibledatahidinginencryptedimage.IEEESignalProcessLett.2011;18(4):255–8.doi:10.1109/LSP.
+2011.2114651.
+10. ZhouJ,SunW,DongL,LiuX,AuOC,TangYY.Securereversibleimagedatahidingoverencrypteddomainvia
+keymodulation.IEEETransCircuitsSystVideoTechnol.2016;26(3):441–52.doi:10.1109/TCSVT.2015.2416591.
+11. HuD,WangL,JiangW,ZhengS,LiB.Anovelimagesteganographymethodviadeepconvolutionalgenerative
+adversarialnetworks.IEEEAccess.2018;6:38303–14.doi:10.1109/access.2018.2852771.
+12. ShumeetB.Hidingimagesinplainsight:deepsteganography.AdvNeuralInformProcessSyst.2017;30:2066–76.
+13. Rehman A, Rahim R, Nadeem S, Hussain S. End-to-end trained cnn encoder-decoder networks for image
+steganography.In:ProceedingsoftheEuropeanConferenceonComputerVision(ECCV)Workshops;2018Sep
+8–14;Munich,Germany.p.723–9.doi:10.1007/978-3-030-11018-5_64.
+14. ZhangCN,BenzP,KarjauvA,SunG,KweonIS.Udh:universaldeephidingforsteganography,watermarking,and
+lightfieldmessaging.AdvNeuralInfProcessSyst.2020;33:10223–34.
+15. Jing J, Deng X, Xu M, Wang J, Guan Z. HiNet: deep image hiding by invertible network. In: 2021 IEEE/CVF
+InternationalConferenceonComputerVision(ICCV);2021Oct10–17;Montreal,QC,Canada.p.4713–22.doi:10.
+1109/ICCV48922.2021.00469.
+16. Luo Z, Li S, Li G, Qian Z, Zhang X. Securing fixed neural network steganography. In: Proceedings of the 31st
+ACMInternationalConferenceonMultimedia.Ottawa,ON,Canada:ACM;2023.p.7943–51.doi:10.1145/3581783.
+3611920.
+17. LiG,LiS,QianZ,ZhangX.Cover-separablefixedneuralnetworksteganographyviadeepgenerativemodels.In:
+Proceedingsofthe32ndACMInternationalConferenceonMultimedia.Melbourne,VIC,Australia:ACM;2024.
+p.10238–47.doi:10.1145/3664647.3680824.
+18. KishoreV,ChenXY,WangY,LiBY,WeinbergerKQ.Fixedneuralnetworksteganography:traintheimages,not
+thenetwork.In:InternationalConferenceonLearningRepresentations;2022Apr25–29;Washington,DC,USA.
+19. Luo T, Zhou Y, He Z, Jiang G, Xu H, Qi S, et al. StegMamba: distortion-free immune-cover for multi-image
+steganographywithstatespacemodel.IEEETransCircuitsSystVideoTechnol.2025;35(5):4576–91.doi:10.1109/
+TCSVT.2024.3515652.
+20. Zhou Y, Luo T, He Z, Jiang G, Xu H, Chang CC. CAISFormer: channel-wise attention transformer for image
+steganography.Neurocomputing.2024;603(2):128295.doi:10.1016/j.neucom.2024.128295.
+21. Ho J, Saharia C, Chan W, Fleet DJ, Norouzi M, Salimans T. Cascaded diffusion models for high fidelity image
+generation.JMachLearnRes.2022;23(1):2249–81.doi:10.2139/ssrn.4960907.
+22. LiG,LiS,LuoZ,QianZ,ZhangX.Purifiedandunifiedsteganographicnetwork.In:2024IEEE/CVFConference
+on Computer Vision and Pattern Recognition (CVPR); 2024 Jun 16–22; Seattle, WA, USA. p. 27559–68. doi:10.
+1109/CVPR52733.2024.02603.
+23. Zhang K, Zuo W, Zhang L. FFDNet: toward a fast and flexible solution for CNN-based image denoising. IEEE
+TransImageProcess.2018;27(9):4608–22.doi:10.1109/TIP.2018.2839891.
+5750 ComputMaterContin.2025;84(3)
+24. He K, Zhang X, Ren S, Sun J. Delving deep into rectifiers: surpassing human-level performance on ImageNet
+classification.In:2015IEEEInternationalConferenceonComputerVision(ICCV);2015Dec7–13;Santiago,Chile.
+p.1026–34.doi:10.1109/ICCV.2015.123.
+25. ElgamalT.Apublickeycryptosystemandasignatureschemebasedondiscretelogarithms.IEEETransInfTheory.
+1985;31(4):469–72.doi:10.1109/TIT.1985.1057074.
+26. RussakovskyO,DengJ,SuH,KrauseJ,SatheeshS,MaS,etal.ImageNetlargescalevisualrecognitionchallenge.
+IntJComputVis.2015;115(3):211–52.doi:10.1007/s11263-015-0816-y.
+27. LinTY,MaireM,BelongieS,HaysJ,PeronaP,RamananD,etal.MicrosoftCOCO:commonobjectsincontext.In:
+ComputerVision—ECCV2014:13thEuropeanConference;2014Sep6–12;Zurich,Switzerland.p.740–55.doi:10.
+1007/978-3-319-10602-1_48.
+28. LiuZ,LuoP,WangX,TangX.Deeplearningfaceattributesinthewild.In:2015IEEEInternationalConference
+onComputerVision(ICCV);2015Dec7–13;Santiago,Chile.p.3730–8.doi:10.1109/ICCV.2015.425.
+29. ZhangX,ZhangM,WangXA,HuangS,DiF.Constructiverobuststeganographyalgorithmbasedonstyletransfer.
+ComputMaterContinua.2024;81(1):1433–48.doi:10.32604/cmc.2024.056742.
+30. BoehmB.Stegexpose—AtoolfordetectingLSBsteganography.arXiv:1410.6656.2014.
+31. YeJ,NiJ,YiY.Deeplearninghierarchicalrepresentationsforimagesteganalysis.IEEETransInfForensicsSecur.
+2017;12(11):2545–57.doi:10.1109/TIFS.2017.2710946.
+32. LiB,LiN,YangJ,AlfarrajO,AlbelhaiF,TolbaA,etal.Imagesteganalysisusingactivelearningandhyperparameter
+optimization.SciRep.2025;15(1):7340.doi:10.1038/s41598-025-92082-w.
+33. delaCroixNJ,AhmadT,HanF,IjtihadieRM.HSDetect-net:afuzzy-baseddeeplearningsteganalysisframework
+todetectpossiblehiddendataindigitalimages.IEEEAccess.2025;13:43013–27.doi:10.1109/access.2025.3546510.
+34. HuaZ,LiuX,ZhengY,YiS,ZhangY.Reversibledatahidingoverencryptedimagesviapreprocessing-freematrix
+secretsharing.IEEETransCircuitsSystVideoTechnol.2024;34(3):1799–814.doi:10.1109/TCSVT.2023.3298803.

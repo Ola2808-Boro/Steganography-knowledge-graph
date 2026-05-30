@@ -1,0 +1,2274 @@
+Article
+AGASI: A Generative Adversarial Network-Based Approach to
+Strengthening Adversarial Image Steganography
+HaijuFan1,2,ChangyuanJin1,2,*andMingLi1,2
+1 CollegeofComputerandInformationEngineering,HenanNormalUniversity,Xinxiang453007,China;
+fanhaiiju8706@163.com(H.F.);liming@htu.edu.cn(M.L.)
+2 HenanProvincialKeyLaboratoryofEducationalArtificialIntelligenceandPersonalizedLearning,
+Xinxiang453007,China
+* Correspondence:jinchangyuan@stu.htu.edu.cn
+Abstract: Steganographyhasbeenwidelyusedinthefieldofimageprivacyprotection.
+However,withtheadvancementofsteganalysistechniques,deeplearning-basedmodels
+arenowcapableofaccuratelydetectingmodificationsinstego-images,posingasignificant
+threattotraditionalsteganography. Toaddressthis, weproposeAGASI,aGAN-based
+approachforstrengtheningadversarialimagesteganography. Thismethodemploysanen-
+coderasthegeneratorinconjunctionwithadiscriminatortoformagenerativeadversarial
+network(GAN),therebyenhancingtherobustnessofstego-imagesagainststeganalysis
+tools. Additionally, the GAN framework reduces the gap between the original secret
+image and the extracted image, while the decoder effectively extracts the secret image
+fromthestego-image,achievingthegoalofimageprivacyprotection. Experimentalresults
+demonstratethattheAGASImethodnotonlyensureshigh-qualitysecretimagesbutalso
+effectivelyreducestheaccuracyofneuralnetworkclassifiers,inducingmisclassifications
+and significantly increasing the embedding capacity of the steganography system. For
+instance,underPGDattack,theadversarialstego-imagesgeneratedbytheGAN,athigher
+disturbancelevels,successfullymaintainthequalityofthesecretimagewhileachievingan
+84.73%misclassificationrateinneuralnetworkdetection. Comparedtoimageswiththe
+samevisualquality,ourmethodincreasedthemisclassificationrateby23.31%.
+Keywords: steganography; adversarialattacks; generativeadversarialnetwork(GAN);
+informationsecurity
+AcademicEditor:BorisRyabko
+Received:25January2025
+Revised:23February2025
+Accepted:24February2025 1. Introduction
+Published:9March2025
+Steganography [1] is a key technology in the field of information security, which
+Citation: Fan,H.;Jin,C.;Li,M.
+allows secret data to be hidden in seemingly innocuous media. It has a wide range of
+AGASI:AGenerativeAdversarial
+applicationsinsecurecommunication,copyrightprotection,andotherfields. However,
+Network-BasedApproachto
+StrengtheningAdversarialImage existingsteganographicmethods[2,3]havesignificantlimitations.Ref.[3]mainlydiscusses
+Steganography.Entropy2025,27,282. thedrawbacksoftheLeastSignificantBit(LSB)-basedsteganographicmethod.Thismethod
+https://doi.org/10.3390/e27030282 hides secret information by modifying the least significant bit of an image. However,
+Copyright:©2025bytheauthors. thisapproachhasthefollowinglimitations: SinceLSBsteganographyonlymodifiesthe
+LicenseeMDPI,Basel,Switzerland. leastsignificantbitofanimage,theamountofinformationitcanhideisrelativelysmall.
+Thisarticleisanopenaccessarticle Although the capacity can be improved through modifications, there is still a trade-off
+distributedunderthetermsand
+betweencapacityandimagequality. Whenembeddingsecretinformation,especiallyin
+conditionsoftheCreativeCommons
+applications where image quality is critical, LSB steganography can lead to significant
+Attribution(CCBY)license
+degradationinimagequality,affectingthevisualappearanceoftheimage. Thelimitations
+(https://creativecommons.org/
+licenses/by/4.0/). mainlyincludeweakresistancetosteganalysis,difficultiesinextractingsteganographic
+Entropy2025,27,282 https://doi.org/10.3390/e27030282
+Entropy2025,27,282 2of27
+information,andvulnerabilitytoincreasinglysophisticateddetectionmethods. Specifically,
+theabilityofneuralnetworkclassifierstoidentifystego-imageshascontinuouslyimproved,
+makingitmoredifficulttohidesteganographicdata. Furthermore,withtheintroduction
+ofadversarialperturbations,thehiddensecretinformation(suchastext,images,videos,
+etc.) becomesincreasinglydifficulttoextract. Thesefactorscollectivelypresentsignificant
+challengestothesecurityofinformation-hidingtechnologies[4]. Therefore, enhancing
+the resistance of stego-images to steganalysis while improving the accuracy of secret
+informationextractionisakeyresearchdirectionforadvancingsteganography.
+Toaddressthesechallenges,researchershaveincreasinglyexploredtheintroductionof
+adversarialperturbationsinimageprocessingtoenhanceprivacyprotection. Yuanetal.[5]
+reviewedtheapplicationofadversarialtrainingmethodsindefendingagainstadversarial
+attacks,discussedvariousadversarialsamplegenerationtechniquesandtheirimpacton
+model robustness, and analyzed current challenges and future research directions. Jia
+etal.[6]combinedimagewatermarkingtechniqueswithadversarialalgorithms,proposing
+avisualwatermarkperturbationalgorithmthatusestheBHEoptimizationalgorithmto
+determinetheembeddinglocationofthewatermarkintheimage,misleadingtheoutputof
+classificationmodelsandtherebyachievingprivacyandcopyrightprotection. Additionally,
+generativeadversarialnetworks(GANs)havegainedwidespreadattentioninthefields
+ofimagegenerationandprocessing. Throughadversariallearningbetweenagenerator
+andadiscriminator,GANseffectivelygeneratehigh-qualityimages[7]. Thismethodhas
+notonlybeensuccessfulinimagesynthesisbutalsoshowsgreatpotentialingenerating
+adversarialsamples. StudieshaveshownthatadversarialsamplesgeneratedbyGANs
+cansignificantlyenhancetherobustnessandperformanceofdeeplearningmodels[8,9],
+improvingthemodels’resistancetoadversarialattacks[10]. TheapplicationofGANsin
+adversarialsamplegenerationhasgreatlyadvancedthefieldofadversariallearning[11].
+Inthecontextofsteganographymethodsthatresistadversarialsteganalysis,Liuetal.[12]
+primarilyexploredhowtoimprovesteganographicsecuritybygeneratingandselecting
+stego-images.Ghamizietal.[13]proposedamethodofadversarialsteganographythatuses
+thetargetattacklabelassecretinformation,transmittingthesecretinformationthroughthe
+generatedadversarialimage’sclasslabel. However,theexistingresearchstillfacessome
+limitations: ontheonehand,iteithersacrificesimagequalitytoimprovedetectionerror
+rates,oritreducestheamountofsecretinformationembeddedtoimproveimagequality;
+ontheotherhand,theembeddedwatermarkmaybetooconspicuous,attractingattention
+fromthirdparties.
+To address these issues, this paper proposes AGASI, a method that significantly
+improvestheerrordetectionrateofneuralnetworkclassifierswhilemaintainingthequality
+andembeddingcapacityofsecretinformation.Specifically,AGASIenhancestheadversarial
+nature of images by introducing generative adversarial networks (GANs), effectively
+protectingstego-imagesfromdeeplearning-basedanalysisattacks,whilealsoimproving
+thesecurityofsteganography. Themaincontributionsofthispaperareasfollows:
+• Theencoderfunctionsasthegeneratorinthegenerativeadversarialnetwork(GAN),
+introducingadversariallearningtominimizethediscrepancybetweentheextracted
+secretinformationandtheoriginalsecretinformation.
+• Theadversarialstego-imagesinduceahighererrorclassificationrateinneuralnet-
+works,whilethesecretinformationextractedbythedecodermaintainshighquality.
+• Understrongeradversarialperturbations,theAGASImethodresultsinimageswith
+higherinformationentropy,embeddingmoreinformation.
+Entropy2025,27,282 3of27
+2. RelatedWork
+2.1. SteganographyMethods
+Steganographyaimstoconcealsecretinformationwithincoverimagesandhasbeen
+an area of research for many years. Traditional methods, such as Least Significant Bit
+(LSB)steganography[14],arewidelyusedduetotheirsimplicity,butthesemethodsare
+highlyvulnerabletosteganalysisandcanbeeasilydetected. Toenhancetherobustness
+ofsteganography,researchershaveproposedvariousadvancedtechniques. Forexample,
+adaptivesteganographyimprovessecuritybyadjustingtheembeddingprocessbasedon
+thepropertiesofthecoverimage,whilemulti-carriersteganographyincreasesinformation
+capacityandconcealmentbyembeddingdataacrossmultipledomains(suchasspatialand
+frequencydomains).
+Inrecentyears, researchershavefocusedontheinherentcharacteristicsofimages,
+suchasedgesandtextures,tooptimizetheembeddingprocess. Forexample,byusing
+the Kirsch edge detector [15], secret information can be embedded in the edge regions
+ofanimage,makingitlessnoticeableandtherebyenhancingboththeconcealmentand
+capacityofsteganography. Liuetal.[16]proposedamethodthatdecomposesimagesinto
+structuralandtexturalcomponents,transformingthesecretinformationintoacomposite
+structuralimage,andsignificantlyimprovingextractionaccuracybyincorporatingtexture
+informationintothestructuralimage.
+Withtheadvancementofdeeplearning,significantprogresshasbeenmadeinthe
+fieldofsteganography,withmanydeeplearning-basedmethodsoutperformingtraditional
+methodsintermsofsecurity,concealment,andcapacity. Balujaetal.[17]proposedadeep
+neuralnetwork-basedframeworkforsteganographythatutilizesapreprocessingnetwork,
+hiddennetwork,andrevealingnetworktohidesecretimageswithincoverimages. Pan
+et al. [18] applied deep reinforcement learning to dynamically select the most suitable
+regions for embedding, converting secret images into encrypted noise and embedding
+themintolocalregionsofthecoverimage,therebyenhancingboththesecurityandcapacity
+ofthesteganography.
+Inrecentyears,generativeadversarialnetworks(GANs)haveemergedasapromising
+solutioninthefieldofsteganographyduetotheirabilitytogeneraterealisticimages. A
+GANconsistsoftwonetworks—thegeneratorandthediscriminator—whichworktogether
+toenhancethequalityofthestego-imageswhilepreservingthesecrecyoftheembedded
+information.Wangetal.[19]proposedaGAN-basedsteganographicalgorithmthatembeds
+binarysecretinformationintoimages,achievingahighembeddingcapacityof4.4bitsper
+pixel(bpp). Yangetal.[20]utilizedGANstodesignalossfunctionmodelthatoptimizes
+the steganographic process, reduces the training time, and improves the effectiveness
+ofembedding.
+Additionally,adversarialexampleshavebecomeakeyresearchdirectioninevaluating
+thesecurityandrobustnessofmachinelearningmodels. Adversarialexamplesdeceive
+classifiersbyaddingtiny,visuallyimperceptibleperturbationstoinputdata. Inthefieldof
+steganography,adversarialexamplespresentanovelapproachtosimultaneouslyconceal
+informationanddeceivetargetclassifiers,atechniqueknownasadversarialsteganography.
+Zhangetal.[21]proposedamethodthattransformssecretinformationintoadversarial
+perturbationsandembedsthemintocoverimages,generatingstego-imagesthatnotonly
+conceal secret information but also successfully evade adversarial detection. Ghamizi
+et al. [22] designed a steganographic algorithm based on evasion attacks, using the bi-
+narydataofthesecretinformationastheattacktargettogenerateadversarialexamples.
+Experimentsdemonstratethatthismethodexhibitsstrongrobustness.
+Further research, such as the work by Tang et al. [23], combines adversarial exam-
+ples with steganographic embedding algorithms, adjusting perturbations based on the
+Entropy2025,27,282 4of27
+backpropagationgradientofthesteganalysismodel,therebyminimizingtheprobabilityof
+detection. Experimentalresultsdemonstratethatthisapproacheffectivelyevadesdetection
+bysteganalysismodels,therebyimprovingtheresistanceofsteganographytobothadver-
+sarialexamplesandsteganalysis. Recentresearchhasbeensignificantlyinfluencedbydeep
+learningandGANtechniques,greatlyenhancingtheconcealmentandsecurityofhidden
+information. Simultaneously,theintegrationofadversarialmachinelearningtechniques
+hasopenednewresearchdirections,leadingtothedevelopmentofstego-imagescapable
+ofresistingbothsteganalysisandadversarialattacks,therebyprovidingnewfrontiersfor
+information-hidingresearch.
+2.2. SteganalysisMethods
+Steganalysis is the process of detecting hidden secret information within images,
+anditseffectivenesshasbeensignificantlyenhancedbytheapplicationofdeeplearning
+techniques, particularly in the field of image processing. In recent years, steganalysis
+methodsbasedonconvolutionalneuralnetworks(CNNs)havemaderemarkableprogress,
+especiallywiththedevelopmentofefficientnetworkarchitecturessuchasDenseNet-40
+andWideResNet,whichhavegreatlyimprovedthecapabilitiesofsteganalysissystems.
+Huangetal.[24]pointedoutthatdenseconnectionsnotonlyimproveinformationflow
+efficiencybutalsoreducethenumberofparameters,thusenhancingthemodel’soverall
+efficiency. StudiesapplyingDenseNet-40tosteganalysistaskshavedemonstratedthatits
+detectionperformancesurpassestraditionalCNNarchitecturesacrossmultipledatasets,
+particularlywhendetectingGAN-generatedsteganographicimages,whereDenseNet-40
+continuestomaintainahighaccuracy. ThischaracteristicmakesDenseNetapowerfultool
+insteganalysis,providingrobustresistanceagainstvarioussteganographictechniques.
+Zagoruyko and Komodakis [25] demonstrated that increasing the network width
+significantlyenhancesnetworkperformance. Inthecontextofsteganalysis,WideResNet
+excelsatextractingricherfeaturesfromdifferentscalesandcomplexpatternswhenpro-
+cessingsteganographicimages. ItssuperiorperformancehasmadeWideResNetawidely
+adopted model in modern steganalysis tasks, particularly in handling adversarial and
+high-complexitysteganographicimages,whereitshowcasesremarkablefeature-learning
+capabilities. Moreover,severalstudieshaveshownthatotherarchitectures,suchasResNet
+andVGG,havealsobeensuccessfullyappliedtosteganalysistasks. However,thecombi-
+nationofwideranddeeperarchitectures,suchasWideResNet,hasproventobeagame
+changerfordetectingincreasinglysophisticatedhiddenpatternsinsteganographicimages.
+Thesemodelshaveprovenhighlyeffectiveindetectingsubtleperturbationscausedby
+adversarialattacks,whicharebecomingmoreprevalentasevasiontechniquescontinue
+toimprove.
+Additionally,morerecentworkbyLietal.[26]demonstratedthatcombiningensemble
+learningmethodswithCNN-basedsteganalysismodelscouldfurtherenhancetherobust-
+nessofdetectionsystems. Thisapproachaggregatesthepredictionsofmultiplemodelsto
+generateamorereliableandaccuratefinaloutput,significantlyimprovingtheperformance
+indetectingdiversesteganographictechniquesacrossvariousdatasets. Theintegrationof
+multiplemodeloutputshasshownpromiseinboostingthedetectionaccuracyforcomplex
+andadversarialsteganographicimages. Similarly, Zhangetal.[27]exploredtheuseof
+generativemodels,suchasgenerativeadversarialnetworks(GANs),inconjunctionwith
+CNNstoenhancetheperformanceofsteganalysissystems. GANsareincreasinglyutilized
+togenerateadversarialsteganographicimages,whichpresentanadditionalchallengefor
+detectionmodelsandprovideanopportunitytotrainmoreresilientsteganalysismethods.
+Byfocusingonbothhigh-qualityfeatureextractionandadversarialrobustness,thesemod-
+Entropy 2025, 27, x FOR PEER REVIEW 5 of 28
+increasingly utilized to generate adversarial steganographic images, which present an ad-
+Entropy2025,27,282 5of27
+ditional challenge for detection models and provide an opportunity to train more resilient
+steganalysis methods. By focusing on both high-quality feature extraction and adversarial
+erronbuCsNtnNesas,r cthhietseec tmuroedse,rinn cCluNdNin garDcheintescetNureet-s4, 0inacnluddWinigd DeeRnesseNNeett,-c4o0n atnindu Wetiodep uRsehsNtheet,
+bcoounntidnaurei etso opfusstheg tahnea blyosuinsdteacrhienso olof gsyte.ganalysis technology.
+33.. OOuurr AApppprrooaacchh
+3.1. AGASIFrameworkOverview
+3.1. AGASI Framework Overview
+TTooe ennssuureret htheep prirvivacaycya nadnds esceucruitryityo fotfh tehsee csreectreimt iamgeagaes awse wllealsl tahse tqhue aqliutyaloitfyt hoef tehxe-
+terxatcrtaedcteimd aimgea,gwee, wpreo pproospeoAsGe AASGIA(ASIG (AA NG-ABNas-eBdaAsepdp AropapchrofaocrhS ftorern SgttrheenngitnhgenAindgv eArsdavriearl-
+ImageSteganography). Thismethodcomprisesthreestages: thestego-imagegeneration
+sarial Image Steganography). This method comprises three stages: the stego-image gener-
+andextractionstage,theadversarialstego-imagegenerationstage,andthetrainingstage
+ation and extraction stage, the adversarial stego-image generation stage, and the training
+ofthegenerativeadversarialnetwork(GAN).
+stage of the generative adversarial network (GAN).
+AGASIcombinesadversarialtrainingwithgenerativeadversarialnetworks(GANs),
+AGASI combines adversarial training with generative adversarial networks (GANs),
+consistingofagenerator,discriminator,decoder,andtargetclassifier. BytrainingtheGAN,
+consisting of a generator, discriminator, decoder, and target classifier. By training the
+AGASInotonlyenhancesthequalityofthestego-imagesbutalsoeffectivelysafeguardsthe
+GAN, AGASI not only enhances the quality of the stego-images but also effectively safe-
+embeddedsecretinformationfromthird-partyattacks. Theworkflowoftheentiremethod
+guards the embedded secret information from third-party attacks. The workflow of the
+isillustratedinFigure1.
+entire method is illustrated in Figure 1.
+Figure 1. Framework of AGASI: The encoder embeds the secret grayscale image (S) into a color
+Figure1. FrameworkofAGASI:Theencoderembedsthesecretgrayscaleimage(S)intoacolor
+ccoovveerr iimmaaggee ((CC),),g geenneerraatitningga as stteeggoo--iimmaaggee ((CC′').).N Neexxtt,,t thhee sstteeggoo--iimmaaggee ((CC′'))u unnddeerrggooeessa addvveerrssaarriiaall
+ppeerrttuurrbbaatitoionna attttaacckks,sa, annddth throruoguhgha davdevresrasraiarliatrl atrinaiinngin,ga,n aand avdervsearrsiaarlisatle sgtoe-gimo-aimgea(gCe′
+a
+(
+d
+C
+v
+')aidsvg)e ins egreanteedr-.
+Sautebdse. qSuuebnsetlqyu,tehnetleyn, ctohde eernacnoddedri sacnrdim diinsactroimrfionramtora fgoernme raa tgiveneeardavtievres aardiavlenrseatwriaolr kne(tGwAoNrk) ,(wGAheNre),
+twhehderisec trhime idniastcorrim’sitnaasktoirs’sto tadsikst iins gtuoi sdhisbtientwgueiesnh tbheetcwoeveenr itmhea gceov(Cer) aimndagthee (aCdv) earnsadr itahles taedgvoe-irmsaargiael
+(sCte ′ agdov-)i,mualtgime a(tCe'l a y dv ge),n uerltaitminagtetlhye gaednveerrastainriga lthstee agdov-iemrsaagreia(lC s ′ taedgvo′)-.imFinagalel y(,Ca'f a t d e v r ' p).r Focineasslliyn,g atfhterro upgroh-
+t c h e e ss d i e n c g o t d h e r r o , u th g e h s t e h c e r e d t e g c r o a d y e s r c , a t l h e e i m se a c g r e et ( S g ′ r ) a i y s s s c u al c e c e im ss a fu g l e l y ( e S x ' t ) r a is c t s e u d cc fr e o s m sfu ( l C ly ′ a edxv′t ) r . acted from (C'adv'
+3).. 2. EncoderandDecoder
+The encoder and decoder are key components of the steganography model, and
+theirperformancedirectlyimpactsthequalityofthestego-imageandtheaccuracyofthe
+Entropy 2025, 27, x FOR PEER REVIEW 6 of 28
+3.2. Encoder and Decoder
+Entropy2025,27,282 6of27
+The encoder and decoder are key components of the steganography model, and their
+performance directly impacts the quality of the stego-image and the accuracy of the ex-
+etxratrcatecdte dsescerectr eintfionrfmoramtiaotni.o Tnh. eT ehneceondceor diner thinist hstiusdsytu ids ybaissebda soend thoen itnhietiainl isttiraulcstturruec ftruorme
+f[r2o8m], [w28it]h, wopitthimopiztaimtioiznast iaonnds aenxtdenesxitoennss itoon sentohaennchea nitcse pietsrfpoerrmfoarnmcea.n Tceh.eT fhirestfi lrasytelar yoefr tohfe
+tehneceondceord iesr CisoCnovnovluotliuotnioBnloBclokc1k, 1w,whihchic hinicnlculduedse saa 33 ×× 33 ccoonnvvoolluuttiioonn,, bbaattcchh nnoorrmmaalliizzaattiioonn
+((BBNN)),,a annddL LeeaakkyyRReeLLUU,,u usseeddf foorrt thheei ninititiaialle exxttrraaccttioionno offi mimaaggeef feeaattuurreess..T Thhees seeccoonnddt tooe eiigghhtthh
+llaayyeerrss uuttiilliizzee tthheeI nIncceeppttiioonn mmoodduullee,, wwhhicichhe exxtrtraaccttssm muultlit-i-ssccaallee ffeeaattuurreess ththrroouugghhm muultltipipllee
+ppaarraalllleellc coonnvvoolluuttiioonnaallb brraanncchheess,,s siiggnniifificcaannttllyye ennhhaanncciinnggt thheef feeaattuurreee exxttrraaccttiioonnc caappaabbiilliittyyo off
+tthhee eennccooddeerr.. SSppeecciifificcaallllyy,, tthhee IInncceeppttiioonn mmoodduullee ccoonnssiissttss ooff tthhee ffoolllloowwiinngg ffoouurr bbrraanncchheess: :
+• BBrraanncchh1 1:: PPeerrffoorrmmss1 1 ×× 11 ccoonnvvoolluuttiioonn ++ BBNN ++ RReeLLUU,, ffoolllloowweedd bbyy 33 ×× 3 3coconnvvoolulutitoionn. .
+• BBrraanncchh2 2:: PPeerrffoorrmmss1 1 ×× 11 ccoonnvvoolluuttiioonn ++ BBNN ++ RReeLLUU,, ffoolllloowweedd bbyy 55 ×× 5 5coconnvvoolulutitoionn. .
+• BBrraanncchh3 3:: CCoonnttaaiinnss 11 ×× 11 ccoonnvvoolluuttiioonn ++ BBNN ++ RReeLLUU,, ffoolllloowweedd bbyy 55 ×× 5 5coconnvvoolulutitoionn. .
+• BBrraanncchh4 4:: UUsseess 33 ×× 33 mmaaxx ppoooolliinngg,, ffoolllloowweedd bbyy 11 ×× 11 ccoonnvvoolulutitoionn ++ BBNN ++ RReLeLUU. .
+CCoommppaarreedd ttoo tthhee ssiningglele coconnvvoolulutitoionnala llalyaeyre dredsiegsnig inn tihnet ihneitiinali tsitarluscttruurcet,u three, etnhceoedne-r
+ciond tehrisi nstuthdiys pstruodceyssperso mceusslteisplme usclatilpesle osf cfaelaetsuroefsf iena tpuarreasllienl, palalroawllienl,g aitll toow bienttgeirt ctaopbtuerte-
+ttehrec acopmtuprelexthitey caonmdp dleextaitiyledan idnfdoermtaailteiodni noffo trhmea itmioangoe,f tthhuesi mimapgreo,vthinugs tihmep qruovaliintyg athned
+qiumaplietryceapntdibiimlitpye orfc ethpet isbtielgitoy-iomfathgee. sTtehgeo n-iinmtha glaey.eTr hise CnoinntvholluaytieorniBsloCcokn1v, wolhuitciohn inBclolucdk1es,
+w3 h×i c3h coinncvloulduetiso3n,× ba3tccho nnvoormluatiloizna,tbioantc (hBNno),r manadli LzaetaikoynR(eBLNU),, uasnedd Lfoera kfuyrRtheeLrU in,tuesgerdatfioorn
+faunrtdh reerfiinnetemgerantti oonf faenadturreefis.n Tehmee onuttopfufte alatyuerer su.sTehs eCoountvpouluttlaioyneBrluosceks2C (1o n× v1o clountivoonlBultoiockn2 +
+(T1a×nh1),c ognenveorluattiinogn t+heT asntehg),og-iemnaegraet.i ngthestego-image.
+TThhee ddeeccooddeerr nneettwwoorrkk ccoonnssiissttss ooff fifivvee llaayyeerrss ooff CCoonnvvoolluuttioionnBBlolocckk11, ,eeaacchh ininclculuddiningg 3
+3×× 3 3cocnovnovloultuiotino,n b,batacthch nnoormrmaalilzizaatitoionn ((BBNN)), ,aanndd LLeeaakkyyRReeLLUU.. TThheessee llaayyeerrss pprrooggrreessssiivveellyy
+ddeeccooddee tthhee sstteeggoo--iinnffoorrmmaattiioonn aanndd rreessttoorree tthhee oorrigigiinnaall sseeccrreett imimaaggee lalayyeerr bbyyl alayyeer.r. TThhee
+oouuttppuutt llaayyeerro offt thheed deeccooddeerri sisC CoonnvvoolulutitoionnBBlolocckk22,,u ussiningg1 1× × 11 ccoonnvvoolluuttiioonn aanndd tthhee TTaannhh
+aaccttiivvaattioionnf fuunnccttioionnt toou ullttiimmaatteelylye exxttrraaccttt thhees seeccrreetti immaaggee..T Thheed deeccooddeerrd deessiiggnni inn tthhiiss ssttuuddyy
+rreemmaaiinnss ccoonnssiisstteenntt wwiitthh tthhee iinniittiiaall ssttrruuccttuurree [[2288]],, bbuutt ooppttiimmiizzaattiioonnss hhaavvee bbeeeenn mmaaddee iinn
+tteerrmmsso offn neettwwoorrkkd deepptthha annddt thhees sppeecciifificcd deessiiggnno off tthhee ccoonnvvoolluuttiioonnaallb blloocckksst too bbeetttteerr rreessttoorree
+tthhees stteeggoo--iinnffoorrmmaattiioonn.. TThhee pprroocceesssso offt thheeI Inncceeppttioionnm moodduulelei sisi lillulussttrraateteddi ninF Figiguurree2 2..
+FFiigguurree 22.. TThhee IInncceeppttiioonn mmoodduullee pprroocceesssseess tthheei ninppuutti mimaaggeei ninp paarraalllelellu ussininggc coonnvvoolulutitoionnaallk keerrnneelsls
+aanndd ppoooolliinngg ooppeerraattiioonnss ooff vvaarriioouuss ssiizzeess,, eennaabblliinngg iitt ttoo ccaappttuurree ffeeaattuurreess aatt ddiiffffeerreenntt ssccaalleess,, tthheerreebbyy
+eennhhaannccininggt thheen neettwwoorrkk’s’se exxpprreessssiviveenneessssa anndde effifficcieiennccyy..
+For the loss function, the Mean Squared Error (MSE) calculates the average of the
+squareddifferencesbetweenthepixelvaluesoftheoriginalimageandtheprocessedimage.
+Entropy2025,27,282 7of27
+HandW representthenumberofrowsandcolumnsoftheimage,whilex(i,j)andy(i,j)
+representthetruevalueandpredictedvalueattheposition(i,j),respectively. Thespecific
+formisgivenbyEquation(1).
+MSE = 1 ∑ H ∑ W (x(i,j)−y(i,j))2 (1)
+HW
+i=1j=1
+TheStructuralSimilarityIndex(SSIM)[29]notonlyconsiderspixel-levelerrorsbut
+alsoevaluatesthestructuralinformationoftheimage(suchasluminance,contrast,and
+structure),whichalignsmorecloselywithhumanvisualperception. Itcapturesbothlocal
+detailsandtheoverallstructureoftheimage. Thisprocessisrepresentedbythefollowing
+Equations(2)–(5):
+SSIM(x,y) = L(x,y)C(x,y)S(x,y) (2)
+2µ µ +c
+L(x,y) = x y 1 (3)
+µ2+µ2+c
+x y 1
+2σ σ +c
+C(x,y) = x y 2 (4)
+σ2+σ2+c
+x y 2
+σ +c
+S(x,y) = xy 3 (5)
+σ +σ +c
+x y 3
+SSIM(x,y)representstheStructuralSimilarityIndexbetweentwoimages x andy.
+L(x,y),C(x,y),andS(x,y)measurethesimilarityinluminance,contrast,andstructure,
+respectively. µandσrepresentthecorrelationintermsofaverageluminance,luminance
+standarddeviation,andluminancevariation,respectively,whilecisaconstantusedto
+avoiddivisionby0.
+MultiscaleStructuralSimilarity(MS-SSIM)[30]evaluatesthestructuralsimilarityof
+imagesatdifferentscales,capturingboththedetailsandglobalstructureoftheimageat
+variousresolutions,providingamorecomprehensivequalityassessment. Itisspecifically
+representedbyEquation(6):
+N
+MSSSIM(x,y) = [L (x,y)]lN ∏ [C (x,y)yj][S (x,y)ρj] (6)
+N j j
+j=1
+where L (x,y)representsthecomputedresultoftheluminancecomponentattheN-th
+N
+scale,whilel controlstheinfluenceofluminanceonthefinalMS-SSIM.ρ controlsthe
+N j
+N
+influenceofthestructureatthisscaleonthefinalMS-SSIM. ∏ representsthecombination
+j=1
+ofthecontrastandstructuralcomponentsacross N scales. Basedonthesethreemetrics,
+thelossfunctionoftheencodercanbeexpressedbyEquation(7).
+(cid:32) (cid:33) (cid:32) (cid:33)
+N N
+Loss (x,y) = α·(1−L (x,y))+β· 1− ∏ C (x,y)yj +γ· 1− ∏ S (x,y)ρj (7)
+encoder N j j
+j=1 j=1
+ThelossfunctionofthedecodercanbedefinedbyEquation(8).
+(cid:32) (cid:33) (cid:32) (cid:33)
+N N
+Loss (x,y) = α ′·(1−L (y,z))+β ′· 1− ∏ C (y,z)yj +γ ′· 1− ∏ S (y,z)ρj (8)
+decoder N j j
+j=1 j=1
+ThetotallossoftheencoderanddecodercanbeexpressedbyEquation(9).
+TotalLoss(x,y,z) =Loss (x,y)+Loss (y,z) (9)
+encoder decoder
+Entropy2025,27,282 8of27
+3.3. MethodforGeneratingAdversarialStego-Images
+′
+Theroleoftheadversarialstego-image(C )istoreducetheaccuracyoftheneural
+adv
+networkanalyzer,preventingitfromdetectingthecategoryofthecoverimage,thereby
+protecting the secret image. To preserve the quality of the extracted secret image, the
+adversarialattackisappliedtothehigh-frequencyregionformedbytheDiscreteCosine
+Transform (DCT) of JPEG images, minimizing the impact on the visual quality of the
+image[31]. Aftertheencoderencodesthecoverimage(C)andsecretimage(S)intoastego-
+image,thestego-imageundergoesattacksusingtheFastGradientSignMethod(FGSM)[32]
+′
+andProjectedGradientDescent(PGD)[33],generatingtheadversarialstego-image(C ),
+adv
+whichreducestheaccuracyoftheneuralnetworkdetector.
+3.3.1. FastGradientSignMethod(FGSM)
+TheFGSM(FastGradientSignMethod)isatechniqueusedtogenerateadversarial
+examples. Itaddsasmallperturbationtotheinputimage,causingtheneuralnetworkto
+misclassifytheimage. Thisperturbationiscomputedinthedirectionofthegradientofthe
+lossfunctionwithrespecttotheinputimage,aimingtomaximizethelossfunctionand
+deceivethemodel. ThespecificformulationisgivenbyEquation(10):
+x ′ = x+ϵ·sign(∇ J(θ,x,y)) (10)
+x
+where x′ is the adversarial example, ϵ represents the size of the perturbation, and sign
+denotesthegradientofthelossfunction∇ J(θ,x,y)withrespecttotheinputimagex.
+x
+3.3.2. ProjectedGradientDescent(PGD)
+PGDisaniterativeextensionoftheFGSM,whichoptimizestheadversarialexample
+through multiple iterations, making the generated adversarial sample more potent. Its
+principleisgivenbyEquation(11):
+x ′ =Proj (cid:0) x ′+α·sign(∇ J(θ,x ′ ,y)) (cid:1) (11)
+t+1 x,ϵ t x t
+Thestepsizeforeachiteration,denotedbyα,controlsthemagnitudeoftheupdate,
+while the projection operation, represented by Proj , governs the range of the sample
+x,ϵ
+projection. Afterundergoingadversarialtraining,theadversarialstego-image,formedby
+adversarialattacks,reducestheaccuracyoftheneuralnetwork[33,34]detector,causing
+misclassificationandultimatelyprotectingthesecretimage.
+3.4. ImprovingtheQualityofAdversarialStego-ImagesUsingGenerativeAdversarialNetworks
+Generativeadversarialnetworks(GANs)typicallyconsistofageneratorandadiscrim-
+inator,whicharetrainedtogetherthroughanadversarialprocess. Thegoalofthegenerator
+istoproduceincreasinglyrealisticsamples,whilethediscriminatorworkstodistinguish
+whether these samples are real or fake. As training progresses, the generator becomes
+moreadeptatcreatingsamplesthatcloselyresemblerealdata, whilethediscriminator
+continuouslyimprovesitsabilitytoidentifythem. InthestandardGAN,realsamplesare
+representedasx,latentvectorsasz,andthelossfunctionisexpressedasEquation(12).
+minmaxV(D,G) = E [logD(x)]+E [log(1−D(G(z)))] (12)
+G D
+x∼pdata (x) z∼pz (z)
+Inthispaper, wereplacethestandardgeneratorwiththeencoder, usingthestego-
+′
+image (C) generated by the encoder as the output of the generator. The encoder and
+discriminatortogetherformaGAN[35]. Inthisway,thediscriminatorlearnstodistinguish
+Entropy2025,27,282 9of27
+′ ′
+thedifferencesbetweenC andC ,anditfeedsbackthediscriminationresultstothe
+adv
+encoder,furtherimprovingthequalityofthestego-imagegeneratedbytheencoder.
+CovertnessofPerturbations: Intraditionalsteganographicmethods,thegenerated
+stego-imagesmayrevealthehiddensecretinformation. However,perturbationsgenerated
+by GANs, after adversarial training, can make the stego-images visually similar to the
+originalimages,withtheperturbationpartbeingdifficulttodetect. Specifically,during
+eachupdateofthegenerator,itoptimizestheperturbationstomakethemresemblereal
+imageswhileenhancingtheirvisualandstructuralcovertness. Thedesigngoalofthese
+perturbationsistomakethestego-imagesnearlyindistinguishablefromrealimagesin
+appearance,therebyreducingthelikelihoodofdetectingstego-imagesusingtraditional
+imageanalysistechniques.
+AdversarialPerturbationsEnhanceStego-ImageSecurity:Intheadversarialtrainingof
+GANs,thegeneratornotonlycreatesrealisticstego-imagesbutalsoappliesperturbationsto
+theseimages,makingthemmorecomplexandresistanttoanalysis.Theseperturbationsare
+continuouslyoptimizedthroughtheadversarialprocess,effectivelycounteringsteganalysis
+(discriminator)models. Evenifthestego-imageundergoesfurtherclassificationoranalysis,
+extractingthehiddeninformationbecomessignificantlymorechallenging. Therefore,the
+presenceofperturbationsmakesitmoredifficultforattackerstoextracthiddeninformation
+usingsteganalysistechniques(e.g.,deeplearningmodels).
+AdaptivenessofPerturbationsEnhancesDeceptivenessAgainstSteganalysis: During
+eachadversarialtrainingcycle,thegeneratoradjustsitsperturbationstrategybasedon
+feedback from the discriminator, making the generated stego-images more difficult to
+identifyasfake. Thediscriminatorlearnstodistinguishbetweenrealandforgedstego-
+images,whilethegeneratorcontinuallyfine-tunestheperturbationsaftereachtraining
+session,graduallyproducingstego-imagesthatarebothmorecovertandmoreresilient
+to adversarial detection. Due to this adaptive adjustment capability, the generator can
+continuouslyoptimizethequalityoftheperturbations,furtherenhancingthesecurityof
+thestego-images.
+Through these perturbations, GAN-generated stego-images are not only visually
+covertbutalsoenhanceresistancetosteganalysisattacks. Attackersareconfrontedwith
+complexandadversarialperturbations,whichsignificantlyincreasethedifficultyofextract-
+ingsecretinformation. Asaresult,throughadversarialtraining,thegeneratorcanproduce
+moresecurestego-images,thusimprovingthesecurityandeffectivenessofsteganographic
+techniquesinpracticalapplications.
+3.5. TheThreeStagesoftheAGASIFramework
+3.5.1. Stego-ImageGenerationandExtractionStage
+Theencoderanddecoderplaycrucialrolesintheentireprocess.Theencodercombines
+the secret image with the cover image using a specific algorithm to generate the stego-
+image,ensuringthatitremainsvisuallyindistinguishablefromaregularimageandthereby
+concealing the secret information. On the other hand, the decoder employs a specific
+decryption method to extract the original secret image from the stego-image, ensuring
+securetransmissionandaccuraterecoveryoftheinformation. Theprocessofgenerating
+andextractingthestego-imageisillustratedinFigure3.
+InFigure3,thegrayscaleimage(S)isthesecretimagetobetransmitted,whichisinput
+totheencoderalongwiththecolorcoverimage(C). Then,basedonEquation(9),thelosses
+fortheencoderanddecoderarecalculatedandtheweightsareupdated. Eventually,the
+encoder(E)generatesthestego-image,andthedecoder(D)extractsthesecretimage(S ).
+D
+Entropy 2025, 27, x FOR PEER REVIEW 10 of 28
+Entropy2025,27,282 ensuring secure transmission and accurate recovery of the information. The proce1s0s ooff2 7
+generating and extracting the stego-image is illustrated in Figure 3.
+FFiigguurree 33.. TThhee eemmbbeeddddiinngg aanndd eexxttrraaccttiioonn ooff tthhee sseeccrreett ggrraayyssccaalele imimaagge e S S,,w whheerree S D SDre prreepsreenstesntths e
+stehcer esteicnrefot rimnfaotrimonateioxntr aecxtterdacbteydt hbey dtheec oddeecrodweirt hwoiuthtoaunty aandyd aedddaeddv aedrsvaerrisaalrpiaelr ptuerrbtuartbioantiso.ns.
+TInh eFgigeunreer a3t,i othneo fgrsateygsoca-ilme aimgeasgies (acSc)o mis pthlies hseedcrbeyt ibmoathgeth teo ebnec otrdaenrsamnidttethde, wgehniecrha tiso r.
+Tihnepuent ctoo dthere eemncboeddesrt haelosnegc rwetiitnhf tohrem caotiloonr cinotvoetrh iemcaogvee r(Cim)a. gTehteong, ebnaeseradt eonth Eeqstueagtoio-inm (a9g),e ,
+wthhei lleosthseesg feonr ethraet oenrcfoudrtehre arnodp dtiemcoizdeesr tahree icmalacguela’stecdo vanerdt ntheess waenidghatds vaerers uapridaaltreodb.u Esvtnenes-s
+tthuraolulyg,h thaed evnecrosadreira l(tEra)i gneinnge.raTthese trhoele stoefgtoh-eimenagcoe,d aenrdis thtoe demecboeddert h(eDs)e ecxretrtaicmtsa tghee( sSe)cirnetto
+tihmeacgoev e(rSiDm)a. ge(C),resultinginthestego-image(C ′ ). Thisprocessisimplementedthrough
+amulTtih-ela gyeenrecroantivoonl uoft isotnegalo-nimetwagoersk i,s eancscuorminpglisthheadt tbhye bgoetnhe trhaete edncsotedgeor- aimnda gtheen goetnoenr-ly
+haitdoers. Tthhee seenccroedteinr feomrmbeadtiso nthbeu steacrlseot imnfionrimmaiztieosnt hinetov itshuea lcodvifefre riemnacgeef rtoom getnheeraotreig tihnea l
+csotvegero-iimmaaggee., while the generator further optimizes the image’s covertness and adversarial
+robuFsitrnsetlsys, tthherofiurgsthl aaydevreorfsathrieael ntrcaoidneinrg(C. oTnhveo rloulteio onfB tlhoeck e1n)cpoedrefor rims stoin eitmiablefeda tthuere seexctrreatc -
+tiimonagther o(uSg)h inat3o ×th3e ccoonvveor liumtiaogne, b(aCtc)h, rneosrumltianligz ainti otnhe( BsNte)g,oa-nimdathgee L(eCa'k).y TRheLisU paroctcievsast iiosn
+fiumnpctlieomne.nTthede pthrirmouagryh taa smkuolftit-hlaiyselra yceornivsotlouthioenlpalt hneetnweotwrko, reknisduernintigf ythloatw t-hleev geelnfeeraatuterde s
+isntetghoe-icmovaegre inmota ogne,lys uhicdhesa stheed sgeecsr,ett einxftourrmesa,tiaonnd bsuitm aplsloe mshinaipmesiz.eTs hthee3 v×isu3alc odniffveorleunticoen
+ofproemra ttihoen ocraipgitnuarel scofevaetru irmesagfreo. mlocalregions,whilebatchnormalizationhelpsaccelerate
+thetraFiinrsintlgy,p throec fiesrssta lnaydeirm opf rtohve eesntchoedsetra (bCiloitnyvoofluthtieonnBeltowcokr1k) .pTehrfeoLrmeask iynRiteiaLlU feaactutirvea etixo-n
+traction through a 3 × 3 convolution, batch normalization (BN), and the LeakyReLU acti-
+functionaddressesthe“deadneuron”issuethatcanoccurwithReLU,whilemaintaining
+vation function. The primary task of this layer is to help the network identify low-level
+someactivationinthenegativevalueregiontopreventinformationloss.
+features in the cover image, such as edges, textures, and simple shapes. The 3 × 3 convo-
+ThesecondtoeighthlayersoftheencoderemployInceptionmodulesformulti-scale
+lution operation captures features from local regions, while batch normalization helps ac-
+featureextraction. AkeyadvantageoftheInceptionmoduleisitsabilitytoextractinforma-
+celerate the training process and improves the stability of the network. The LeakyReLU
+tionatvariousscalesbyparallelizingmultipleconvolutionbranches,allowingittoadapt
+activation function addresses the “dead neuron” issue that can occur with ReLU, while
+to features of differing sizes and complexities within the image. Each branch includes
+maintaining some activation in the negative value region to prevent information loss.
+convolutionkernelsorpoolingoperationsofvaryingsizes,enablingittocapturefeaturesat
+The second to eighth layers of the encoder employ Inception modules for multi-scale
+differentlevelsandscalesfromthecoverimage. Specifically,Branch1utilizesa1×1con-
+feature extraction. A key advantage of the Inception module is its ability to extract infor-
+volutiontocompressfeatures,therebyenhancingthenetwork’snon-linearexpressiveness,
+mation at various scales by parallelizing multiple convolution branches, allowing it to
+followedbybatchnormalization(BN)andReLUactivation. Asubsequent3×3convolu-
+adapt to features of differing sizes and complexities within the image. Each branch in-
+tionextractsmorecomplexlocalfeatures. Branch2alsobeginswitha1×1convolution,
+cludes convolution kernels or pooling operations of varying sizes, enabling it to capture
+followedbyBNandReLUactivation,andthenusesalarger5×5convolutionkernelto
+features at different levels and scales from the cover image. Specifically, Branch 1 utilizes
+capturefeaturesfromabroaderrangeinthecoverimage. Branch3mirrorsBranch2but
+a 1 × 1 convolution to compress features, thereby enhancing the network’s non-linear ex-
+uses an additional set of 5 × 5 convolutions to further capture multi-scale information.
+pressiveness, followed by batch normalization (BN) and ReLU activation. A subsequent 3
+Branch4,incontrast,employsa3×3maxpoolingoperationtoextractprimarystructural
+× 3 convolution extracts more complex local features. Branch 2 also begins with a 1 × 1
+featuresoveralargerareaoftheimage. A1×1convolution,followedbyBNandReLU
+convolution, followed by BN and ReLU activation, and then uses a larger 5 × 5 convolution
+activation,isappliedtothepooledfeaturestofurtherenhancetheimage’sexpressiveness.
+kernel to capture features from a broader range in the cover image. Branch 3 mirrors
+Undertheinfluenceofthesebranches,theencodercanextractrichfeatureinformation
+Branch 2 but uses an additional set of 5 × 5 convolutions to further capture multi-scale
+from the cover image at different scales and orientations, progressively capturing the
+information. Branch 4, in contrast, employs a 3 × 3 max pooling operation to extract pri-
+complexityanddetailsoftheimage,therebyenhancingthequalityandconcealabilityof
+mary structural features over a larger area of the image. A 1 × 1 convolution, followed by
+thestego-image. Subsequently,theninthlayer(ConvolutionBlock1)integratesandrefines
+thepreviouslyextractedfeatures. Byapplyingconvolutionoperations,batchnormalization
+(BN),andLeakyReLUactivationfunctionsonceagain,thislayerfurtherstrengthensthe
+high-levelfeaturesintheimage,therebygeneratinghigh-qualitystego-images.
+Entropy2025,27,282 11of27
+Finally,theoutputlayeroftheencoderusesa1×1convolutionandaTanhactivation
+functiontogeneratethestego-image(C ′ ). The1×1convolutioncompressesthefeature
+mapandultimatelygeneratesthestego-image,whiletheTanhactivationfunctionensures
+′
+thatthepixelvaluesoftheimageremainwithinareasonablerange. Thestego-image(C)is
+visuallyindistinguishablefromtheoriginalcoverimage(C),andyetitcontainsthehidden
+informationofthesecretimage. Inthisway,theencodernotonlysuccessfullyembedsthe
+secretimageintothecoverimagebutalsoensurestheconcealabilityandqualityofthe
+stego-image,makingitdifficultforthehiddeninformationtobedetected.
+Aftergeneratingthestego-image,thetotallossoftheencoderanddecoderiscalculated
+accordingtoformula(9). Thisprocessinvolvescomputingthedifferencebetweenthestego-
+′
+image(C)andthecoverimage(C),aswellastheerrorbetweenthedecoder’srecovered
+′
+secret image (S) and the true secret image (S). The loss function consists of these two
+components,assessingboththequalityofthestego-imageandtherecoveryperformance
+ofthesecretinformation. Then,usingthebackpropagationalgorithm,theweightsofthe
+encoder and decoder are updated based on the computed loss values. This process is
+performedduringeachtrainingiteration,graduallyoptimizingthemodel’sperformance,
+andtherebyimprovingthequalityandconcealabilityofthestego-imageandensuringthe
+accuraterecoveryofthesecretinformation. TheprocessisrepresentedinAlgorithm1.
+Algorithm1: Embeddingandextractionofsecretinformation.
+Input: ColorcoverimageC,secretimageS
+Output: StegeimageC′,secretimageS
+D
+1: InitializeEncoderParametersθ,DecoderParameters∅
+2: for i ←1toe do
+3: C←InputColorImage
+4: S←InputSecretImage(Gray)
+5: //Encoder
+6: C′ = Encoder(θ(i−1),C,S)
+7: //EncoderStructure:
+8: Layer1: ConvolutionBlock1(3×3Conv+BN+LeakyReLU)
+Layers2–8: InceptionModuleswithparallelbranches(1×1Conv+
+9:
+BN+ReLU,3×3Conv,5×5Conv,MaxPooling+Conv)
+10: Layer9: ConvolutionBlock1(3×3Conv+BN+LeakyReLU)
+11: Output:ConvolutionBlock2(1×1Conv+Tanh)togenerateStego-imageC′
+12: SD = Decoder(∅(i−1) ,C′)
+13: //DecoderStructure:
+14: Layers1–5: ConvolutionBlock1(3×3Conv+BN+LeakyReLU)
+15: Output: ConvolutionBlock2(1×1Conv+Tanh)toextractSecretImageS
+D
+16: Lossi = Loss (Encoder(θ(i−1),C,S))
+E E
+17: Lossi = Loss (SD,S)
+D D
+18: Backpropagate (cid:0) λ(E) ∗ Loss(Ei) +λ(D) ∗ Loss (cid:0) Di(cid:1)(cid:1)
+19: UpdateEncoderParametersθi,DecoderParameters∅i
+20: Endfor
+21: θ = θe,∅ = ∅e
+3.5.2. AdversarialStego-ImageGenerationPhase
+Insteganography,astego-imageistypicallygeneratedbyembeddingthesecretimage
+intothecoverimage. However,directlyusingthestego-imagemayeasilybedetectedby
+′
+trainedneuralnetworksorotheranalysistoolsasC,therebyexposingthefeaturesofthe
+secretimage. Therefore,toenhancethesecurityofthestego-image,adversarialattacksare
+Entropy 2025, 27, x FOR PEER REVIEW 12 of 28
+12: SDDecoder(
+i1
+,C)
+13: //Decoder Structure:
+14: Layers 1–5: ConvolutionBlock1 (3 × 3 Conv + BN + LeakyReLU)
+Output: ConvolutionBlock2 (1 × 1 Conv + Tanh) to extract Secret Image
+15:
+SD
+16: Lossi Loss (Encoder(i1,C,S))
+E E
+17: Loss
+D
+i Loss
+D
+(SD,S)
+18: Backpropagate  (E) * Loss(Ei)  （D） * Los（s D i ） 
+19: Update Encoder Parameters  i , Decoder Parameters  i
+20: End for
+21:   e, e
+3.5.2. Adversarial Stego-Image Generation Phase
+In steganography, a stego-image is typically generated by embedding the secret im-
+Entropy2025,27,282 age into the cover image. However, directly using the stego-image may easily be de 1 t 2 e o c f te 2 d 7
+by trained neural networks or other analysis tools as C', thereby exposing the features of
+the secret image. Therefore, to enhance the security of the stego-image, adversarial attacks
+aaprpe laiepdptloiegde tnoe rgaetneearastteeg ao -sitmegaog-eimwaitghe awdvitehr saadrviaelrpsaerritaulr bpaetritounrsb,awtihoincsh, dwehciecihv edtehceeinveeu trhale
+nneetuwroarl knaentwaloyrzke ra,nreadlyuzceinr,g rethdeuccliansgs itfihcea tciloanssaicficcuartaiocny oafccthueranceyt wofo trhkea nndetmwaokrkin agnidt dmifafikciunlgt
+fiot rdtihffiircduplta frotrie tshtiorde xptarratcietst hteo seexctrreatcitm thaeg eseicnrfeotr mimaatgioen inthforormugahtioann atlhyrsoisu.gThh aengaolyaslios.f Tthhee
+′
+agdovael rosfa trhiael asdtevgeors-aimriaalg sete(gCoa-dimv )aigset o(Cre'addvu)c ies tthoe readccuucrea tchye oafccthueranceyu orfa tlhnee ntweuorrakl ,nleetawdoinrkg,
+tloeamdiinscgl atsos imficisactliaosns,ifiacnadtiothnu, sanpdre tvheunst ipnrgevthenirtdinpga trhtiierds fpraormtieesx ftrroamcti nexgtrtahcetisnegc rtehtei mseacgreet
+fiemataugree sfetahtruoruegs hthnreouurgahl nneetuwraolr nkeatnwaolyrks ias,ntahlyerseisb,y thperroetbeyct pinrgotietcstsinecgu irtsit ys.ecTuhreitgye. nTehrea tgieonn-
+perroactieosns ipsrsohcoewssn isi nshFoigwunr ein4 .Figure 4.
+FFiigguurree 44.. IInn tthhiiss pprroocceessss,, tthhees stteeggoo--iimmaaggee uunnddeerrggooeess aaddvveerrssaarriiaall aattttaacckkss ttoo ggeenneerraattee aann aaddvveerrssaarriiaall
+sstteeggoo--iimmaaggee ((CC ′ ' aaddvv),), wwhhiicchh ddeecceeiivveess tthhee nneeuurraal lnnetewtworokr kanaanlaylzyezre, rc,acuasuinsgin mgimscilsacslsaisfisciafitcioanti oannda nend-
+ehnahnacnincign tghteh seesceucruitryit yofo tfhteh setestgeog-oim-imagaeg. e.
+′
+Byapplyingadversarialattackstothestego-image,adversarialstego-images(C )
+adv
+aregenerated. TheseattacksapplyperturbationscomputedandimposedusingtheFast
+GradientSignMethod(FGSM)andProjectedGradientDescent(PGD).Specifically, the
+FGSMandPGDcalculatethegradientofthelossfunctionoftheimageandapplypertur-
+bationsbasedonthiscalculationtooptimizethestego-image,decreasingitsclassification
+accuracyand“deceiving”theneuralnetworkanalyzer,resultinginmisclassification. This
+processiterativelyoptimizesthesizeanddirectionoftheperturbation,updatingandfine-
+tuningitwitheachiterationbasedonthecurrentclassificationerroroftheimage,further
+enhancingitsadversarialrobustness.
+′
+Thisnotonlymakesthegeneratedadversarialstego-image(C )morechallenging
+adv
+toclassifycorrectlybutalsopreservesagoodvisualquality,minimizinganylossinimage
+quality. Astrainingprogresses,thedifficultyfortheneuralnetworkanalyzerinprocessing
+theseadversarialstego-imagesincreases,eventuallyrenderingitimpossibletoaccurately
+′
+extractthehiddensecretinformation. Therefore,thefinaladversarialstego-image(C )
+adv
+notonlyimprovesconcealabilitybutalsostrengthensthesecurityoftheimage,effectively
+preventingthirdpartiesfromextractingsecretinformationthroughimageanalysis.
+′
+InFigure4,thegeneratedadversarialstego-image(C )isfirstinputintoatarget
+adv
+classifier,whichattemptstoclassifytheimageintooneofseveralpredefinedcategories.
+Duetotheadversarialperturbationsintroducedduringthegenerationprocess,thestego-
+imageismorelikelytobemisclassified,beingassignedtoanincorrectcategorywithhigher
+probability. Thismisclassificationisintentional,asitstrengthenstheadversarialnatureof
+Entropy2025,27,282 13of27
+theimage,makingitmoredifficultforanyclassifierordeeplearningmodeltoaccurately
+recognizethehiddensecretinformation.
+The primary advantage of this process is that even if a third party, equipped with
+a pre-trained deep learning model hosted in the cloud, attempts to retrieve the hidden
+information embedded within the image, they will face significant challenges. The ad-
+versarialperturbationshinderthemodelfromaccuratelyidentifyingandextractingthe
+secretcontent,ensuringthepreservationoftheimage’sprivacy. Thisapproacheffectively
+protects the stego-image from detection or decryption attempts, adding an additional
+layer of security during the transmission of secret images. The process is illustrated in
+Algorithm2.
+However,thisapproachoftenresultsinasignificantdecreaseinimagequalitywhile
+enhancingadversarialrobustness,whichcanbeinconvenientforusers.Therefore,although
+thestego-imageshowsasubstantialimprovementinprivacyprotection,itsqualitymay
+be compromised, leading to some visual distortion. To balance the trade-off between
+adversarialrobustnessandimagequality,weintroducegenerativeadversarialnetworks
+(GANs). ByleveragingGANtraining,wecanimprovetheadversarialrobustnessofthe
+stego-image while preserving its high visual quality, thus avoiding the image quality
+degradationcommonlyassociatedwithtraditionalmethods.
+Algorithm2: GenerateAdversarialStego-imagesC′
+adv
+Stego-imageC′‘,Encoder’sParametersθ,NeuralNetwork’sParametersW,
+Input: AttackType(FGSM/PGD),PerturbationMagnitudeε,NumberofIterations
+T(forPGD),StepSizeα(forPGD)
+Output: AdversarialStego-imagesC′
+adv
+1: If AttackType==FGSMthen
+2: //FGSMAttack
+3: ∇(C′) = ∇(C′ Loss(C′,W))
+4: GeneratePerturbation:
+5: δ_FGSM = ε ∗ sign(∇_C′)
+6: ApplyPerturbation:
+7: C ′ =C′+δ_FGSM
+adv
+8: elseif AttackType==PGDthen
+9: //PGDAttack
+10: InitializePerturbationδ =0
+11: for t ← 1toT do
+12: ∇(C′) = ∇(C′ Loss(C′,W))
+13: UpdatePerturbation:
+14: δt = δ(t−1)+α ∗ sign(∇(C′))
+15: ClipPerturbation:
+16: δt =Clip (cid:0) δt,−ε, ε (cid:1)
+17: endfor
+18: ApplyPerturbation:
+19: C′ =C′+δT
+adv
+20: endif
+21: returnC′
+adv
+3.5.3. TrainingPhaseoftheGenerativeAdversarialNetwork
+Duringthetrainingphaseofthegenerativeadversarialnetwork(GAN),theencoder
+functionsasthegeneratorand,togetherwiththediscriminator,formsthecompleteGAN
+architecture. Inthiscontext,thediscriminatorisspecificallydesignedasasteganalyzer
+Entropy2025,27,282 14of27
+thatdifferentiatesbetweenrealimagesandstego-images,whilethegenerator’sobjective
+istoproducestego-imagesthroughadversariallearning. ThelossfunctionoftheGANis
+calculatedusingFormulas(7)and(13),whichcapturetheadversarialdynamicsbetween
+thegeneratorandthediscriminator. Bycontinuouslyoptimizingandupdatingtheweights,
+thenetworkgraduallygeneratesstego-imagesthatcloselyresembletherealsecretimage
+andultimatelyoutputsanimagethatishighlysimilartotheoriginalsecretimage. The
+′
+primarygoalofthenetworkistoenhancethecorrelationbetweenCandC ,ensurethe
+adv
+effectivenessoftheadversarialperturbations,andimprovethequalityofsecretinformation
+(S)extraction,ensuringthatthesteganographyprocessisnotonlyhighlyconcealedbut
+alsoallowsaccuraterecoveryofthesecretinformationduringdecoding. Theentireprocess
+Entropy 2025, 27, x FOR PEER REVIEW 15 of 28
+isshowninFigure5.
+Figure5.TheencoFdiegrurree p5.l aTchees etnhceodgeern reerpaltaocer.s Tthoeg geethneerrawtorit. hTothgeethdeirs cwriitmh itnhae tdoirs,ctrhimeyinfaotorrm, thaeGy AfoNrm. Ta hGeAN.
+generatedC′ adv′ m Th a e k e g s en it er d a i t f e fi d cu C l ' tadfvo' r m th a i k r e d s p it a d r i t ffi ie c s u t lt o f a o c r c t u hi r r a d t e p l a y rt i i d es e n to t i a fy ccu th ra e te s l e y c i r d e e t n i t n if f y o t r h m e a s t e i c o r n et i i n nfor-
+mation in the image through deep learning models, while the secret information (S) extracted by
+theimagethroughdeeplearningmodels,whilethesecretinformation(S)extractedbythedecoder
+the decoder maintains high quality.
+maintainshighquality.
+In this phase, the core objective of the generative adversarial network (GAN) is to
+Inthisphase, thecoreobjectiveofthegenerativeadversarialnetwork(GAN)isto
+continually optimize the quality of the generated adversarial steganographic image (C'adv
+′
+continuallyoptimizethequalityofthegeneratedadversarialsteganographicimage(C )
+) through the iterative competition between the generator (encoder) and the discrimadinvator
+throughtheitera(sttievgeancoalmyzpere)t. iTtihoen gbenetewraetoern (etnhceodgeern) earnadt othre( esntecgoadnaelry)zaern (dditshcreimdiinsactroimr) ianrea tjooirntly
+(steganalyzer). Tohpteimgieznede rtoa teonrha(enncec obodtehr t)hae nredaltishme osft ethgea snteaglyo-zimerag(desi sacnrdim thienira atboirli)tya rtoe djoecineitvley the
+optimizedtoenhstaengcaenablyoztehr.t Thheer geeanliesrmatoor f(etnhceodsteerg) ios- tiamskaegde wsiathn dcrethateinirg athbeil sitteygtaonodgercaepihvice itmhaege (
+C') from the color image (C) and the secret image (S), while the steganalyzer (disc′rim-
+steganalyzer. Thegenerator(encoder)istaskedwithcreatingthesteganographicimage(C)
+inator) learns to differentiate between real steganographic images and adversarial ste-
+fromthecolorimage(C)andthesecretimage(S),whilethesteganalyzer(discriminator)
+ganographic images during training. In the training process, the generator (encoder) first
+learnstodifferengteianteerabteest wtheee sntergeaanlosgtreagpahnico igmraagpeh (icC'im), awgheicsha ncodntaadinvse trhsea riniafolrsmteagtiaonno ogfr tahpeh sieccret
+images during tirmaiangien (gS.).I nThtehne, tthrea sitneignagnopgrraopcheiscs i,mtahgee g(Ce'n)e urnadtoerrg(oeens caond aedrv)erfisrasritalg aettnaecrka (tFeGsSM
+the steganograpohri cPGimD)a tgoe g(eCne′ )r,atwe hthiec hadcvoenrstaariinals sttehgeaninogforarpmhiact iiomnagoef (tCh'aedvs)e. cTrheits iimmaaggee v(isSu)a.lly
+Then,thestegan
+r
+o
+es
+g
+e
+r
+m
+ap
+bl
+h
+es
+ic
+(C
+im
+')
+a
+b
+g
+u
+e
+t c
+(
+oCn′t
+)
+ai
+u
+n
+n
+s
+d
+pe
+e
+r
+r
+t
+g
+u
+o
+rb
+e
+a
+s
+ti
+a
+o
+n
+ns
+a
+d
+d
+e
+v
+si
+e
+g
+r
+n
+s
+e
+a
+d
+r
+t
+i
+o
+a l
+m
+a
+is
+t
+l
+t
+e
+a
+a
+c
+d
+k
+th
+(F
+e
+G
+ste
+S
+g
+M
+an
+o
+al
+r
+yz
+P
+e
+G
+r,
+D
+re
+)
+d
+t
+u
+o
+cing
+its classification accuracy and enhancing the security of the stego-image.
+The generated adversarial steganographic image (C'adv ) is input into the ste-
+ganalyzer (discriminator) for training. The goal of the discriminator is to determine
+whether the image is a real steganographic image. During this process, the discriminator
+constantly adjusts its parameters and learns to distinguish between (C ) and (C'adv ).
+Meanwhile, the goal of the generator (encoder) is to optimize its generation strategy so
+Entropy2025,27,282 15of27
+′ ′
+generatetheadversarialsteganographicimage(C ). Thisimagevisuallyresembles(C)
+adv
+butcontainsperturbationsdesignedtomisleadthesteganalyzer,reducingitsclassification
+accuracyandenhancingthesecurityofthestego-image.
+′
+Thegeneratedadversarialsteganographicimage(C )isinputintothesteganalyzer
+adv
+(discriminator) for training. The goal of the discriminator is to determine whether the
+imageisarealsteganographicimage. Duringthisprocess,thediscriminatorconstantly
+′
+adjusts its parameters and learns to distinguish between (C) and (C ). Meanwhile,
+adv
+′
+the goal of the generator (encoder) is to optimize its generation strategy so that (C )
+adv
+becomes increasingly difficult for the discriminator to classify as a “fake” image. This
+dynamicprocessofgeneratingandanalyzingstego-imagesleadstoaconstantfeedback
+loop,wherethegeneratorandsteganalyzercontinuouslyrefinetheirstrategiesbasedon
+eachother’sperformance.
+Throughadversarialtraining,thegeneratorcontinuouslyimproves,producingmore
+realisticsteganographicimageswhilemaintainingtheiradversarialcharacteristicstoen-
+hancesecurity. Thecoreofthisprocessliesinthecompetitionbetweenthegeneratorand
+thediscriminator. Thegeneratoradjustsitsgenerationstrategybasedonfeedbackfromthe
+discriminatorduringeachiteration,therebyrefiningthequalityofthesteganographicim-
+age.Thediscriminator(Dt)istrainedbymaximizingtheprobabilityofcorrectlyidentifying
+colorimage(C)andminimizingtheerrorinidentifyingadversarialsteganographicimages
+′
+(C ). Ontheotherhand,thegenerator(E)istrainedbyminimizingthediscriminator’s
+adv
+′
+classificationerrorof(C ),continuallyimprovingthequalityoftheadversarialstegano-
+adv
+′
+graphic images (C ) to make them more realistic. Through continuous training, the
+adv
+′
+generatorcaneventuallygeneratehigher-qualitysteganographicimages(C adv′)thatnot
+onlypossessadversarialproperties,reducingtheaccuracyoftheneuralnetworkclassifier,
+′
+but also allow for the precise extraction of the secret image (S) during decoding. The
+processisdepictedinAlgorithm3.
+Algorithm3: TrainingofGANandExtractionofSecretImageS′
+Input: ColorImageC,SecretImageS,DecoderParameters∅,Discriminator
+ParametersD
+Output: FinalGeneratedAdversarialStego-imageC′ adv′,secretimageS′
+1: foreachtrainingiterationdo
+2: C′ = E(θ(C, S))
+3: if FGSMthen
+4: C′adv = FGSM(C′, ε)
+5: elseif PGD then
+6: C′adv = PGD(C′, ε, α)
+7: endif
+8: D(real) = D(C)
+9: D(fake) = D(C′ adv′ )
+//ComputeDiscriminatorLossL_DusingFormula(13)
+10: L(D) = −log(D(real))−log(1−D(fake))
+//ComputeGeneratorLossL_GusingFormula(7)
+11: L_G = −log(D(fake))
+12 S′ = Decoder_∅(C′adv′)
+13: L(E) = Loss(S′, S(true))
+14: BackpropagateL(E)andupdateDecoder’sparameters∅
+15: endfor
+16: returnC′ adv′,S′
+Entropy2025,27,282 16of27
+4. ExperimentsandResults
+AllexperimentswereconductedinthePyCharmdevelopmentenvironment,utilizing
+thePyTorchframeworktobuildandtraindeeplearningmodels. Thehardwareusedinthe
+experimentsincludedaworkstationequippedwithanNVIDIAGPU,whichacceleratedthe
+modeltrainingprocess. ThedatasetsusedfortheexperimentsweretheMNIST,CIFAR-10,
+and LFW datasets. Specifically, MNIST grayscale images were embedded into CIFAR-
+10colorimages,whileLFWgrayscaleimageswereembeddedintotheircorresponding
+color images. Based on the images generated at different stages, the adversarial and
+embeddingperformanceoftheAGASImethodwasevaluatedonseveralclassicneural
+networkclassificationmodels,includingResNet50,VGG16,WideResNet,DenseNet121,
+andDenseNet-40.
+4.1. PerformanceofCIFAR-10andMNISTDatasetsforEachImage
+In this section, we embed MNIST grayscale images into CIFAR-10 color images.
+Different images at various stages are generated through the three phases mentioned
+above,andacomparativeanalysisisconducted. Amongthesegeneratedimages,themost
+′ ′ ′
+importantaretheC
+adv
+,C adv′,andS images,astheydirectlyrelatetotheperformanceof
+steganography. Toevaluatetheperformanceoftheseimages,wedesignedandconducted
+thefollowingexperiments.
+′
+4.1.1. TheAttackSuccessRateofC
+adv
+Theattacksuccessratereferstotheprobabilityorpercentageofadversarialsamples
+thatsuccessfully“deceive”theclassifier. Itmeasurestheproportionofinstancesinwhich
+themodelmisclassifiesadversarialexamplesgeneratedbyaddingperturbations. Asuc-
+cessful attack occurs when the predicted class of a perturbed image does not match its
+trueclass.
+′
+FortheperformanceevaluationofC ,wefirstembeddedMNISTgrayscaleimages
+adv
+intoCIFAR-10images. Weselectedthreeclassicdeeplearningmodelsfortesting:ResNet50,
+adeepresidualnetworkknownforalleviatingthevanishinggradientproblem;VGG16,
+awell-establishedconvolutionalneuralnetworkrecognizedforitsdeeparchitectureand
+simpleconvolutionalblocks;andDenseNet121,adenselyconnectednetworkthatenhances
+feature reuse by connecting all layers. We trained each model for 100 epochs on the
+CIFAR-10 dataset and generated adversarial samples using the FGSM and PGD attack
+methods. Theperturbationstrength(ε)wasvariedwithintherangeof0.01to0.05,and
+theattacksuccessrateswereevaluatedfordifferentperturbationstrengths. Theimpactof
+perturbationstrength(ε)ontheattacksuccessrateisshowninFigure6.
+FromFigure6,itcanbeobservedthatastheperturbationstrength(ε)increases,the
+attacksuccessraterisessignificantly. Thissuggeststhatastheperturbationbecomeslarger,
+the effect of adversarial examples on the model becomes more pronounced, leading to
+ahigherattacksuccessrate. ForResNet50andDenseNet,relativelyhighattacksuccess
+ratescanbeachievedevenatsmallerperturbationstrengths(e.g.,ε=0.01),indicatingthat
+thesetwomodelsaremorevulnerabletosmallperturbations. Notably,ResNet50reaches
+a high attack success rate at ε = 0.01, with its attack success rate increasing rapidly as
+theperturbationstrengthgrows. Incontrast,VGG16demonstratesstrongerrobustness.
+At smaller perturbation strengths (e.g., ε = 0.01), the attack success rate of VGG16 is
+significantlylowerthanthatoftheothertwomodels,indicatingthatVGG16ismorestable
+inthepresenceofperturbations. However,astheperturbationstrengthincreases,theattack
+successrateofVGG16graduallyrises. Whentheperturbationstrength(ε)reaches0.04,the
+attacksuccessratesofallmodelsapproach100%,indicatingthatevenamorerobustmodel
+likeVGG16cannotwithstandadversarialattacksathigherperturbationlevels.
+Entropy 2025, 27, x FOR PEER REVIEW 18 of 28
+Entropy 2025, 27, x FOR PEER REVIEW 18 of 28
+Entropy2025,27,282 17of27
+Figure 6. Success rate curves of different neural network models under FGSM and PGD attacks. The
+horizontal axis represents the perturbation strength, while the vertical axis shows the attack success
+rate. The blue line corresponds to the ResNet50 model, the green line to the VGG16 model, and the
+red line to the DenseNet121 model. Solid lines indicate the success rate under the FGSM attack,
+while dashed lines represent the success rate under the PGD attack. These curves offer a clear com-
+parison of the degrees of robustness of different models across varying attack strengths.
+From Figure 6, it can be observed that as the perturbation strength () increases, the
+attack success rate rises significantly. This suggests that as the perturbation becomes
+larger, the effect of adversarial examples on the model becomes more pronounced, leading
+to a higher attack success rate. For ResNet50 and DenseNet, relatively high attack success
+rates can be achieved even at smaller perturbation strengths (e.g.,  = 0.01), indicating
+that these two models are more vulnerable to small perturbations. Notably, ResNet50
+reaches a high attack success rate at  = 0.01, with its attack success rate increasing rap-
+idly as the perturbation strength grows. In contrast, VGG16 demonstrates stronger robust-
+ness. At smaller perturbation strengths (e.g.,  = 0.01), the attack success rate of VGG16
+Figure6.SuccessratecurvesofdifferentneuralnetworkmodelsunderFGSMandPGDattacks.The
+iFsi gsuigrne i6fi. cSauncctleyss l roawtee cru trhveasn o tfh daifft eorfe ntht en eoutrhael rn ettwwoo rmk modoedlesl,s iunnddiecra FtiGnSgM th aantd V PGGGD 1a6tt aicsk ms. oTrhee
+horizontalaxisrepresentstheperturbationstrength,whiletheverticalaxisshowstheattacksuccess
+shtoarbizleo ninta lt haxei sp rreepsreensceen tos ft hpee preturtrubrabtaitoionns .s tHreonwgtehv, ewrh, iales tthhee v peretritcualr baxaitsi oshno swtrse tnhge tahtt ainckc rseuacsceesss,
+rate.ThebluelinecorrespondstotheResNet50model,thegreenlinetotheVGG16model,andthe
+trhaete .a Ttthaec kbl useu clicnees cso rrraetsep oonf dVs GtoG th1e6 RgersaNdeut5a0ll ym ordiseels, .t hWe ghreenen t hline ep toe rtthuer VbaGtGio1n6 mstorednegl, tahn d( th )e
+redlinetotheDenseNet121model.SolidlinesindicatethesuccessrateundertheFGSMattack,while
+rreeadc lhinees 0to.0 t4h,e t hDee nastteaNcekt 1s2u1c cmeosds erla. tSeosl iodf lainlle sm ionddieclast ea pthper osuaccche s1s0 0ra%te, iunnddiecra ttihneg F tGhSaMt e avtteanc ka,
+dashedlinesrepresentthesuccessrateunderthePGDattack.Thesecurvesofferaclearcomparison
+mw of hot irh lee e drdoa ebs g hur e esd et s lmi o n foe rds o er b elu plsir tke n see e s nVs tG o th fGe d1 i s f6u fe ccr cae e nns t sn m roato t e dw e uiltn shd ase ctr rao tns h sde v Paa GdryvD ien arg ttsaa a trc tik aa. cl T k ah stte tras e ecn kc g ust h rav ste . hs iogffheer ra pceleratru crobma--
+tpioarnis loenv eolfs t.h e degrees of robustness of different models across varying attack strengths.
+HHoowweevveerr,, tthhiiss rraaiisseess aann iissssuuee: :aaltlthhoouugghh tthhee aatttatacckk ssuucccceessss rraatete ininccrreeaasseess ssigignnifiificcaanntltyly
+aatt hhiiggF hhr e oer mr pp F eei rrg ttuuu rrrbb eaa 6tt ,ii oo itnn c sa stt nrre e bnn egg to thh bss s,e ,t rht v hee eid mi m tah aga get eqa suq at u hlaietly i p tyoe fr o ttu fh r teh baa edt i avo den vr ss eat r rrs eiaan rlg iea txl h ae (mx  apm )l ei psn l cde res e ta desre eitos er, r at i htoee -s
+r ana tt toe ats cic k ne oasbt u ilc cye c.a e b sFs loy rr . aiF tno es rt rai i nnse sct sea ,n swi c g ehn , ei w finc hua e nsnit nl u ygs . itn Thg he i t sPh Ge s u PDg G gaD etts aa tsctt ka th cwk ai ttw ha i s tε h t =he0 . p0=0e 05rt .,0 ut0 rh5 be, a t tqh iuo e na ql iu btye a c lioo tfy m to ehf se
+t lgh aee rgn g eee rrn ,a t ether eda t eie ffmd e ai c mgt eo a fbg aee dc bov eme c r oessm arve iea sr l v ye e xpr a yom oprp o,lao esr s , s o ahn so t swh h eno m wino nFd iin egl u F bri e gec u o7r.m e e 7 s . more pronounced, leading
+to a higher attack success rate. For ResNet50 and DenseNet, relatively high attack success
+rates can be achieved even at smaller perturbation strengths (e.g.,  = 0.01), indicating
+that these two models are more vulnerable to small perturbations. Notably, ResNet50
+reaches a high attack success rate at  = 0.01, with its attack success rate increasing rap-
+id
+
+ly
+
+a
+0
+s
+.0
+t
+1
+h e p e
+
+rt
+
+u
+0
+r
+.
+b
+0
+a
+2
+t io n
+
+st
+
+re
+0
+n
+.0
+g
+3
+th g
+
+ro
+
+w
+0
+s
+.0
+.
+4
+In co
+
+n
+
+tr
+0
+a
+.0
+st
+5
+, VGG16 demonstrates stronger robust-
+F nFi e gigs uus r .re eA 77t .. s AAm ss ta thh lel e ep r pe erptrue turrbt r uabtr aiob tina ost nti ro sen tnr ge stn thr gie tnn hc rg ien tah cser s es (,a etsh. e ges . ,q, uth  aeli t qy= uo 0 afl .ti 0ht 1ey ) s, ot ef tg h tah en eoa gs tt tra eagpck ahni cs o uigmc rac age pes h s(iC c r ′a iamd t v e a) o gde fe tV (erCGio'Graadvt1e6 )s .
+is significantly lower than that of the other two models, indicating that VGG16 is more
+deteriorates.
+4.1.2. VisualEffectoftheImage
+stable in the presence of perturbations. However, as the perturbation strength increases,
+the attInacthke saubcocveesse xrpateer imofe VntG,RGe1s6N getr5a0duoualtlpye rrfiosrems. eWdVheGnG t1h6ea pnedrDtuernbsaetNioent 1s2t1re.nTgotfhu r(the )r
+raesascehsesst h0.e04im, tphae catttoafcakd svuecrcseasrsi arlatpeesr otuf rablla tmioondseolsn aipmparogaecvhi s1u0a0l%q, uinalditicya,twinege tvhaaltu eavteedn ait
+musoirneg rtohbrueestm meotrdicesl: lPikeea kVSGigGn1a6l -ctaon-Nnootis weiRthatsitoan(PdS aNdRv)e,rSstarruicatlu arttaalcSkims ailta rhiitgyhIenrd pexer(tSuSrIbMa-),
+taionnd lSevtreulsc.t ural Mismatch Error (SME). PSNR measures the signal-to-noise ratio of an
+imagHe,oiwndeviceart,i nthgisi trsaoisveesr aalnl qisusualei:t ya.ltShSoIMughev tahleu aattteasctkh esusctrcuescstu rraatel siinmcrileaarsietys soifgtnhieficimanatglye ,
+consideringfactorssuchasbrightness,contrast,andstructuralinformation,andprovidesa
+at higher perturbation strengths, the image quality of the adversarial examples deterio-
+r
+v
+a
+i
+t
+s
+e
+u
+s
+a
+n
+l
+o
+q
+t
+u
+ic
+a
+e
+l
+a
+it
+b
+y
+ly
+a
+.
+s
+F
+se
+o
+s
+r
+s
+i
+m
+ns
+e
+t
+n
+a
+t
+n
+.
+c
+S
+e
+M
+, w
+E
+h
+,o
+en
+n
+u
+th
+s
+e
+in
+o
+g
+t h
+th
+e
+e
+r h
+P
+a
+G
+n
+D
+d ,
+a
+a
+tt
+s
+a
+s
+c
+e
+k
+s s
+w
+es
+it
+s
+h
+t ruc tu
+=
+r
+0
+a
+.
+l
+00
+m
+5
+i
+,
+s
+t
+m
+he
+a t
+q
+c
+u
+h
+a
+e
+l
+s
+it
+a
+y
+f t
+o
+e
+f
+r
+imagereconstructionorprocessing,quantifyingthelossoralterationofstructuraldetails.
+the generated image becomes very poor, as shown in Figure 7.
+Bycombiningthesethreemetrics,wecancomprehensivelyevaluateimagequalityfrom
+multipleperspectives.
+′ ′
+Thequalityofthestego-image(C)andtheadversarialstego-image(C )directly
+adv
+impactstheeffectivenessofsecretinformationconcealment. Inthisexperiment, FGSM
+a
+
+nd
+0
+P
+.
+G
+01
+D a t
+
+ta
+
+ck
+0
+s
+.0
+w
+2
+e r e
+
+ap
+
+p
+0
+l
+.
+i
+0
+e
+3
+d , a
+
+n
+
+d
+0
+t
+.
+h
+04
+e q u
+
+al
+
+it
+0
+y
+.0
+l
+5
+e vels of both the stego-image (C
+′
+) and
+′
+F
+a
+i
+d
+g
+v
+u
+e
+re
+r s
+7
+a
+.
+r
+A
+ia
+s
+l
+t
+s
+h
+te
+e
+g
+p
+o
+e
+-
+r
+i
+t
+m
+ur
+a
+b
+g
+a
+e
+tio
+(C
+n satdrve
+)
+n
+w
+gt
+e
+h
+r e
+in
+a
+c
+s
+re
+s
+a
+e
+s
+s
+e
+s
+s
+e
+,
+d
+th
+u
+e
+n
+q
+d
+u
+e
+a
+r
+li
+v
+ty
+a r
+o
+y
+f
+i n
+th
+g
+e
+p
+s
+e
+te
+r
+g
+tu
+an
+rb
+o
+a
+g
+t
+r
+i
+a
+o
+p
+n
+hi
+c
+c
+o
+i
+n
+m
+d
+a
+i
+g
+ti
+e
+o n (Cs.'a T
+dv
+h
+)
+e
+resultsarepresentedinTable1.
+deteriorates.
+Entropy2025,27,282 18of27
+Table1.ThequalitiesofC,C′,andC′ underdifferentperturbationintensities.
+adv
+Image Attack Perturbation ε PSNR SSIM SME
+′
+CandC None None 32.924 0.944 0.047
+′
+CandC FGSM 0.01 31.548 0.922 0.056
+adv
+′
+CandC FGSM 0.02 28.984 0.876 0.063
+adv
+′
+CandC FGSM 0.03 26.749 0.767 0.067
+adv
+′
+CandC FGSM 0.04 24.451 0.731 0.071
+adv
+′
+CandC FGSM 0.05 22.124 0.656 0.074
+adv
+′
+CandC PGD 0.01 30.942 0.918 0.058
+adv
+′
+CandC PGD 0.02 28.413 0.862 0.061
+adv
+′
+CandC PGD 0.03 25.984 0.774 0.067
+adv
+′
+CandC PGD 0.04 24.947 0.747 0.073
+adv
+′
+CandC PGD 0.05 22.721 0.683 0.076
+adv
+ThefirstrowofdatainTable1showsthePSNR,SSIM,andSMEvaluesofthecover
+imageandsteganographicimagewithoutanyperturbation. Intheabsenceofanyattack,
+the PSNR value reaches 32.924, indicating good visual quality and reflecting the high
+encodingperformanceoftheencoder. TheotherdatapointsrepresentthePSNR,SSIM,and
+SMEvaluesofthecoverimageandadversarialsteganographicimageunderdifferentper-
+turbationintensitiesofFGSMandPGDattacks,whichprovideinsightsintothequalityof
+theadversarialsteganographicimage. Ascanbeobserved,withanincreaseinperturbation
+intensity, both PSNR and SSIM values decrease, while the SME value increases. Addi-
+tionally,FGSMattackdemonstratesabetterperformanceatlowerperturbationintensities,
+whilePGDattackoutperformstheFGSMastheperturbationintensityincreases. Asthe
+perturbationintensityincreases,thePSNRvaluesofboththesteganographicimageandthe
+adversarialsteganographicimagesignificantlydecrease,indicatinganoticeabledeclinein
+imagequalityundersevereperturbations,whichaffectstheprotectionofthesecretimage.
+Therefore, to improve image quality and enhance the steganographic performance, we
+consideremployingtheGANtoaddressthisissue.
+4.1.3. ThePerformanceoftheGenerativeAdversarialNetwork(GAN)
+The introduction of the GAN improves the quality of adversarial steganographic
+images while effectively reducing the accuracy of the neural network classifier. This
+allowstheimagequalitytobemaintainedwhilediminishingtheclassifier’sperformance
+athigherperturbationintensities. Thefinalqualityresultsofthegeneratedadversarial
+′
+steganographicimage(C adv′)areshowninTable2.
+Table2.ThequalitiesofC,C′,andC′ underdifferentdisturbanceintensities.
+adv’
+Image Attack Perturbationε PSNR SSIM SME
+′
+CandC None None 32.924 0.944 0.047
+′
+CandC adv′ FGSM 0.04 29.863 0.881 0.057
+′
+CandC adv′ FGSM 0.08 28.718 0.854 0.063
+′
+CandC adv′ FGSM 0.10 27.515 0.796 0.069
+′
+CandC adv′ PGD 0.04 29.762 0.874 0.058
+′
+CandC adv′ PGD 0.08 28.732 0.862 0.061
+′
+CandC adv′ PGD 0.10 27.523 0.783 0.069
+ThedatainTable2arecomparedwiththatinTable1. WhentheFGSMperturbation
+′
+strengthis0.04,thePSNRvalueoftheadversarialsteganographicimage(C adv′)generated
+usingtheGANis29.863,whilethePSNRvalueoftheadversarialsteganographicimage
+withouttheGANis24.451. Astheattackstrengthincreases,thePSNRvaluewiththeGAN
+Entropy 2025, 27, x FOR PEER REVIEW 20 of 28
+higher perturbation intensities. The final quality results of the generated adversarial ste-
+ganographic image (C'adv') are shown in Table 2.
+Table 2. The qualities of C, C’, and C’adv’ under different disturbance intensities.
+Image Attack Perturbation  PSNR SSIM SME
+C and C' None None 32.924 0.944 0.047
+C and C'adv' FGSM 0.04 29.863 0.881 0.057
+C and C'adv' FGSM 0.08 28.718 0.854 0.063
+C and C'adv' FGSM 0.10 27.515 0.796 0.069
+C and C'adv' PGD 0.04 29.762 0.874 0.058
+C and C'adv' PGD 0.08 28.732 0.862 0.061
+C and C'adv' PGD 0.10 27.523 0.783 0.069
+The data in Table 2 are compared with that in Table 1. When the FGSM perturbation
+strength is 0.04, the PSNR value of the adversarial steganographic image (C'adv') gener-
+ated using the GAN is 29.863, while the PSNR value of the adversarial steganographic
+Entropy2025,27,282 19of27
+image without the GAN is 24.451. As the attack strength increases, the PSNR value with
+the GAN at a perturbation strength of 0.10 is still slightly higher than the PSNR value of
+0.03 without the GAatNa. pAedrtduirtiboantiaollnys, ttrheen pgtehrfoofrm0.1a0ncise sitnil lSsSlIiMgh atlnydh SigMheEr atlhsaon shthoewPsS eNxRcevl-alueof0.03without
+lent results. The petrhfeorGmAaNnc.eA udnddietiro nPaGlDly ,attthaecpke irsf osrimmialnarc,e winitShS tIhMe aattnadcSkM pEerfaolsromsahnocwe sexcellentresults.
+being better than thTaht eofp FeGrfSoMrm. Tanoc beeuttnerd oerbsPeGrvDe athttea vckisuisasl iemffielcatr ,owf tihthe gtheeneartataticvke paedrvfeorr-mancebeingbetter
+sarial network (GAtNha)n otnh aimtoafgFeGs, StMhe. TPoGbDe tmteertohbosde,r vwehtihceh vpiesurfaolremffse cwteolfl tihne agtteancekrsa,t iwveasa dversarialnetwork
+used to perturb the(G iAmNag)eosn. Timhea gfiensa,lt hgeePneGrDatemde itmhoadg,ews hafictehr pPeGrfDor mattsawcke lalrien sahttoawckns ,inw asusedtoperturb
+Figure 8. theimages. ThefinalgeneratedimagesafterPGDattackareshowninFigure8.
+Figure 8. The first col
+F
+u
+i
+m
+gu
+n
+r e
+re
+8
+p
+.
+r
+T
+e
+h
+s
+e
+en
+fi
+t
+r
+s
+s t
+th
+c
+e
+o l
+s
+u
+e
+m
+cr
+n
+et
+r e
+im
+pr
+a
+e
+g
+se
+e
+n
+t
+t
+o
+s
+b
+th
+e
+e
+h
+s
+i
+e
+d
+c
+d
+re
+e
+t
+n
+i m (Sag
+)
+e
+;
+t
+t
+o
+he
+b e
+se
+h
+c
+i
+o
+d
+n
+d
+d
+e n
+co
+(S
+lu
+);
+m
+th
+n
+e
+i
+s
+s
+e
+t
+c
+h
+o
+e
+n dcolumnisthecolor
+coverimage(C);thethirdcolumnisthesteganographicimagegeneratedbytheencoder(C′
+);the
+color cover image (C ); the third column is the steganographic image generated by the encoder (C'
+fourthcolumnshowstheadversarialsteganographicimagesgeneratedatPGDattackperturbation
+); the fourth column shows the adversarial steganographic images generated at PGD attack pertur-
+strengthsof0.01,0.03,and0.05,fromtoptobottom(C′
+);thelastcolumnshowsthefinaladversarial
+bation strengths of 0.01, 0.03, and 0.05, from top to bottom (C'adv); the las a t d c v olumn shows the final
+steganographicimagegeneratedafterprocessingthroughtheGANwithaPGDperturbationstrength
+adversarial steganogr
+o
+a
+f
+p
+0
+h
+.1
+ic
+0
+i
+(
+m C′a
+a
+g
+d
+e
+v′
+g
+).
+e
+I
+n
+t
+e
+c
+r
+a
+a
+n
+te
+b
+d
+e
+a
+o
+f
+b
+t
+s
+e
+e
+r
+r
+p
+v
+r
+e
+o
+d
+c
+t
+e
+h
+s
+a
+s
+t
+in
+th
+g
+e
+th
+G
+r
+A
+ou
+N
+g
+e
+h
+f f
+t
+e
+h
+c
+e
+t i
+G
+ve
+A
+ly
+N
+i m
+w
+p
+it
+r
+h
+o v
+a
+e
+P
+s
+G
+th
+D
+e
+p
+qu
+er
+a
+t
+l
+u
+it
+r
+y
+-
+oftheimagesformed
+bation strength of 0.1 a 0 f ( te C r ' aaddvv'e ). r s It a c ri a a n l a b t e t a o c b k s s e . rved that the GAN effectively improves the quality of
+the images formed after adversarial attacks.
+AfteradjustmentbytheGAN,thequalityoftheimageshasbeenimproved. However,
+After adjustmetonte nbsyu trheet hGeAeNffe, cthtiev eqnueaslsitoyf otfh ethset eigmaangoegsr ahpahs ibcemene tihmopdr,oitveisda. lHsoonwe-cessarytoevaluate
+ever, to ensure the eitffseicmtipvaecnteossn otfh tehne esutergaalnnoetgwraoprhkicc lmasestihfiocdat,i iotn isp aelrsfoo nrmecaensscaer,ye stpo eecviaall-lyitsattacksuccess
+uate its impact on trhaet en.eTuoraful nrtehtewroinrkv ecslatisgsaifitecathtieoenf fpeecrtfoofrmpearntucerb, aestipoencioanllyth ietsa attttaackcks usuccce-ssrate,weselected
+cess rate. To furthe1r0 0inivmeasgtiegsaftreo tmhee aecffheoctf tohfe pteerntucarbteagtoiornie soonf tChIeF AattRa-c1k0 fsourcpcerossc ersastien,g waen dgenerationC ′ adv′.
+selected 100 imageAs ftraompe ertaucrhb oaft itohne stternen cgatthegoofr0ie.1s0 o,fw CeIFuAseRd-1th0e foRre psNroecte5s0simngo daenldt ogaenn-alyzethegenerated
+eration C'adv'. At as ppearrtsuermbaattiroinx satnrdenpgltoht toefd 0t.h10e,h weaet umsaepd. tThhe eRreessNueltts50a rmeoshdoewl tno ianntahlyezfieg urebelow.
+the generated sparse maItnriFxi ganudre p9l,oitttecdan thbee hoebastemrvaepd. Tthhaet rtehseucltlsa sasriefi csahtoiownnc ionu tnhtes fifogrucreer taincategoriesare
+below. significantly higher than others. For example, images of cats are misclassified as dogs,
+andimagesofdeeraremisclassifiedashorses. Weattributethistothefactthatthesetwo
+categoriessharesimilarfeatures. Thediagonalintheheatmaprepresentsthenumberof
+′
+imagesfromC adv′ thatwerecorrectlyclassifiedbyResNet50withouterror.Fromthefigure,
+′
+itcanbeconcludedthat,atadisturbancestrengthof0.10,theattacksuccessrateforC adv′ is
+′
+84%. Atthesamedisturbancestrength,C achievesnearly100%classificationaccuracy.
+adv
+′
+However,itisworthnotingthatatthispoint,thePSNRvalueforC isnoticeablylower
+adv
+′
+thanforC adv′. Additionally,whencomparingbothcategorieswiththesamePSNRvalue,
+′ ′
+theattacksuccessrateforC adv′ issignificantlyhigherthanthatofC adv ,withanincrease
+of approximately 23.31%. This suggests that by introducing the GAN, the increasing
+disturbancestrengthnotonlyenhancestheadversarialrobustnessoftheimagebutalso
+effectivelyimprovesitsquality. Overall,thepresenceoftheGANsuccessfullymaintains
+theadversarialnatureoftheimagewhileimprovingitsvisualquality.
+Entropy 2025, 27, x FOR PEER REVIEW 21 of 28
+In Figure 9, it can be observed that the classification counts for certain categories are
+significantly higher than others. For example, images of cats are misclassified as dogs, and
+images of deer are misclassified as horses. We attribute this to the fact that these two cat-
+egories share similar features. The diagonal in the heatmap represents the number of im-
+ages from C'adv' that were correctly classified by ResNet50 without error. From the fig-
+ure, it can be concluded that, at a disturbance strength of 0.10, the attack success rate for
+C'adv' is 84%. At the same disturbance strength, C'adv achieves nearly 100% classification
+accuracy. However, it is worth noting that at this point, the PSNR value for C'adv is no-
+ticeably lower than for C'adv'. Additionally, when comparing both categories with the
+same PSNR value, the attack success rate for C'adv' is significantly higher than that of
+C'adv, with an increase of approximately 23.31%. This suggests that by introducing the
+GAN, the increasing disturbance strength not only enhances the adversarial robustness of
+the image but also effectively improves its quality. Overall, the presence of the GAN suc-
+Entropy2025,27,282 20of27
+cessfully maintains the adversarial nature of the image while improving its visual quality.
+Figure 9. The confusion matrix heatmap is used to evaluate the classification performance of
+Figure 9. The confusion matrix heatmap is used to evaluate the classification performance of the
+R t e h s e N R e e t5 sN 0 m et5 o 0 de m l o o n d el C o 'a n dv C ' ′ . a T d h v′ e . c T o h n e fu c s o i n on fu m sio at n ri m x i a s t r a i x to i o s l a fo t r o a o s l s f e o s r si a n s g s e t s h s e i n p g er t f h o e rm p a e n rf c o e r m of a a n c c l e as o s f i- a
+classificationmodel,showingtherelationshipbetweenthepredictedandtruelabelsofthemodelfor
+fication model, showing the relationship between the predicted and true labels of the model for each
+eachcategory. TheX-axisrepresentsthepredictedclasses(PredictedClass),whicharetheoutput
+category. The X-axis represents the predicted classes (Predicted Class), which are the output pre-
+predictionsoftheResNet50modelfortheimages,whiletheY-axisrepresentsthetrueclasses(True
+dCicltaisosn),s wofh tichhe aRreesNtheet5a0c tmuaoldlealb feolsr tohfet himeaimgeasg, ews.hiTleh ethvea Ylu-eaxiins eraecphrecseelnltisn tdhiec attreuset hcleasnsuems (bTerruoe f
+Cimlasasg)e, swthhiacthb aerloe ntghet oacthtueatlr ulaebcellas sosfb tuhte airmeapgreesd. icTtheed vaaslaues pine ceifiacchc lcaeslsl .inDdairckaetersc othloer snuinmdbiceart eofa
+imhiaggheesr tnhuamt bbeerloonfgp troe dtihceti otrnusef oclratshsa btucat taergeo rpyr,ewdihcitleedl iagsh tae rspcoelcoifirsc sculagsgse. sDtfaerwkeerr cporleodrisc tiinodnisc.ate a
+higher number of predictions for that category, while lighter colors suggest fewer predictions.
+4.1.4. PerformanceofSecretInformation
+4.1.4. TPherefoexrmtraacntcioen oof fSseeccrreett Iinnffoorrmmaattiioonn isdirectlyrelatedtothesteganographiccapability
+ofthesteganographictechnique. Inthisexperiment,theextractedsecretinformationisa
+The extraction of secret information is directly related to the steganographic capabil-
+grayscalesecretimage,sothequalityoftheextractedsecretimageiscrucial.Theadversarial
+ity of the steganographic technique. In this experiment, the extracted secret information
+attackusedintheexperimentisthePGDattack,whichdemonstratesabetterperformance.
+is a grayscale secret image, so the quality of the extracted secret image is crucial. The ad-
+Theexperimentaldataareshowninthetablebelow. Here,S representsthesecretimage
+versarial attack used in the experiment is the PGD attack, awdvhich demonstrates a better
+extractedfromtheadversarialstego-imagewithouttheintroductionoftheGAN.
+performance. The experimental data are shown in the table below. Here, S adv represents
+InTable3,thePSNRvalueoftheoriginalencryptedimageandtheoutputfromthe
+the secret image extracted from the adversarial stego-image without the introduction of
+decoderwithoutanyattackorperturbationis30.932. Aftertheintroductionofperturbation
+the GAN.
+attacks,theextractedsecretimageshowssomedistortion;however,thisdistortionremains
+withinacontrollablerange. Overall,afterincorporatingtheGAN,thequalityofthesecret
+imageimproves,asreflectedinboththePSNRandSSIMmetrics,comparedtothecase
+wheretheGANisnotused.
+Table3.ThequalitiesofS D, S
+adv
+,andS′ underdifferentdisturbanceintensities.
+Image Attack Perturbation ε PSNR SSIM
+SandS None None 30.932 0.911
+D
+SandS PGD 0.04 26.443 0.764
+adv
+′
+SandS PGD 0.04 29.146 0.887
+′
+SandS PGD 0.08 27.813 0.831
+′
+SandS PGD 0.10 27.237 0.804
+AsshowninFigure10,ataperturbationstrengthof0.10,thequalityoftheextracted
+secretinformationishigherthanthatwithouttheGAN.However,somedistortionstill
+Entropy 2025, 27, x FOR PEER REVIEW 22 of 28
+In Table 3, the PSNR value of the original encrypted image and the output from the
+decoder without any attack or perturbation is 30.932. After the introduction of perturba-
+tion attacks, the extracted secret image shows some distortion; however, this distortion
+remains within a controllable range. Overall, after incorporating the GAN, the quality of
+the secret image improves, as reflected in both the PSNR and SSIM metrics, compared to
+the case where the GAN is not used.
+Table 3. The qualities of SD、S adv, and S' under different disturbance intensities.
+Image Attack Perturbation  PSNR SSIM
+S and SD None None 30.932 0.911
+S and S adv PGD 0.04 26.443 0.764
+S and S' PGD 0.04 29.146 0.887
+S and S' PGD 0.08 27.813 0.831
+S and S' PGD 0.10 27.237 0.804
+Entropy2025,27,282 21of27
+As shown in Figure 10, at a perturbation strength of 0.10, the quality of the extracted
+secret information is higher than that without the GAN. However, some distortion still
+occurs at this perturbation strength. As shown in Figure 6, the adversarial success rate at
+occursatthisperturbationstrength. AsshowninFigure6,theadversarialsuccessrateata
+a perturbation strength of 0.05 is already quite high, so increasing the perturbation
+perturbationstrengthof0.05isalreadyquitehigh,soincreasingtheperturbationstrengthto
+strength to 0.10 is unnecessary. This suggests that the GAN improves the quality of secret
+0.10isunnecessary. ThissuggeststhattheGANimprovesthequalityofsecretinformation
+information extraction, especially under higher perturbation strengths, where the im-
+extraction, especially under higher perturbation strengths, where the improvement is
+provement is more pronounced.
+morepronounced.
+Figure10.TheresultsunderPGDattackareshown.Thefirstcolumndisplaysthesecretinformation
+Figure 10. The results under PGD attack are shown. The first column displays the secret information
+( (S S ). ) T . h T e he s e s c e o c n o d nd co c l o u l m um n n sh s o h w ow st s h t e h e e x e tr x a t c ra te c d te s d e c s r e e c t re in t f i o n r f m or a m ti a o t n io ( n S D ( ) S f D ro ) m fr t o h m e d th e e c o d d e e c r o w de i r th w ou it t h a o n u y t
+perturbation.Thethirdcolumnshowstheextractedsecretimage(S )fromtheadversarialstego-
+adv
+a
+im
+ny
+a g
+p
+e
+e
+w
+rtu
+it
+r
+h
+b
+a
+at
+p
+io
+e
+n
+rt
+.
+u
+T
+r
+h
+b
+e
+a t
+t
+i
+h
+on
+ird
+st r
+c
+e
+o
+n
+lu
+g
+m
+th
+n
+o f
+sh
+0
+o
+.0
+w
+4.
+s
+T
+t
+h
+h
+e
+e
+f
+e
+o
+x
+u
+tr
+r
+a
+th
+ct
+c
+e
+o
+d
+l u
+s
+m
+ec
+n
+re
+s
+t
+h
+i
+o
+m
+w
+a
+s
+ge
+th
+(
+e
+S
+e
+a
+x
+d
+t
+v
+r
+)
+a c
+fr
+t
+o
+ed
+m
+s
+t
+e
+h
+c
+e
+re
+a
+t
+d
+im
+ve
+a
+r
+g
+s
+e
+ar
+(
+i
+S
+a′l
+)
+stego-image with a perturbation strength of 0.04. The fourth column shows the extracted secret im-
+fromtheadversarialstego-imagewithaperturbationstrengthof0.04.Thelastcolumndisplaysthe
+aegxter a(c S te ' d) fsreocmre ttihme aagdev(eSr′s)afrrioaml stthegeoa-dimveargsea rwiailthst eag op-eirmtuargbeawtioitnh satrpeenrgtuthr boaft i0o.n04s.t rTehneg tlhasotf c0o.1lu0m. n
+displays the extracted secret image (S' ) from the adversarial stego-image with a perturbation
+4.2. SteganographicAnalysisCapabilityofAGASI
+strength of 0.10.
+In Section 4.1, we investigated the performance of the final generated adversarial
+4st.2e.g Sot-eimgaangoegsrawphitihc iAnnaadlyvseisr sCaarpiaalbnileituyr oafl AnGetAwSoIr kclassifiers,aswellastheirimagequality
+inthIenc oSnectetixotno 4f.m1, uwltei- cinlavsessctilgaassteifidc athtieo npetarfsokrsm. aSninccee osft etghaen fianlyasl isgemnoerdaetlesda raedvtyeprsicaarilalyl
+smteogroe-ismuiatgedest woibthininar aydcvlearsssaifiricaal tnioenurtaals nkestrwaothrker ctlhasasnifimerusl, tai-sc lwasesll sacse nthaeriiro ism, tahgies qseucatliiotyn
+ifno ctuhsee scopnrtiemxta roifly mounltei-vcalalussa tcilnagsstihfiecasttieogna ntaaslkyss.i sSicnacpea sbtieligtaynoaflyAsiGs AmSoIdienlst haerec otynpteicxatlloyf
+mbionraer ysucliatesdsi fitoca btiionna.ry classification tasks rather than multi-class scenarios, this section
+ToassessthesteganalysisperformanceofAGASI,weappliedittotheLFWdatasetfor
+facerecognitiontasks. LFW(LabeledFacesintheWild)isawidelyusedbenchmarkdataset
+forfaceverification,designedtotestamodel’saccuracyindistinguishingbetweenpairs
+ofimageslabeledas“sameperson”or“differentperson”. Throughthistransferlearning
+experiment,wenotonlyvalidatedthegeneralizationcapabilityoftheAGASImodelwhen
+handlingdiversedatasetsbutalsoexamineditsabilitytomaintainarobustperformance
+inlargerandmorechallengingtasks. Toachievethis,wecomparedtheperformanceof
+theAGASImodelwithtwobaselinemodels,WideResNetandDenseNet-40,intheface
+verificationtask.
+4.2.1. PerformanceofAnti-SteganalysisAbility
+Theexperimentrandomlyselected1000stego-imagesandtestedtheimpactofFGSM
+andPGDattacksunderdifferentperturbationconditionsontheDenseNet-40[24]andWide
+ResNet[25]steganalysismodels. Theperformanceofthetwomodelsinthesteganalysis
+taskwasevaluated.Theexperimentaimstoobservetheimpactofadversarialperturbations
+ontheaccuracyofthemodelsinidentifyingstego-images. Theexperimentalresultsare
+showninFigure11.
+Entropy 2025, 27, x FOR PEER REVIEW 23 of 28
+focuses primarily on evaluating the steganalysis capability of AGASI in the context of bi-
+nary classification.
+To assess the steganalysis performance of AGASI, we applied it to the LFW dataset
+for face recognition tasks. LFW (Labeled Faces in the Wild) is a widely used benchmark
+dataset for face verification, designed to test a model’s accuracy in distinguishing between
+pairs of images labeled as “same person” or “different person.” Through this transfer
+learning experiment, we not only validated the generalization capability of the AGASI
+model when handling diverse datasets but also examined its ability to maintain a robust
+performance in larger and more challenging tasks. To achieve this, we compared the per-
+formance of the AGASI model with two baseline models, Wide ResNet and DenseNet-40,
+in the face verification task.
+4.2.1. Performance of Anti-Steganalysis Ability
+The experiment randomly selected 1000 stego-images and tested the impact of FGSM
+and PGD attacks under different perturbation conditions on the DenseNet-40 [24] and
+Wide ResNet [25] steganalysis models. The performance of the two models in the ste-
+ganalysis task was evaluated. The experiment aims to observe the impact of adversarial
+Entropy2025,27,282 perturbations on the accuracy of the models in identifying stego-images. The e2x2poefr2i7-
+mental results are shown in Figure 11.
+(a) (b)
+FFiigguurree 1111.. ((aa,,bb)) sshhoowwss VVaarriiaattiioonnss iinn sstteeggaannaallyyssiiss ppeerrffoorrmmaannccee ooff tthhee DDeennsseeNNeett--4400 aanndd WWiiddee RReessNNeett
+mmooddeellss uunnddeerr ddiiffffeerreenntt ppeerrttuurrbbaattiioonn ssttrreennggtthhss.. TThhee xx--aaxxiiss rreepprreesseennttss tthhee ppeerrttuurrbbaattiioonn ssttrreennggtthh ooff
+FFGGSSMM aanndd PPGGDD aattttaacckkss,, rraannggiinngg ffrroomm 00..000022 ttoo 00..001122.. TThhee bblluuee lliinnee rreepprreesseennttss tthhee PPGGDD aattttaacckk,, wwhhiillee
+tthhee rreedd lliinnee rreepprreesseennttsst thheeF FGGSSMMa attttaacckk.. TThhee yy--aaxxiiss rreepprreesseennttss tthhee sstteeggaannaallyyssiiss ppeerrffoorrmmaannccee ooff tthhee
+neuralnetwork,whichindicatestheprobabilitythatitcorrectlyclassifiestheimages.
+neural network, which indicates the probability that it correctly classifies the images.
+InFigure11,astheadversarialperturbationincreases,bothFGSMandPGDattacks
+In Figure 11, as the adversarial perturbation increases, both FGSM and PGD attacks
+leadtoasignificantdecreaseintheaccuracyofthesteganalysismodel. Atlowerpertur-
+lead to a significant decrease in the accuracy of the steganalysis model. At lower pertur-
+bationstrengths,theeffectsofbothattacksonthemodel’ssteganalysisperformanceare
+bation strengths, the effects of both attacks on the model’s steganalysis performance are
+similar. However, as the perturbation strength increases, particularly when it exceeds
+similar. However, as the perturbation strength increases, particularly when it exceeds
+0.008,PGDattacksshowasuperiorperformance,andtheeffectbecomesmorepronounced.
+0.008, PGD attacks show a superior performance, and the effect becomes more pro-
+ThistrendsuggeststhatPGDattacks,withhigherperturbationstrengths,cansignificantly
+nounced. This trend suggests that PGD attacks, with higher perturbation strengths, can
+worsenthedeclineinmodelperformance. Additionally,theperformancedifferenceofthe
+significantly worsen the decline in model performance. Additionally, the performance dif-
+WideResNetmodelunderFGSMandPGDattacksisparticularlynoticeable,highlighting
+ference of the Wide ResNet model under FGSM and PGD attacks is particularly noticea-
+thevaryingeffectivenessofthesetwoadversarialattackstrategiesinthesteganalysistask.
+ble, highlighting the varying effectiveness of these two adversarial attack strategies in the
+ThisdifferencecanbequantifiedandcomparedusingthespecificdatainTable4,providing
+steganalysis task. This difference can be quantified and compared using the specific data
+aclearerpictureoftheperformancevariationsunderdifferentattackconditions.
+in Table 4, providing a clearer picture of the performance variations under different attack
+conditions.
+Table 4. The effectiveness of AGASI in reducing the accuracy of Wide ResNet detection under
+differentadversarialenvironments.
+Perturbation WideResNet(FGM) WideResNet(PGD)
+0.000 85.347 85.347
+0.001 83.142 81.151
+0.003 77.154 75.612
+0.005 75.689 73.154
+0.007 67.154 63.157
+0.009 64.841 56.745
+0.011 62.164 50.168
+0.013 63.145 40.681
+0.015 65.154 39.641
+0.017 62.653 40.952
+0.020 61.315 41.214
+0.024 58.154 34.154
+0.026 56.214 31.541
+0.030 53.754 28.021
+Tomoreintuitivelyexploretheimpactonthesteganalysismodel,wecreatedanAUC
+(Area Under the Curve) graph for FGSM and PGD attacks on Wide ResNet. The AUC
+graph illustrates the changes in the model’s performance in detecting stego-images at
+different attack strengths, reflecting the impact of adversarial examples on the model’s
+steganalysiscapability.
+Entropy 2025, 27, x FOR PEER REVIEW 24 of 28
+Table 4. The effectiveness of AGASI in reducing the accuracy of Wide ResNet detection under dif-
+ferent adversarial environments.
+Perturbation Wide ResNet (FGM) Wide ResNet (PGD)
+0.000 85.347 85.347
+0.001 83.142 81.151
+0.003 77.154 75.612
+0.005 75.689 73.154
+0.007 67.154 63.157
+0.009 64.841 56.745
+0.011 62.164 50.168
+0.013 63.145 40.681
+0.015 65.154 39.641
+0.017 62.653 40.952
+0.020 61.315 41.214
+0.024 58.154 34.154
+0.026 56.214 31.541
+0.030 53.754 28.021
+To more intuitively explore the impact on the steganalysis model, we created an AUC
+(Area Under the Curve) graph for FGSM and PGD attacks on Wide ResNet. The AUC
+graph illustrates the changes in the model’s performance in detecting stego-images at dif-
+Entropy2025,27,282 23of27
+ferent attack strengths, reflecting the impact of adversarial examples on the model’s ste-
+ganalysis capability.
+TToo pplloott tthhee AAUUCC ggrraapphh,, wwee fifirrsstt uusseedd 11000000 sstteeggoo--iimmaaggee ssaammpplleess ffrroomm tthhee LLFFWW ddaattaasseett
+ffoorr sstteeggaannaallyyssiiss pprreeddiiccttiioonnss.. TThheenn,, bbyy ccaallccuullaattiinngg tthhee TTrruuee PPoossiittiivvee RRaattee ((TTPPRR)) aanndd FFaallssee
+PPoossiittiivvee RRaattee ((FFPPRR)) ffoorr eeaacchh ssaammppllee,, wwee oobbttaaiinneedd tthhee RROOCC ccuurrvvee aatt ddiiffffeerreenntt ppeerrttuurrbbaattiioonn
+ssttrreennggtthhss aanndd ffuurrththeerr cacalcluculaltaetded thteh eAUACU Cvavluaelus.e Fs.inFailnlya,l tlhy,e tAheUCA UvaCluveasl aute dsiafftedreinffte preenr-t
+ptuerrbtuatriboant isotnrenstgrtehnsg wthesrew pelroettpeldo totned thoen sathmee sgarmapehg troa pdhemtoondsetmraoten tshtrea itme pthaecti mofp aadcvteorf-
+saadrviaelr spaerritaulrpbearttiuornbsa otino nthseo npetrhfeorpmerafnocrem oafn tcheeo WftihdeeW RiedseNRete smNoedteml oind estleignasntaeglyasnisa.l yTshise.
+Tgehneegreanteedra AteUdCA gUrCapghr aisp shhioswshno iwn nFiignuFrieg 1u2r.e 12.
+(a) (b)
+FFiigguurree 1122.. IInn fifigguurreess ((aa,,bb)),, tthhee hhoorriizzoonnttaall aaxxiiss rreepprreesseennttss tthhee FFaallssee PPoossiittiivvee RRaattee ((FFPPRR)),, wwhhiillee tthhee
+vveerrttiiccaall aaxxiiss rreepprreesseennttss tthhee TTrruuee PPoossiittiivvee RRaattee ((TTPPRR)).. TThhee aarreeaa iinn tthhee bboottttoomm--rriigghhtt ccoorrnneerr ooff tthhee ccuurrvvee
+iinn tthhee ggrraapphh ccoorrrreessppoonnddss ttoo tthhee AAUUCC vvaalluuee,, wwhhiicchh iinnddiiccaatteess tthhee ddeetteeccttiioonn aaccccuurraaccyy ooff tthhee WWiiddee
+RReessNNeett ccllaassssiififieerr..
+Astheperturbationstrengthincreases,bothFGSMandPGDattacksleadtoadecline
+As the perturbation strength increases, both FGSM and PGD attacks lead to a decline
+in the steganalysis performance of the Wide ResNet model. Notably, when the PGD
+in the steganalysis performance of the Wide ResNet model. Notably, when the PGD per-
+perturbation exceeds 0.012, the Wide ResNet model is unable to differentiate between
+turbation exceeds 0.012, the Wide ResNet model is unable to differentiate between genu-
+genuineandadversarialsamples,withPGDoutperformingFGSMinthisregard. Inthe
+ine and adversarial samples, with PGD outperforming FGSM in this regard. In the AUC
+AUCgraphgeneratedbythePGDattack,furtherincreasesinperturbationstrengthresultin
+acontinuousdeclineinthemodel’ssteganalysisperformance.However,duetothepresence
+oftheGAN,theimagequalityremainspreservedevenastheattackstrengthincreases.
+4.2.2. EffectivenessofLFWatVariousStages
+Extractingsecretinformationisacrucialstepinsteganography,directlyinfluencing
+itsperformance. Inthissection,wecomparetheextractedsecretinformation(S)fromthe
+LFWdatasetwithresultsfromotherextractionmethods. WealsoanalyzethePSNRand
+SSIMvaluesofSundervariousperturbationintensitiesforthreescenarios: S ,S ,and
+D adv
+′
+S, to evaluate the robustness of the steganography. The relevant data can be found in
+Table5. Furthermore, wecomparethevisualeffectsofimagesgeneratedusingAGASI
+underdifferentperturbationconditionsintheWideResNetmodel,withthespecificresults
+showninFigure13.
+Table5.PerformanceofAGASIsecretinformationextractionwithPGDattack.
+Image Attack Perturbation ε PSNR SSIM
+SandS None None 31.022 0.951
+D
+SandS PGD 0.004 26.043 0.764
+adv
+′
+SandS PGD 0.004 28.746 0.887
+′
+SandS PGD 0.006 27.813 0.843
+′
+SandS PGD 0.010 27.137 0.834
+Entropy 2025, 27, x FOR PEER REVIEW 25 of 28
+graph generated by the PGD attack, further increases in perturbation strength result in a
+continuous decline in the model’s steganalysis performance. However, due to the pres-
+ence of the GAN, the image quality remains preserved even as the attack strength in-
+creases.
+4.2.2. Effectiveness of LFW at Various Stages
+Extracting secret information is a crucial step in steganography, directly influencing
+its performance. In this section, we compare the extracted secret information (S ) from the
+LFW dataset with results from other extraction methods. We also analyze the PSNR and
+SSIM values of S under various perturbation intensities for three scenarios: SD, S adv,
+and S', to evaluate the robustness of the steganography. The relevant data can be found
+in Table 5. Furthermore, we compare the visual effects of images generated using AGASI
+Entropy2025,27,282 under different perturbation conditions in the Wide ResNet model, with the spec2i4fiocf r2e7-
+sults shown in Figure 13.
+Figure 13. The first column displays the original images, the second column shows the images
+Figure 13. The first column displays the original images, the second column shows the images and
+andtheirextractionsgeneratedinthefirststage,thethirdcolumnpresentstheimagesandtheir
+their extractions generated in the first stage, the third column presents the images and their extrac-
+extractionsgeneratedinthesecondstage,andthefourth,fifth,andsixthcolumnsillustratetheimages
+tions generated in the second stage, and the fourth, fifth, and sixth columns illustrate the images
+andtheirextractionsgeneratedinthethirdstage.
+and their extractions generated in the third stage.
+AsshowninFigure13,withanincreaseinperturbationstrength,imagedistortion
+graduAalsl yshinotwenns iifine sF,ipgaurrteic 1u3la, rwlyituhn adne rinhcigrehaesrep ienr tpuerbrtautirobnatlieovne lsst,rwenhgetrhe,t himeaimgea gdeisqtuoartliitoyn
+sgigrandifiucaalnlyt liyntdeentseirfiieosr,a pteasr.tiHcuolawrelyv eurn,dtheer hAigGhAerS Ipmertoudreblactoionnt ilneuveelss,t owehxehreib tihtea inmeaxgcee lqluenatl-
+pietyrf soirgmnaifinccaen.tFloyr dientsetrainocrea,teins.t Hheoiwmeavgeers, tshheo wAGnAinStIh meosidxethl ccoonlutimnune,sw thoe enxhthibeipt earnt uerxbcaetliloennt
+sptreernfogrtmhaisn0ce.0. 1F0o,rb iontshtatnhceeg, ienn ethraet iemdaagneds sehxotrwacnt eidn tihmea sgiexsthd ceomluomnsntr, awteheanb tehttee preqrutuarlibtya-
+tthiaonn tshtreeinrgctohu inst e0r.0p1a0r,t sbointht htheet hgierndecraotleudm ann.dM eoxrtreaocvteerd, AimGaAgeSsI dsheomwosnssttrraotneg aa bdevtteerrs aqruiaall-
+riotyb uthstanne sths.eirA ctoaunPtGerDpaartttsa icnk tshter etnhgirtdh cooflu0m.01n0. ,MthoereWoviedre, ARGesANSeIt smhoowdes lstcraonngn oadlo nger
+distinvgeurissahrwiahl erothbeurstthneesism. aAgte ai sPaGsDte agtto-aicmka sgtere,nefgftehc toivf e0ly.01e0n,h tahnec iWngidteh eRmesoNdeetl ’mssotdegela ncaon-
+gnroa plhoincgcearp dabisitliintyguwihshil ewphreetsheervr inthgei tismaadgvee rissa rai asltpegroop-iemrtaigese., Tehffeescetievxeplye reimnheanntcsirnegv etahle
+tmhaotdAeGl’sA sSteIgnaontoognrlaypehxicc eclaspoanbsilmitya lwlehridlea tparseestesrlvikinegC iItFsA aRdv-1e0rsbauritaal lpsoroppeerrftoierms. sTwheeslel oenx-
+lapregreimrpeinxtesl rdeavteaasel ttshsaut cAhGasALSFI Wno,ts hoonwlyc aesxicneglsi tosnim smpraelslseirv deatrtaasnestfse rlaikbeil iCtyIFaAndR-r1o0b ubusttn aelssso.
+4.3. EmbeddingCapabilityofAGASI
+Colorimagestypicallyusea24-bitcolordepth,whilegrayscaleimagesutilizean8-bit
+color depth, where each pixel is represented by an 8-bit grayscale value. Embedding a
+grayscaleimagewithinacolorimageinvolvesinsertingeachpixel’sdatafromthegrayscale
+imageintooneormorecomponentsofthecolorimage’spixels. Asaresult,theembedding
+capacityoftheproposedmethodis8bitsperpixel(bpp). InCIFAR-10,wheretheimage
+size is 32 × 32, the embedding capacity of this method corresponds to 1 KB of secret
+information. Comparedtoothermethods,thisapproachoffersalargerembeddingcapacity.
+ThespecificembeddingcapacityispresentedinTable6.
+Entropy2025,27,282 25of27
+Table6.EmbeddingcapabilityofAGASI.
+Method EmbeddingCapacity(bpp)
+LSBMatchingRevisited[36] 1–2
+AdaptiveSteganography[37] 1–3
+QIM[38] 2–4
+AGASI 8
+5. Conclusions
+ThispaperproposesAGASI,aGAN-basedmethodforenhancingadversarialimage
+steganographyandaddressingtheissueofimagequalitydegradationcausedbyincreased
+perturbations. The method introduces perturbations into the stego-image by encoding
+thecoverimageandthesecretgrayscaleimage,effectivelyprotectingthesecretinforma-
+tion. Byleveragingtheuniquefeaturesofgenerativeadversarialnetworks(GANs),this
+paper constructs an encoder and a discriminator, which work together to improve the
+qualityofadversarialstego-images. TheadvantageofAGASIliesinitsabilitytonotonly
+disrupttheaccuracyofthenetworkmodelbutalsoensuretheextractionofhigh-quality
+secretinformation. Experimentalresultsshowthat,evenunderhighperturbations,AGASI
+performsexcellentlyinbothimagequalityandadversarialrobustness, withsignificant
+advantagesoverexistingmethodsintermsofembeddingcapacity,effectivelyembedding
+secretinformationintothestego-imagewhilemaintainingvisualquality. However,the
+computational efficiency of the method remains an important consideration, especially
+whenappliedtolarge-scaledatasets. Althoughadversarialperturbationssignificantlyen-
+hancetherobustnessofthehiddeninformation,thecomputationalprocessmayintroduce
+additionalburdens,potentiallyaffectingoverallefficiency. Therefore,optimizingthecom-
+putationalprocesswhileensuringthequalityofthestego-imageandtheprecisionofsecret
+informationextractioniscrucialtoreducingthedemandoncomputationalresources. Look-
+ingahead,furtherresearchcouldexplorehowtoimprovethealgorithm’scomputational
+efficiencywithoutaffectingitsrobustnessorembeddingcapacity. Moreover,thepotential
+applicationsofAGASIcanextendtosecurecommunicationandprivacyprotection,par-
+ticularlyinenvironmentswithhighadversarialrisks. Futureworkcouldalsoexplorethe
+opportunitiesforcombiningAGASIwithothertypesofsteganographicmethods,suchas
+multi-carrieroradaptivesteganography,tofurtherenhanceitspracticalapplications.
+AuthorContributions:Methodology,H.F.andM.L.;Writing—originaldraft,C.J.Allauthorshave
+readandagreedtothepublishedversionofthemanuscript.
+Funding:Thisresearchreceivednoexternalfunding.
+InstitutionalReviewBoardStatement:Notapplicable.
+DataAvailabilityStatement:Theoriginalcontributionspresentedinthisstudyareincludedinthe
+article.Furtherinquiriescanbedirectedtothecorrespondingauthor.
+ConflictsofInterest:Theauthorsdeclarenoconflictofinterest.
+References
+1. Zhang, Z.; Wen, J.; Gao, L.; Peng, W.; Xue, Y.LinguisticSteganalysisBasedonFew-ShotAdversarialTraining. IEEETrans.
+DependableSec.Comput.2025,1–15.[CrossRef]
+2. Wani,M.A.;Sultan,B.DeepLearningBasedImageSteganography:AReview.WIREsDataMin.Knowl.Discov.2022,12,e1481.
+[CrossRef]
+3. Zhang,L.;Wang,H.AnImprovedLSB-BasedSteganographyMethodforImageSecurity.Int.J.ImageProcess.2024,14,67–80.
+4. Liu,J.;Chen,Y.WaveletTransform-BasedImageSteganography:ANewApproach.J.SignalProcess.Syst.2023,95,123–135.
+Entropy2025,27,282 26of27
+5. Yuan,X.;Song,W.;Zhang,C.;Yuan,Y.Understandingtheevolutionofphotovoltaicvaluechainfromaglobalperspective:Based
+onthepatentanalysis.J.Clean.Prod.2022,377,134466.[CrossRef]
+6. Jia,X.;Wei,X.;Cao,X.;Han,X.Adv-Watermark:ANovelWatermarkPerturbationforAdversarialExamples.InProceedingsof
+the28thACMInternationalConferenceonMultimedia,Seattle,WA,USA,12–16October2020;pp.1579–1587.
+7. Goodfellow,I.;Pouget-Abadie,J.;Mirza,M.;Xu,B.;Warde-Farley,D.;Ozair,S.;Bengio,Y.GenerativeAdversarialNets. In
+Proceedingsofthe27thInternationalConferenceonNeuralInformationProcessingSystems(NIPS),Montreal,QC,Canada,8–13
+December2014;Volume2,pp.2672–2680.
+8. Yang,D.;Hong,S.;Jang,Y.;Zhao,T.;Lee,H.Diversity-SensitiveConditionalGenerativeAdversarialNetworks. arXiv2019,
+arXiv:1901.09024.
+9. Li,K.;Dai,Z.;Wang,X.;Song,Y.;Jeon,G.GAN-BasedControllableImageDataAugmentationinLow-VisibilityConditionsfor
+ImprovedRoadsideTrafficPerception.IEEETrans.Consum.Electron.2024,70,6174–6188.[CrossRef]
+10. Chen,L.;Liu,S.EnhancedAdversarialTrainingUsingGenerativeAdversarialNetworks.PatternRecognit.2024,123,108–120.
+11. Kumar,R.;Patel,M.ExploringtheLimitsofAdversarialSampleGenerationwithGANs.InProceedingsofthe2024International
+ConferenceonLearningRepresentations(ICLR),Vienna,Austria,7–11May2024.
+12. Liu, X.; Wang, J. Steganography Using Generative Adversarial Networks. In Proceedings of the 2019 IEEE Conference on
+ComputerVisionandPatternRecognition(CVPR),LongBeach,CA,USA,15–20June2019.
+13. Ghamizi,S.;Cordy,M.;Papadakis,M.;Traon,Y.L.AdversarialEmbedding:ARobustandElusiveSteganographyandWater-
+markingTechnique.arXiv2019,arXiv:1912.01487.
+14. Yanuar,M.R.; MT,S.; Apriono,C.; Syawaludin,M.F.Image-to-ImageSteganographywithJosephusPermutationandLeast
+SignificantBit(LSB)3-3-2Embedding.Appl.Sci.2024,14,7119.[CrossRef]
+15. GuptaBanik,B.;Poddar,M.K.;Bandyopadhyay,S.K.ImageSteganographyUsingEdgeDetectionbyKirschOperatorandFlexible
+ReplacementTechnique.InEmergingTechnologiesinDataMiningandInformationSecurity:ProceedingsofIEMIS2018;Springer:
+Singapore,2019;Volume3,pp.175–187.
+16. Liu,X.;Ma,Z.;Ma,J.;Zhang,J.;Schaefer,G.;Fang,H.Imagedisentanglementautoencoderforsteganographywithoutembedding.
+InProceedingsoftheIEEE/CVFConferenceonComputerVisionandPatternRecognition,NewOrleans,LA,USA,18–24June
+2022;pp.2303–2312.
+17. Baluja,S.Hidingimagesinplainsight:Deepsteganography.InProceedingsoftheAdvancesinNeuralInformationProcessing
+Systems30:AnnualConferenceonNeuralInformationProcessingSystems2017,LongBeach,CA,USA,4–9December2017.
+18. Pan,W.;Yin,Y.;Wang,X.;Jing,Y.;Song,M.Seek-and-hide:Adversarialsteganographyviadeepreinforcementlearning.IEEE
+Trans.PatternAnal.Mach.Intell.2021,44,7871–7884.[CrossRef][PubMed]
+19. Wang,Z.;She,Q.;Ward,T.E.Generativeadversarialnetworks:Asurveyandtaxonomy.arXiv2019,arXiv:1906.01529.
+20. Yang, J.; Liao, Y.; Shang, F.; Kang, X.; Shi, Y.Q.JPEGSteganographywithEmbeddingCostLearningandSide-Information
+Estimation.arXiv2021,arXiv:2107.13151.
+21. Zhang,L.;Shen,B.;Barnawi,A.;Xi,S.;Kumar,N.;Wu,Y.FedDPGAN:FederatedDifferentiaallyPrivateGenerativeAdversarial
+NetworksFrameworkfortheDetectionofCOVID-19Pneumonia.Inf.Syst.Front.2021,23,1403–1415.[CrossRef][PubMed]
+22. Ghamizi,M.;Kharrazi,M.AdversarialPerturbationsinImageSteganography:EnhancingRobustnessAgainstSteganalysis.IEEE
+Access2020,8,125345–125356.
+23. Tang,X.;Zhang,S.;Li,H.CombiningAdversarialSamplesandSteganographicEmbeddingforEvasionAttacks.InProceedings
+ofthe2019IEEEInternationalConferenceonComputerVision(ICCV),Seoul,RepublicofKorea,27October–2November2019;
+pp.1921–1929.
+24. Huang,G.;Liu,Z.;vanderMaaten,L.;Weinberger,K.Q.DenselyConnectedConvolutionalNetworks.InProceedingsofthe2017
+IEEEConferenceonComputerVisionandPatternRecognition(CVPR),Honolulu,HI,USA,21–26July2017.
+25. Zagoruyko,S.;Komodakis,N.WideResidualNetworks.arXiv2016,arXiv:1605.07146.
+26. Li,X.;Zhang,Y.;Wang,J.EnhancingSteganalysisRobustnesswithEnsembleLearningMethodsandCNN-BasedModels.J.Inf.
+Sec.Appl.2020,52,13–22.
+27. Li,L.;Zhang,X.;Chen,K.;Feng,G.;Wu,D.;Zhang,W.ImageSteganographyandStyleTransformationBasedonGenerative
+AdversarialNetwork.Mathematics2024,12,615.[CrossRef]
+28. Szegedy, C.; Vanhoucke, V.; Ioffe, S.; Shlens, J.; Wojna, Z. Rethinking the Inception Architecture for Computer Vision. In
+Proceedingsofthe2016IEEEConferenceonComputerVisionandPatternRecognition(CVPR),LasVegas,NV,USA,27–30June
+2016;pp.2818–2826.
+29. Wang,Z.;Bovik,A.C.;Sheikh,H.R.;Simoncelli,E.P.ImageQualityAssessment:FromErrorVisibilitytoStructuralSimilarity.
+IEEETrans.ImageProcess.2004,13,600–612.[CrossRef]
+30. Wang,Z.;Simoncelli,E.P.;Bovik,A.C.Multi-ScaleStructuralSimilarityforImageQualityAssessment.InProceedingsofthe37th
+AsilomarConferenceonSignals,Systems&Computers,PacificGrove,CA,USA,9–12November2003;Volume2,pp.1398–1402.
+Entropy2025,27,282 27of27
+31. Shao,M.;Yang,J.;Meng,L.;Hu,Z.FrequencyAttacksBasedonInvertibleNeuralNetworks.IEEETrans.Artif.Intell.2023,8,1–9.
+[CrossRef]
+32. Goodfellow,I.J.;Shlens,J.;Szegedy,C.ExplainingandHarnessingAdversarialExamples.arXiv2014,arXiv:1412.6572.
+33. Madry,A.;Makelov,A.;Schmidt,L.;Tsipras,D.;Vladu,A.TowardsDeepLearningModelsResistanttoAdversarialAttacks.
+arXiv2018,arXiv:1706.06083.
+34. Li,L.;Zhang,W.;Qin,C.;Chen,K.;Zhou,W.;Yu,N.AdversarialBatchImageSteganographyAgainstCNN-BasedPooled
+Steganalysis.SignalProcess.2021,181,107920.[CrossRef]
+35. Li,L.;Fan,M.;Liu,D.AdvSGAN:AdversarialImageSteganographywithAdversarialNetworks.Multimed.ToolsAppl.2021,80,
+25539–25555.
+36. Johnson,N.F.;Jajodia,S.ExploringSteganography:SeeingtheUnseen.Computer1998,31,26–34.
+37. Hameed,M.A.;Hassaballah,M.;Aly,S.;Awad,A.I.AnAdaptiveImageSteganographyMethodBasedonHistogramofOriented
+GradientandPVD-LSBTechniques.IEEEAccess2019,7,185189–185204.[CrossRef]
+38. Melman,A.;Petrov,P.;Shelupanov,A.AnadaptivealgorithmforembeddinginformationintocompressedJPEGimagesusing
+theQIMmethod.arXiv2020,arXiv:2012.08742.[CrossRef]
+Disclaimer/Publisher’sNote: Thestatements, opinionsanddatacontainedinallpublicationsaresolelythoseoftheindividual
+author(s)andcontributor(s)andnotofMDPIand/ortheeditor(s).MDPIand/ortheeditor(s)disclaimresponsibilityforanyinjuryto
+peopleorpropertyresultingfromanyideas,methods,instructionsorproductsreferredtointhecontent.

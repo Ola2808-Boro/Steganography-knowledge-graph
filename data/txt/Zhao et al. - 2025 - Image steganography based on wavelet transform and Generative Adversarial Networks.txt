@@ -1,0 +1,824 @@
+J. Vis. Commun. Image R. 110 (2025) 104474
+Contents lists available at ScienceDirect
+J.Vis.Commun.ImageR.
+journal homepage: www.elsevier.com/locate/jvci
+Full Length Article
+ImagesteganographybasedonwavelettransformandGenerative
+(cid:73)
+AdversarialNetworks
+Yan Zhao, Pei Yao ∗, Liang Xue
+College of Electronics and Information Engineering, Shanghai University of Electric Power,Shanghai,China
+A R T I C L E I N F O A B S T R A C T
+Dataset link:http://www.dde.binghamton.edu For most steganography based on GANs, repeated encoding and decoding operations can easily lead to
+/download/, http://bows2.ec-lille.fr/ information loss, making it hampers the generator’s ability to effectively capture essential image features. To
+address the limitations in the current work, we propose a new generator with U-Net architecture. Introducing
+Keywords:
+Image steganography
+the graph network part to process the information of graph structure, and introducing a feature transfer
+Steganalysis module designed to preserve and transfer critical feature information. In addition, a new generator loss
+Generative Adversarial Network (GAN) structure is proposed, it contains three parts: the adversarial loss 𝑙 𝐺 1, which significantly enhances resistance
+Wavelet transform to detection, the entropy loss 𝑙2, which ensures the embedding capability of steganographic images, and the
+𝐺
+low-frequency wavelet loss 𝑙 , which optimizes the overall steganographic performance of the images. Through
+𝑓
+a large number of experiments and comparisons, our proposed method effectively improves the steganography
+detection ability, and verifies the reasonableness of the proposed method.
+1. Introduction introduced by some steganographic methods, and finally performing
+binary classification using an integrated classifier [6]. In recent years,
+Steganography [1] is an efficient method of communication that with the development of deep learning techniques based on convo-
+aims to hide messages in communication media for secret communi- lutional neural networks (CNNs), some convolutional neural network
+cation without arousing the suspicion of steganalyzers. Conventional
+(CNN)-based steganalysis methods have been proposed,such as Xu-
+steganography generally performs information hiding by modifying
+Net [7], yedrouj-net [8], SRNet [9], and CovNet [10], which are a great
+pixel values, frequency domain transforms, or LSB(Least Significant
+improvement over the traditional methods. Xu et al. [7] introduced a
+Bit). Typically, regions with complex image textures exhibit relatively
+batch normalization layer and a 1 × 1 convolutional layer to construct
+low embedding costs, whereas regions with simple and flat textures
+a new CNN structure (called Xu-net), and Tanh [11] and ReLU were
+have higher embedding costs. These varying embedding costs sig-
+nificantly impact the security performance of image steganography.
+applied to the shallow and deep layers, respectively. Ye et al. [12]
+Syndrome Trellis Codes [2] (STC) was proposed to address the problem designed a ten-layer CNN structure that can significantly improve the
+of suspicion that may be raised by conventional steganography. STC, performance of adaptive steganography detection.
+as an efficient coding scheme, can achieve near-minimum distortion Despite rapid advancements in deep learning-based steganalysis,
+embedding for a given payload, and the main task of image steganogra- progress in deep learning-based steganography has been relatively slow
+phy is to design a reasonable distortion function. This has been widely due to challenges associated with neural network-based information
+applied in HILL [3] and others. hiding.Recent studies suggest that deep steganography represents an
+Corresponding to steganographic methods, there are also a large adversarial approach between steganography and steganalysis, achiev-
+number of steganalysis schemes used to detect suspicious images, which able through GANs [13] (Generative Adversarial Networks) or RL [14]
+can also be used to evaluate the performance of steganographic meth- (Reinforcement Learning).These methods can be divided into two cate-
+ods. The purpose of image steganalysis is to try to identify those stego
+gories, that is, methods based on adversarial attack [15–18] and meth-
+images with secret information. Some conventional image steganalysis
+ods based on GAN [19,20]. In recent years, similar to the framework
+methods, such as SPAM [4] and SRM [5], usually involve transferring
+of minimizing distortion, GAN-based steganography [21,22] has been
+the input image to different residual domains, then extracting high-
+proposed to solve this problem. ASDL-GAN [23] was firstly proposed
+dimensional statistical features to capture the embedding modifications
+(cid:73)
+This paper has been recommended for acceptance by Zicheng Liu.
+∗ Corresponding author.
+E-mail address: yaopei@mail.shiep.edu.cn (P. Yao).
+https://doi.org/10.1016/j.jvcir.2025.104474
+Received 18 July 2024; Received in revised form 13 January 2025; Accepted 2 May 2025
+Available online 18 May 2025
+1047-3203/© 2025 Published by Elsevier Inc.
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+by Tang et al. He was the first to introduce GAN models into image The goal of a discriminator is to accurately distinguish between in-
+steganography to generate embedding probabilities. UT-GAN [19] has put samples and generated samples as much as possible, and then
+improved the generator, embedding simulator, and discriminator of output probability values that belong to real samples. The higher the
+ASDL-GAN, surpassing the performance of traditional steganography probability value, the higher the likelihood of a real sample. For the
+methods. SPAR-RL [20] is an enhancement strategy based on existing discriminator, distinguishing between true and false images is a binary
+GAN steganography methods, which introduces GAN-based steganogra-
+classification problem, so the output probability value is calculated by
+phy modules into the reinforcement learning framework and improves
+the most common binary classification cross entropy loss 𝑉(𝐷,𝐺). In
+the performance of existing methods. GMAN [24] differs from previous
+order to deceive the discriminator 𝐷, generator 𝐺 hopes to maximize
+approaches in that it first uses multiple steganalyzers in the discrimi-
+the discrimination probability value 𝐷(𝐺(𝑧)) of the generated samples,
+nator instead of a single steganalyzer. They believe that the inaccurate
+while the discriminator hopes to distinguish the real samples as much
+decision boundaries of the discriminator will provide limited feedback
+to the generator, as described in Refs. [25,26].Although research on
+as possible and output the maximum probability value 𝐷(𝑥). Therefore,
+image steganography based on generative adversarial networks has the optimization objective function for generating adversarial networks
+made some progress in recent years, there are still some shortcomings is as follows
+that may affect the quality of the image when embedding information,
+minmax𝑉(𝐷,𝐺)=minmax𝐸 [log(1−𝐷(𝐺(𝑥)))] (2)
+resulting in the embedded information being easily detected or the 𝐺 𝐷 𝐺 𝐷 𝑥∼𝑃𝑑𝑎𝑡𝑎
+image quality deteriorating. For example, the generator of GAN may
+During the training process, the generator and discriminator are trained
+generate unnatural images, causing visual distortion, or the noise of
+alternately, first training the discriminator and then training the gener-
+hidden information may be too strong, making it easy for detection
+ator. Among them, in order to maximize the 𝑉(𝐺,𝐷) loss, it is usually
+models to recognize.
+necessary to train the discriminator 𝐾 times to have a certain discrim-
+To address the limitations in current work, we propose a new gen-
+erator with U-Net architecture. The multi-scale structure can capture
+inative ability, and then train the generator again. When the generator
+image features at different levels, effectively embedding information is fixed, take the derivative of 𝑉(𝐺,𝐷) to optimize the discriminator
+to improve the ability of basic image features without affecting visual 𝐷. When the discriminator performance reaches its optimal level, the
+quality, while maintaining image quality. In addition, we have added objective function of the generator is equivalent to optimizing the
+low-frequency wavelet transform on the basis of improving the anti KL divergence between 𝑃 𝑑𝑎𝑡𝑎 (𝑥) and 𝑃 𝐺 (𝑥). When the generator and
+steganography ability, embedding information into the DWT domain discriminator have sufficient capabilities, the model will converge and
+to achieve better invisibility. During the training process, in addition both will reach a Nash equilibrium state. At this point, 𝑃 (𝑥)=𝑃 (𝑥),
+𝑑𝑎𝑡𝑎 𝐺
+to traditional losses, low-frequency wavelet losses are also used to train and the output probability of the discriminator is always 0.5, making
+the generator, making the steganographic image more visually similar it difficult to distinguish between the generated sample and the real
+to the original image. The main contributions of this paper are as sample. In recent years, GAN models have been widely applied in
+follows:
+various applications, especially in image synthesis [27–30].
+(1) A new generator with U-Net architecture is proposed, where a
+graph network module is introduced in the generator for processing
+information about the graph structure, and a feature transfer module 2.2. Distortion minimization
+is introduced for transferring feature information to enhance its ability
+to capture more image details.
+(2) Wavelet transform was be introduced as an auxiliary technique
+The additive distortion minimization framework [2] is:
+to propose a new generator loss structure, the loss function of the 𝑁 𝐽
+∑∑
+generator contains three parts: the adversarial loss 𝑙 𝐺 1 is designed to 𝐷(𝐶,𝑆)= 𝜌 𝑖,𝑗|𝑐 𝑖,𝑗 −𝑠 𝑖,𝑗| (3)
+improve the anti-detection, the entropy loss 𝑙2 is used to ensure the 𝑛=1𝑗=1
+𝐺
+embedding ability of steganographic images, and the low-frequency Where 𝐶 = (𝑐 )𝐻×𝑊 and 𝑆 = (𝑠 )𝐻×𝑊 are the cover image and the
+wavelet loss 𝑙 is used to improve the steganographic ability of the
+𝑖,𝑗 𝑖,𝑗
+𝑓 stego image, respectively, the discriminator 𝐻 and 𝑊 are the height
+image.
+and width of the image, and 𝜌 represents the modification embedding
+This method effectively improves the ability to resist steganalysis 𝑖,𝑗
+cost from 𝑐 to 𝑠 . For a given embedding payload and embedding
+and greatly enhances the security performance of image steganography. 𝑖,𝑗 𝑖,𝑗
+In addition, the feature processing capability based on graph networks
+cost 𝑄 = (𝜌
+𝑖,𝑗
+)𝐻×𝑊, the embedding probability 𝑃 for each pixel can
+enables this method to maintain high steganography performance in
+be obtained by minimizing distortion, which is 𝑃 = (𝑝
+𝑖,𝑗
+)𝐻×𝑊. In
+complex scenarios, further expanding its application scope. In addition, the automatic cost learning framework based on deep learning, the
+by introducing a feature transfer module, information can flow quickly embedding probability 𝑃 is first learned, and then the embedding cost
+in the network, reducing training time. This efficient performance is learned. For actual steganographic encoding schemes, such as the
+not only provides a solid foundation for research, but also offers the optimal embedding simulator for testing embedding performance, or
+possibility for rapid deployment in practical applications. the STC in actual embedding, it can be derived in reverse, such as:
+2. Parts of a manuscript 𝜌 𝑖,𝑗 =ln(1∕𝜌 𝑖,𝑗 −2) (4)
+2.1. Generative Adversarial Network GAN
+3. Proposed methodology
+In the Generative Adversarial Network, the generator takes random
+noise z (either uniformly distributed or Gaussian) as input, and its In this section, we propose a new GAN-based image steganogra-
+goal is to generate a ‘‘fake’’ sample 𝐺(𝑥) that matches as closely as phy framework. Firstly, the overall structure is given in Section 3.1.
+possible the true sample distribution 𝑃
+𝑑𝑎𝑡𝑎
+(𝑥), where the distribution of
+Then, the details of the generator network module, the embedding
+the generated sample is 𝑃 (𝑥;𝜃). The distance between the real samples
+𝐺 simulator, and the discriminator network module are described in
+and the generated samples can be measured by the KL distance, which
+Sections 3.2, 3.3 and 3.5. The low-frequency wavelet transform was
+can be expressed as:
+described in Section 3.4, and the loss function for model training is
+𝐾𝐿(𝑃
+𝑑𝑎𝑡𝑎
+(𝑥)||𝑃
+𝐺
+(𝑥))=𝑃
+𝑑𝑎𝑡𝑎
+(𝑥)log(𝑃
+𝑑𝑎𝑡𝑎
+(𝑥))−𝑃
+𝑑𝑎𝑡𝑎
+(𝑥)log𝑃
+𝐺
+(𝑥) (1) given in Section 3.6.
+2
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+3.1. Overall framework the 2nd and 14th layers, etc. The middle layer captures the global
+information of the image, while the two sides of the generator provide
+The overall architecture of the proposed method is shown in Fig. local information.
+1. The proposed network architecture consists of three modules: gen- (3) The GNNModule class is a simple graph neural network module
+erator, embedding simulator, and discriminator. Obtain the stegano-
+used for the graph network part in U-net. It takes the output of the
+graphic image through the generator and embedding simulator, and
+encoder as input to process the information of the graph structure. The
+transmit it together with the cover image to the discriminator. In the
+FeaStGNN PrePool class is also a graph neural network module used
+embedding stage, first in the preprocessing process based on wavelet
+in the feature transfer part of the U-net feature transfer stage, which
+transform, the cover image 𝑋 is transformed from the spatial domain
+also accepts the output of the encoder as input for transmitting feature
+to the wavelet transform domain to obtain the processed image 𝑋′.
+Then, input 𝑋′ into the generator network to obtain the embedding information. Two modules are located between Group8 and Group9.
+probability map 𝑃. Afterwards, the Double Tanh function is used as We replace repeated convolution and spatial pooling with non-
+the embedding simulator, and the modified mapping 𝑀 is obtained repeated stepwise convolution to enable the generator to learn more
+during the training phase through the random number matrix 𝑅 and 𝑃. efficiently from under sampling. BN stabilizes learning by normalizing
+Then, the initial steganographic image 𝑌′ in the DWT domain through the inputs to each cell, helping the gradient to flow through the
+𝑌′=𝑋′+𝑀. Then, the final stego image 𝑌 is obtained through inverse deeper model. Leaky-ReLU is used for downsampling, which is suitable
+wavelet transform. Finally, input 𝑋 and 𝑌 into the discriminator for for high-resolution modeling; since the downsampled features can be
+training, in order to alternately update the generator and discriminator passed to the upsampled nodes by skipping connections, upsampling is
+parameters. The specific training steps are described in Algorithm 1. done using the ReLU function, which has relatively fewer features and
+helps the generator to learn faster.
+Algorithm 1 Training steps for the proposed
+framework
+Require: Cover 𝑋 , random noise 𝑅 3.3. Double-Tanh function
+Step 1: Perform wavelet transform on cover
+image 𝑋 to obtain 𝑋′ In the previous adaptive steganography methods S-UNIWARD and
+Step 2: Use 𝑋′ to obtain its corresponding
+HILL, steganography images were generated by adding modified images
+enhanced image, and input it into the
+to the cover image. The modified mapping is obtained through the
+proposed generator to generate an
+optimal embedding simulator and can be defined as a step function:
+embedding probability map 𝑃
+Step 3: According to the embedding probability
+map 𝑃 and the random number matrix 𝑅, ⎧ −1 𝑟 𝑖,𝑗 <𝑝− 𝑖,𝑗 1
+the modified map 𝑀 can be obtained 𝑚 ⎪ +1 𝑟 >1−𝑝+1 (5)
+𝑖,𝑗⎨ 𝑖,𝑗 𝑖,𝑗
+Step 4: t A h d r d o u 𝑋 gh ′ a t n h d e d th o e u b m le o d ta if n ie h d f u im nc a t g i e o n 𝑀 to ⎪ ⎩ 0 𝑜𝑡ℎ𝑒𝑟𝑤𝑖𝑠𝑒
+obtain 𝑌′ 𝑌′= 𝑋′+𝑀 𝑝+1=𝑝−1=𝑝 ∕2 (6)
+Step 5: Performing inverse wavelet transform on 𝑖,𝑗 𝑖,𝑗 𝑖,𝑗
+𝑌′ to obtain stego image 𝑌 Among them, 𝑝 is the probability of embedding change, 𝑟 is a
+𝑖,𝑗 𝑖,𝑗
+Step 6: Input the cover 𝑋 and stego 𝑌 into the random number generated by a uniform distribution from 0 to 1, and
+discriminator for discrimination the modified mapping with 𝑚 values of ±1 and 0.
+𝑖,𝑗
+Step 7: Update discriminator: In order to
+Due to the fact that the step function Eq. (5) cannot transfer gra-
+improve the discriminator’s
+dients during backpropagation, a double Tanh function is used to fit
+discriminative performance, only the
+the embedded simulator. Due to the differentiability of the double tanh
+weakest steganographic analyzer in the
+function, this article uses it to approximate the step function Eq. (5) and
+discriminator is updated in each iteration
+maintains the gradient norm during backpropagation. The proposed
+Step 8: Update generator: In order to improve the
+double tanh function is defined as follows:
+generation performance of the generator,
+the strongest steganalysis is used in each 𝑚 = 1 tanh(𝜆(𝑝+1−𝑟 ))− 1 tanh(𝜆(𝑝−1−(1−𝑟 ))) (7)
+iteration to guide the generator update 𝑖,𝑗 2 𝑖,𝑗 𝑖,𝑗 2 𝑖,𝑗 𝑖,𝑗
+𝑒𝑥−𝑒−𝑥
+3.2. Design of generator tanh(𝑥)= (8)
+𝑒𝑥+𝑒−𝑥
+The purpose of the generator is to generate corresponding stegano-
+Among them, the 𝑚
+(𝑖,𝑗)
+in the interval [-1,+1] is the simulation correc-
+graphic images based on the input masking image and the secret infor- tion, and the parameter 𝜆 (𝜆 is the proportional factor controlling the
+mation. In previous work [31], the U-Net architecture has achieved out- slope at the staircase connection) controls the simulation accuracy. Let
+standing achievements in image to image tasks. However, as reported 𝜆 = 60 (The selection of 𝜆 is crucial for the performance of the entire
+in Ref. [32], deeper U-Net may not significantly improve performance. framework and will be further explained in Section 4.2). Finally, the
+Considering the complexity of the number of parameters and resolution stego image is obtained by 𝑌 =𝑋+𝑀.
+in the generator, we have redesigned an efficient secure steganography Note that after the training is completed, the embedding cost of the
+generator based on U-Net to generate probability graphs. As shown in input image X can be calculated as:
+Fig. 2, the main characteristics of the generator are as follows:
+(1) Consisting of contraction and expansion paths. The former fol- ⎧ 𝜌+1=ln( 1 −2)
+lows the typical architecture of convolutional neural networks, while ⎪ 𝑖,𝑗 𝑝+1
+⎪ 𝑖,𝑗
+t b h a e c ( k l 2 a p ) t r t o I e n p r a m o g r a a d t i i e n o r l n y t , o c t o h a n c e s h r i e s ie t s v a e o r e f p d i c x e o e c n l o c n l a e v t v e o e n l l u a t l t i e e o a d n r n c o i o p n n e g n r a a e t n c i t d o i n o f s n a . s c il b it e a t t w e e g e r n a d e i a e c n h t ⎪ ⎨ ⎪ ⎪ 𝜌− 𝑖,𝑗 1=ln( 𝑝 1 − 𝑖,𝑗 1 −2) (9)
+pair of mirror layers of the same size, such as the 1st and 15th layers,
+⎪𝜌0
+𝑖,𝑗
+=0
+⎩
+3
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+Fig. 1. Network architecture of the proposed method.
+Fig. 2. Architecture of the proposed generator.
+3.4. Wavelet domain hiding the same order as preprocessing. Then, the hidden images (𝐵,𝐶,𝐻,𝑊)
+are obtained from feature maps with sizes of (𝐵,4𝐶,𝐻∕2,𝑊∕2) using
+For a given cover image C, the transformed image or feature image IWT. Converting images to the DWT domain helps us embed mes-
+is first obtained through preprocessing. The preprocessing stage may sages into frequency coefficients, thereby improving the security and
+involve various techniques, ranging from frequency domain transforms invisibility of our method.
+such as discrete wavelet transform (DWT) and discrete cosine transform
+(DCT) to feature extraction networks based on deep learning methods.
+3.5. Design of discriminator
+The Discrete Wavelet Transform (DWT) has significant advantages
+in image steganography due to its multi-resolution analysis, locality,
+Discriminator is a steganalysis tool in this framework. The discrim-
+and other characteristics. Usually, the low-frequency part contains the
+inator attempts to determine whether the input image is a cover image
+main information of the image, making it difficult to detect hidden
+𝑋 or a stego image 𝑌 created by the generator, and provides useful
+information. The high-frequency part contains details and noise, and
+information to update the network parameters in the generator and
+is less sensitive to the human eye, making it suitable for embedding
+discriminator.
+steganographic information. So using low-frequency wavelet transform
+can effectively embed information into the high-frequency part of
+Considering the adversarial training between steganalysis and ste-
+the image, ensuring that the image quality is not affected, while en-
+ganalysis, we infer that enhancing the discriminator will make steganal-
+hancing the anti detection ability of steganographic information. DWT ysis more secure. Therefore, using multiple steganalysis networks in
+also allows for effective reconstruction of images and maintains good the discriminator, namely Xu-Net and Yedrouj-Net, achieves a good
+steganography performance under conditions such as image compres- balance between steganalysis security and training efficiency. Then,
+sion or noise interference, making DWT an important tool in the field the parameters in the proposed GAN model are updated adaptively
+of image steganography. to avoid gradient vanishing due to the fast convergence of the strong
+Before inputting the image into the hidden network and extractor discriminator, and a new training strategy is designed to maintain the
+network, image preprocessing is required. In this article, the image is dynamic balance between the discriminator and the generator. The
+segmented into low-frequency and high-frequency wavelet sub bands proposed discriminator includes the following three steps during the
+using wavelet transform (DWT), and then fed into a generator. Specif- training phase:
+ically, image preprocessing is performed on the carrier image by using (1) Calculate cross entropy: For each steganographic analyzer 𝐷 𝑖 in
+wavelet transform to transform the feature maps of sizes (𝐵,𝐶,𝐻,𝑊) the discriminator, the input is either the cover image 𝑋 or the stego
+into (𝐵,4𝐶,𝐻∕2,𝑊∕2), where 𝐵 is the batch size, 𝐻 is the height, 𝑊 image 𝑌 generated by the generator. The output of 𝐷 𝑖 (i.e., 𝐷 𝑖 (𝑋) or
+is the width, and 𝐶 is the channel number. In addition, after passing 𝐷 𝑖 (𝑌)) is the discrimination result of the softmax layer on the input
+through the generator, image post-processing also needs to restore the image in the steganalysis network, represented as a two-dimensional
+output to the spatial image, and then concatenate it together in space in normalized vector. The discriminative performance of steganographic
+4
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+analyzer 𝐷 is measured by the binary cross entropy 𝐸, which is image. Secondly, these low-frequency coefficients control the overall
+𝑖 𝑖
+defined as follows: brightness and contrast of the image, they are not easily noticeable
+visually. If 𝐻(⋅)𝐿𝐿 represents the operation of extracting low-frequency
+𝐸 =−𝑧 log(𝐷(𝑋))−𝑧 log(𝐷 (𝑌)) (10)
+𝑖 0 𝑖 1 𝑌𝑖 sub bands after wavelet decomposition, then the low-frequency wavelet
+Among them, 𝐷 𝑖 (𝑋) and 𝐷 𝑖 (𝑌) represent the 𝑖th discrimination result of loss 𝐿 𝑓𝑟𝑒𝑞 is defined as:
+the covering image and the steganographic image, respectively, 𝑖=1,2,
+𝑁
+.
+𝑋
+. .𝑁
+an
+;
+d
+T
+𝑌
+he
+. I
+v
+n
+e c
+t
+t
+h
+o
+i
+r
+s
+s
+m
+𝑧 0
+od
+=
+el,
+( 1
+th
+0
+e
+) 𝑇
+d i
+a
+s
+n
+c
+d
+ri m
+𝑧 1
+ina
+=
+tiv
+(0
+e
+1
+p
+)
+e
+𝑇
+r fo
+a
+r
+r
+m
+e
+a
+tr
+n
+u
+c
+t
+e
+h
+o
+l
+f
+a b
+t
+e
+h
+l
+e
+s f
+𝑖
+o
+th
+r 𝐿 𝑓𝑟𝑒𝑞 ()= ∑
+𝑛=1
+𝐿 𝑓 (𝐻(𝑥( 𝑐 𝑛 𝑜 ) 𝑣𝑒𝑟 ) 𝐿𝐿 ,𝐻(𝑥( 𝑠 𝑛 𝑡𝑒 ) 𝑔𝑜 ) 𝐿𝐿 ) (16)
+steganographic analyzer 𝐷 is determined by the binary cross entropy
+𝑖
+𝐸. The larger the binary cross entropy, the weaker the steganalysis. 4. Experimental results
+𝑖
+Please note that the discriminative performance of steganalysis may
+vary with different iterations. 4.1. Experimental setup
+(2) Update discriminator: In order to improve the discriminant per-
+formance of the discriminator, only the weakest steganalysis (i.e.the 𝑗th During the GAN training phase, use 10000 images from BOSSB-
+steganalysis) is updated in each iteration, while keeping the other 𝑁−1 base [33] to train the proposed model. By using interpolation methods
+stronger steganalysis unchanged. Through this approach, steganalysis and default parameter settings, the image size is adjusted to 256 × 256.
+can be enhanced in a slow and gradual manner. In the testing phase, 10000 images of size 256 × 256 from BOSSBase
+(3) Update generator: In order to improve the generation perfor- are input into the generator of the previously generated GAN model,
+mance of the generator, the strongest steganalysis (i.e. 𝑘th steganalysis) and the corresponding embedding probabilities 𝑃 for each image are
+is used in each iteration to guide the generator update. The main reason obtained. Then, according to Eq. (6) Calculate the embedding cost for
+is that the strongest steganalysis analyzer can provide relatively more each image, and then use STC to obtain 10000 steganographic images.
+effective feedback to the generator. Then randomly select 4000 pairs of covered steganalysis images for
+training the steganalysis analyzer, 1000 pairs for validation, and the
+3.6. Loss function remaining 5000 pairs for testing. The update strategy is to update the
+relatively weaker steganalysis in the discriminator during each train-
+In this framework, there are two different loss functions: one for ing iteration, and use the gradient update generator of the relatively
+training the discriminator and the other for training the generator. stronger steganalysis. In the experiment, the batch size was set to 24,
+Discriminator loss: The goal of a discriminator is to distinguish the epoch was set to 72, the learning rate was initially set to 0.0001,
+the steganographic image from the corresponding overlay image. Two and the decay rate was 0.4 times every 20 epochs.
+steganalysis analyzers were used in the proposed discriminator, and the The proposed method was compared with five steganography meth-
+weakest one was updated in each iteration. Therefore, the discriminator ods, including one traditional HILL steganography method and four
+loss 𝑙 𝐷 is defined as: GAN based steganography methods (i.e. UT-GAN based ASDL-GAN, UT-
+GAN, SPAR-RL and GMAN). To ensure fair comparison, all methods are
+𝑙 = max (−𝑧 log𝐷(𝑋)−𝑧 log𝐷(𝑌)) (11)
+𝐷 𝑖∈1,2,…,𝑁 0 𝑖 1 𝑖 evaluated on the same image dataset partition. For each steganography
+Generator loss: As the output of the generator has an embedding method, we considered five embedding rates ranging from 0.1 bpp
+probability of the target payload, in addition to adversarial training of to 0.5 bpp. In addition, for all GAN based steganography methods,
+the generator and discriminator, the embedding ability of the stegano- the GAN model is first trained at 0.4 bpp, and then the resulting
+graphic image payload should also be considered. The loss function model is used to generate steganographic images with different embed-
+of the generator consists of three parts: the adversarial loss 𝑙1 aims ding rates. After generating steganographic images using the proposed
+𝐺
+to improve the anti detection ability, the entropy loss 𝑙2 ensures the method, five different steganographic analyzers were used, including
+𝐺
+embedding ability of the steganographic image, and the low-frequency one traditional method (i.e.SRM) and four modern CNN based methods
+wavelet loss 𝑙 improves the anti steganographic ability of the image. (i.e.Xu-Net, Yedroud-Net, SRNet, and CovNet), to evaluate the security
+𝑓
+The total loss of generator 𝐺 is the weighted sum of these three of our method and other steganographic methods.
+losses:
+4.2. Parameter settings
+𝑙 =−𝛼×𝑙1 +𝛽×𝑙2 +𝑛×𝑙 (12)
+𝐺 𝐺 𝐺 𝑓
+Confronting loss. 𝑙1 represents the adversarial loss for the strongest In this section, the values of parameter 𝜆 in the double tanh function
+𝐺
+steganalysis in the discriminator during each iteration, rather than the and the values of parameters in the loss function are discussed. In
+adversarial loss for the weakest steganalysis: order to study the security performance of different 𝜆, we trained
+120000 iterations (72 epochs) at a speed of 0.4 bpp. 𝜆 = 60, the
+𝑙
+𝐺
+1 =
+𝑖∈1
+m
+,2,
+i
+…
+n
+,𝑁
+−𝑧
+0
+log𝐷
+𝑖
+(𝑋)−𝑧
+1
+log𝐷
+𝑖
+(𝑌) (13)
+detection error rate is highest, and when 𝜆 is too small or too large,
+Entropy loss. 𝑙2 is used to ensure embedded payload: the safety performance will sharply decline and the adaptive ability will
+𝐺
+disappear. When 𝜆 = 0, as shown in Fig. 3(a), all embedding values are
+𝑙2 =(𝐶−(𝐻×𝑊 ×𝑄))2 (14) zero. If there is no embedded message during the training phase, it is
+𝐺
+also impossible to learn adaptive probability, so it will not be possible
+In the formula, 𝐻 and 𝑊 are the height and width of the cover image,
+to learn a reasonable cost function. When 𝜆 = 10000, as shown in Fig.
+𝑄 is the embedded payload, and 𝐶 is the ability to ensure the payload:
+3(e), the generator is unable to learn adaptive probability. This is due to
+∑ ∑
+𝐶= 𝑝𝑚 ×log 𝑝𝑚 (15) the problem of vanishing gradients. The correction value for the double
+(𝑖,𝑗) 2 (𝑖,𝑗)
+∀(𝑖.𝑗)∀(𝑚) tanh function with 𝜆 = 10000 in Eq. (3) is a piecewise constant, so
+Low frequency wavelet loss. In addition to the two losses men- all gradient values are zero, and the performance is equal to random
+tioned above, a low-frequency wavelet loss 𝐿 is also proposed to embedding. Based on the results, set 𝜆 = 60 to train the model.
+𝑓𝑟𝑒𝑞
+enhance the network’s anti steganography ability.The wavelet trans- In addition, to avoid ignoring any term in the loss function, the
+form loss includes low-frequency wavelet transform 𝐿𝐿 loss and high- selection of parameters 𝛼 and 𝛽 should ensure that the two terms in
+frequency wavelet 𝐻𝐿∕𝐿𝐻 loss. When embedding information, choos- Eq. (12) (i.e. 𝛼×𝑙1 +𝛽×𝑙2) are on a similar order of magnitude and
+𝐺 𝐺
+ing 𝐿𝐿 wavelet coefficients can ensure the relative security of stegano- strike a compromise between safety and fit embedding rate. Firstly, fix
+graphic information while maintaining the overall structure of the the parameter 𝛼 = 1 and change the parameter 𝛽 from 1 to 10−12.
+5
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+Fig. 3. Comparison of double tanh functions with different 𝜆 and step functions in three-dimensional space. (a) - (e): Double tanh functions with 𝜆 of 0, 5, 60, 300, and 10000,
+respectively. (f) The step function defined by Eq. (5).
+Fig. 4. Comparative study of the proposed U-Net structure using different block structures.
+Table 1 no wavelet loss in the loss function structure of the generator. From
+Detection error rates obtained for different n values at a 0.4 bpp embedding rate based the table results, the anti steganography performance index obtained is
+on BOSSBase.
+lower than the performance index under any coefficient when 𝑛 exists.
+Steganalyzer n
+From this comparison, we can see the importance of adding wavelet
+0.01 0.1 0 1 10 100 transform, which largely ensures better steganography effect.
+Xu-Net 36.57 36.57 35.40 36.59 36.44 36.59
+Yedroudj-Net 33.92 33.42 30.04 31.58 31.40 28.13 4.3. Comparative study of different settings of the generator
+SRNet 23.53 26.31 26.24 26.33 26.26 26.15
+Covnet 26.52 25.97 25.32 26.54 26.11 22.91
+In the generator, we have designed a new model structure. It
+contains 15 blocks and a deconvolution layer. The first 8 blocks down-
+sample the image, and the last 7 blocks upsample the image. The output
+When 𝛽 is less than 10−7. When, the embedding rate cannot fit well; of block i (i=1,2, ...) (16-i) will be connected as the input of block
+When 𝛽 is greater than 10−7. As 𝛽 increases, safety begins to decrease. (17-i).
+In order to balance safety and fit the payload, 𝛼=1 and 𝛽=10−7 were In this section, several different combinations in the generator are
+ultimately set. For the values of 𝑛 in Eq. (12), tests were conducted with compared and studied, as shown below:
+𝑛 values of 0.01, 0.1, 0, 1, 10, and 100, respectively. The experimental Strategy #1: As shown in Fig. 4(a), each block of U-Net includes
+results are shown in Table 1. Based on the comprehensive comparison a convolutional layer, a batch normalization layer, and a LeakyReLU
+results, the final setting is 𝑛 = 1. In addition, when 𝑛 = 0, there is function.
+6
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+Table 2 Table 3
+Detection error rates of different generators based on BOSSBase with 0.4 bpp embed- The Performance of the proposed method based on embedding different payloads into
+ding rate. the BOSSBase dataset.
+Generator Steganalyzer Payload
+Xu-Net Yedroudj-Net SRNet CovNet 0.1 bpp 0.2 bpp 0.3 bpp 0.4 bpp 0.5 bpp
+strategy#1 31.84 25.99 20.88 21.72 PSNR ADSL-GAN 65.98 62.52 60.37 58.83 56.95
+strategy#2 35.29 30.85 26.15 25.38 UTL-GAN 65.73 61.87 59.70 58.14 56.89
+strategy#3 35.40 30.37 25.10 24.81 OURS 66.34 64.15 61.08 58.99 57.44
+strategy#4 35.88 30.96 26.18 25.36
+SSIM ADSL-GAN 0.9979 0.9928 0.9913 0.9880 0.9854
+strategy#5 35.64 30.12 26.23 25.70
+UT-GAN 0.9986 0.9919 0.9885 0.9873 0.9858
+ours 36.59 31.58 26.33 26.54
+OURS 0.9998 0.9994 0.9993 0.9983 0.9921
+Strategy #2: As shown in Fig. 4(b), each block consists of two
+4.5. Image quality assessment
+convolutional layers, followed by batch normalization and LeakyReLU
+function.
+In addition, we also conducted differential experiments by compar-
+Strategy #3: Based on strategy #2, the U-Net downsampling struc-
+ing the original image with the stego image, and generating differential
+ture is shown in Fig. 4(b), with each block consisting of two con-
+images and threshold processed differential images to evaluate the
+volutional layers, followed by batch normalization and LeakyReLU
+detectability of steganographic regions. Verify the similarity between
+activation functions. The upsampling structure is shown in Fig. 4(c),
+the generated image and the original image through a perception model
+where each block consists of two convolutional layers, followed by
+to ensure that steganographic information does not have a significant
+batch normalization and ReLU activation functions.
+impact on the quality of the image. As shown in Fig. 6, the first column
+Strategy #4: The upsampling and downsampling network modules
+is the original image, the second column is the generated corresponding
+are shown in strategy #3. Then, based on this, GNNModule is added
+as a graph neural network module between the upsampling and down-
+stego image, and the fourth column is the difference image between
+sampling layers, used in the graph network part of U-net to perform
+the two. The more obvious the difference, the greater the change
+convolution operations on the input, add residual connections, pass
+introduced by the steganography process. However, we can hardly
+through ReLU activation function again, and return the output. Accept see any difference from the naked eye, which also indicates that the
+the output of the encoder as input for processing the information proposed steganography algorithm has good undetectability. The third
+of the graph structure. Upsampling includes a convolutional layer, a column is the threshold processed difference image, which is binarized
+normalization layer, and a ReLU activation function. Downsampling to highlight the change area. If the area is significant, it may indicate
+includes a convolutional layer, a normalization layer, and a LeakyReLU the presence of steganographic information.
+activation function, To demonstrate the embedding performance of the proposed method,
+Strategy #5: Adding FeaStGNN PrePool between the upsampling and we tested its performance under different payloads, and the results are
+downsampling layers is also used as a graph neural network module shown in Table 3. Our methods have shown good results, especially in
+in the feature transfer stage of U-net, receiving the output of the terms of invisibility, with higher values for PSNR and SSIM. Specifi-
+encoder as input to process information about the graph structure. cally, our method achieves the best PSNR and SSIM values at 0.1 bpp.
+The upsampling and downsampling network models are consistent with Although we cannot achieve 100% extraction accuracy compared to
+strategy #3. reversible hiding, our method also has high extraction accuracy and
+Strategy #6: Integrating the graph neural network modules of strat- significant advantages in other metrics.
+egy #4 and strategy #5, GNNModule is used as the graph neural network
+module, which receives the output of the encoder as input to process 4.6. Comparison with related steganography methods
+the information of the graph structure. As a feature transfer module,
+FeaStGNN PrePool also accepts the output of the encoder as input for In this section, the proposed method will be compared with five
+transmitting feature information. The upsampling and downsampling other steganalysis methods evaluated by four steganalysis analyzers
+network models are consistent with strategy #3. to assess the anti detection capability of the generated images using
+The comparison results are shown in Table 2. It can be seen that
+this method. For fair comparison, we maintain the model using precise
+different network structures significantly affect the performance of the
+parameters defined in our respective publications. For all images from
+model. Firstly, the proposed network can achieve the highest level of
+BOSSBase (i.e.10000 images), randomly select 4000 overlay stego
+steganography security in any situation. Compared with the original
+image pairs for training the steganographic analyzer, 1000 image pairs
+network used in GMAN (i.e.variant #2), the proposed network can
+for validation, and the remaining 5000 image pairs for testing. The
+achieve improvements of over 1.30% and 1.16% respectively for two
+overall detection error rates of the six steganography algorithms are
+modern steganalysis analyzers (i.e.Xu Net and CovNet).
+shown in Fig. 7. From the graph, it can be seen that regardless of the
+payload, there is always a significant improvement in the detection
+4.4. Analysis of the iterative process of the proposed model
+error rate of the proposed scheme. This means that the scheme can
+During the iterative training process, the generator and discrim-
+provide more secure steganography for the same steganalysis analyzer.
+inator constantly compete with each other to improve performance.
+The comparison results evaluated on the test dataset are shown in
+In Fig. 5, the probability map and modified position map of a cover Table 4. The results show that compared with traditional steganography
+image under a load of 0.4 bpp for 500, 5000, and 10000 iterations based on manual distortion, our scheme can significantly improve the
+are shown. From it, it can be observed that as the number of iterations security performance of steganography analyzers based on rich models.
+increases, the distribution of the embedded probability map gradually For example, for Xu Net and 0.4 bpp loads, the detection error rate of
+moves towards the textured image regions. The target transformation this scheme is 3.6% higher than HILL, and 4.53%, 1.32%, and 0.35%
+is reflected in the modification mode, which aggregates from random higher than ASDL-GAN, UT-GAN, and SPAR-RL, respectively.
+distribution to textured areas. This indicates that the training is ef- For the BOWS2 [34] dataset, all images from BOWS2 are divided
+fective, and the generator gradually enhances its performance during into three parts: 4000 images are used to train the steganalysis ana-
+the iterative training process, thereby improving the security of the lyzer, 1000 images are used for validation, and the remaining 5000
+proposed steganographic model. images are used for testing. The experimental results are shown in Fig. 8
+7
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+Fig. 5. Embedding probability map and modified mapping map of ‘‘195.pgm’’ in the BOSSBase dataset, (a): Cover image. (b) - (d): The probability plots of embedding the proposed
+method into the cover image after 500, 5000, and 10000 iterations are shown above. Below are the modified mapping maps corresponding to each embedding probability map.
+Fig. 6. Comparison of Cover Image and Stego Image Based on BOSSBase with 0.4 bpp Embedding Rate. The first and second columns represent the cover image and the hidden
+image, respectively. The fourth column is the difference image between the two, and the third column is the threshold processed difference image, which is binarized to highlight
+the change area.
+8
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+Table 4
+Evaluates the detection error rates (%) of four steganographic analyzers on BOSSBase.
+Steganalyzer Steganographic method Payload
+0.1 bpp 0.2 bpp 0.3 bpp 0.4 bpp 0.5 bpp
+HILL [3] 43.02 37.90 31.86 27.97 23.80
+ASDL-GAN [23] 42.09 39.55 32.86 28.75 24.77
+UT-GAN [19] 45.33 41.24 36.95 33.61 28.14
+Xu-Net
+SPAR-RL [20] 46.27 42.07 38.57 35.53 29.73
+GMAN [24] 46.65 42.62 39.85 35.29 29.44
+OURS 46.62 42.66 40.35 36.59 31.28
+HILL [3] 42.97 31.33 24.42 19.54 15.62
+ASDL-GAN [23] 43.43 33.46 28.17 23.12 17.85
+UT-GAN [19] 46.90 37.21 32.03 27.14 23.18
+Yedroudj-NetX
+SPAR-RL [20] 47.72 39.52 32.89 28.59 23.77
+GMAN [24] 49.91 41.57 35.21 30.85 24.15
+OURS 49.93 41.68 35.82 31.58 26.59
+HILL [3] 37.02 27.21 21.85 17.33 14.80
+ASDL-GAN [23] 40.03 24.48 19.25 16.23 11.87
+UT-GAN [19] 40.99 30.82 26.31 21.92 16.45
+SRNet
+SPAR-RL [20] 42.00 32.52 27.23 22.81 16.45
+GMAN [24] 42.99 35.57 30.77 26.15 17.67
+OURS 43.05 36.01 30.87 26.33 20.64
+HILL [3] 35.33 26.28 20.91 16.10 13.52
+ASDL-GAN [23] 33.78 22.34 17.86 13.74 10.64
+UT-GAN [19] 40.43 31.73 25.29 21.97 16.29
+CovNet
+SPAR-RL [20] 41.38 32.53 26.38 23.21 17.11
+GMAN [24] 42.20 34.75 28.42 25.38 19.31
+OURS 42.26 34.89 29.11 26.54 20.09
+Fig. 7. The proposed scheme compares the anti steganography performance of five payloads on the BOSSBase dataset with four deep learning based schemes ASDL-GAN, UT-GAN,
+GMAN, and SPAR-RL, as well as the manual distortion based scheme HILL.
+and Table 5. From Fig. 8, it can be seen that although the improvement the previous two datasets,this database is from more than 40 cam-
+appears to be a small change, compared to existing deep learning based eras(included smartphones, tablets, low-end cameras to high-end full
+schemes, the proposed scheme always achieves the highest detection frame DLSR) and processed in a realistic and highly heterogeneous
+error rate regardless of the type of steganalysis used. The comparison way, which can faithfully reflect the high diversity of media ‘‘in the
+results evaluated on the test dataset are shown in Table 5. From Table real world’’. For ALASKA, 40000 images were randomly selected and
+5, it can be observed that the proposed method still outperforms the divided into three parts: 15000 images for training steganalysis, 5000
+other four steganographic methods in all cases. For modern CNN based images for validation, and the remaining 20000 images for testing. The
+steganalysis, the improvement in security is significant Taking CovNet comparison results evaluated on the test dataset are shown in Fig. 9 and
+as an example, compared with the current best steganography method Table 6, it still indicates that the proposed method can achieve the best
+based on GMAN, this method has improved by an average of more than steganography security in almost all cases.
+3%.
+5. Conclusions
+4.7. Security evaluation of other image databases
+In this article, we propose a new steganography scheme based
+In this section, the method proposed in this article is compared on GAN. Firstly, a new generator based on the U-Net architecture is
+with relevant methods on another image database ALASKA [35]. Unlike proposed for processing graph structure information and transmitting
+9
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+Fig. 8. The proposed scheme compares the anti steganography performance of five payloads on the BOWS2 dataset with four deep learning based schemes ASDL-GAN, UT-GAN,
+GMAN, and SPAR-RL, as well as the manual distortion based scheme HILL.
+Table 5
+Evaluates the detection error rates (%) of four steganographic analyzers on BOWS2.
+Steganalyzer Steganographic method Payload
+0.1 bpp 0.2 bpp 0.3 bpp 0.4 bpp 0.5 bpp
+HILL [3] 45.96 42.12 36.68 31.61 26.90
+ASDL-GAN [23] 46.36 42.44 36.76 31.91 25.50
+UT-GAN [19] 46.92 43.90 40.87 36.71 30.65
+Xu-Net
+SPAR-RL [20] 47.64 44.75 42.31 37.12 31.64
+GMAN [24] 48.10 45.36 42.79 37.43 31.88
+OURS 47.48 44.41 40.40 34.54 28.25
+HILL [3] 49.90 35.53 27.55 21.50 17.52
+ASDL-GAN [23] 49.92 36.98 29.97 23.32 18.25
+UT-GAN [19] 49.60 43.48 35.92 30.82 24.85
+Yedroudj-NetX
+SPAR-RL [20] 49.86 44.58 36.64 31.44 26.34
+GMAN [24] 49.94 45.69 38.62 33.87 27.85
+OURS 50.28 46.46 39.88 35.64 30.00
+HILL [3] 49.80 30.69 26.42 20.53 16.80
+ASDL-GAN [23] 49.97 31.57 22.40 18.54 14.41
+UT-GAN [19] 49.98 38.65 31.89 27.76 22.75
+SRNet
+SPAR-RL [20] 50.00 39.27 33.15 29.28 23.64
+GMAN [24] 50.03 42.96 36.25 33.69 26.39
+OURS 50.04 42.99 36.26 33.75 26.42
+HILL [3] 39.89 30.76 24.58 19.34 25.94
+ASDL-GAN [23] 38.30 26.71 19.09 14.74 22.08
+UT-GAN [19] 45.30 36.53 31.65 26.20 32.16
+CovNet
+SPAR-RL [20] 46.32 37.43 32.17 27.48 33.23
+GMAN [24] 47.16 40.45 34.79 31.86 35.89
+OURS 47.17 41.02 36.21 34.09 37.89
+feature information to enhance its ability to capture more image details, This article presents an effective method to enhance steganography
+thereby improving the generator’s ability to learn structural features security, but the limitations of the proposed method still exist and
+from input images. In addition, to improve the anti steganography need to be explored in future work. Due to a large amount of itera-
+ability of images, it is proposed to hide secret information in the tive learning, it always requires longer training time than traditional
+wavelet domain instead of the pixel domain, and a new generator based supervised learning methods. This may be a common issue with GAN
+loss function is proposed. The experimental results show that com- based steganography. But such restrictions should not be a problem at
+pared with existing steganography schemes, our scheme significantly all. So, our next step is to further improve the efficiency and security
+improves the anti steganography ability, making steganographic images performance of our framework by exploring the relationship between
+more difficult to detect, which provides greater security for steganog- the generator and discriminator architectures in adversarial training
+raphy algorithms. Effectively addressing the shortcomings of steganog- networks. In addition, in order to achieve high-capacity and high
+raphy methods in terms of concealment, and enhancing the practicality security image hiding, new message compression networks should be
+and security of steganography technology in practical applications designed in future work to first compress secret messages, then embed
+10
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+Table 6
+Evaluates the detection error rates (%) of four steganographic analyzers on the ALASKA dataset.
+Steganalyzer Steganographic method Payload
+0.1 bpp 0.2 bpp 0.3 bpp 0.4 bpp 0.5 bpp
+HILL [3] 47.41 45.07 42.79 39.02 36.79
+ASDL-GAN [23] 42.95 40.16 37.12 33.25 31.41
+UT-GAN [19] 48.93 46.28 43.49 39.81 37.17
+Xu-Net
+SPAR-RL [20] 48.66 46.93 43.74 40.81 38.15
+GMAN [24] 49.61 47.03 44.81 40.38 38.57
+OURS 49.84 47.25 45.57 40.89 39.17
+HILL [3] 44.32 36.57 33.54 29.82 26.94
+ASDL-GAN [23] 40.81 36.01 32.54 29.26 27.74
+UT-GAN [19] 43.94 39.05 35.19 32.94 30.33
+Yedroudj-Net
+SPAR-RL [20] 47.73 37.56 34.24 32.97 28.89
+GMAN [24] 49.25 39.81 37.18 33.87 30.72
+OURS 48.33 40.18 38.29 34.02 32.70
+HILL [3] 48.07 39.23 34.74 32.62 28.46
+ASDL-GAN [23] 48.15 32.25 28.96 27.56 26.58
+UT-GAN [19] 48.96 39.85 37.32 33.41 30.32
+SRNet
+SPAR-RL [20] 49.28 37.47 35.62 33.39 30.11
+GMAN [24] 49.72 43.82 39.57 36.93 32.73
+OURS 49.52 43.94 39.62 36.99 33.34
+HILL [3] 35.96 32.07 30.15 28.65 26.38
+ASDL-GAN [23] 32.44 26.94 23.92 22.92 20.93
+UT-GAN [19] 36.32 33.08 31.03 29.91 27.56
+CovNet
+SPAR-RL [20] 38.08 33.38 29.86 28.51 27.82
+GMAN [24] 37.72 34.14 32.52 30.84 28.24
+OURS 38.70 34.53 34.58 31.13 28.98
+Fig. 9. The proposed scheme compares the anti steganography performance of five payloads on the ALASKA dataset with four deep learning based schemes ASDL-GAN, UT-GAN,
+GMAN, and SPAR-RL, as well as the manual distortion based scheme HILL.
+them, and decompress them on the extractor side to obtain the original Declaration of competing interest
+secret messages.
+The authors declare that they have no known competing finan-
+cial interests or personal relationships that could have appeared to
+CRediT authorship contribution statement
+influence the work reported in this paper.
+Yan Zhao: Supervision. Pei Yao: Writing – original draft. Liang Data availability
+Xue: Funding acquisition.
+Some or all data, models, or code generated or used during the study
+are available from the corresponding author by request.
+Funding BOSSBASE. Available from: http://www.dde.binghamton.edu/dow
+nload/
+This research was sponsored by the Natural Science Foundation of BOWS2. Available from: http://bows2.ec-lille.fr/.
+China (62105196).
+11
+Y. Zhao et al. Journal of Visual Communication and Image Representation 110 (2025) 104474
+References [18] Minglin Liu, Tingting Song, Weiqi Luo, Peijia Zheng, Jiwu Huang, Adversar-
+ial steganography embedding via stego generation and selection, IEEE Trans.
+[1] Jessica Fridrich, Steganography in Digital Media: Principles, Algorithms, and Dependable Secur. Comput. (2022).
+Applications, Cambridge University Press, 2010. [19] Jianhua Yang, Danyang Ruan, Jiwu Huang, Xiangui Kang, Yun-Qing Shi, An
+[2] Tomáš Filler, Jan Judas, Jessica Fridrich, Minimizing additive distortion in embedding cost learning framework using gan, IEEE Trans. Inf. Forensics Secur.
+steganography using syndrome-trellis codes, IEEE Trans. Inf. Forensics Secur. 6 15 (2019) 839–851.
+(3) (2011) 920–935. [20] Weixuan Tang, Bin Li, Mauro Barni, Jin Li, Jiwu Huang, An automatic cost
+[3] Bin Li, Ming Wang, Jiwu Huang, Xiaolong Li, A new cost function for spatial im- learning framework for image steganography using deep reinforcement learning,
+age steganography, in: 2014 IEEE International Conference on Image Processing, IEEE Trans. Inf. Forensics Secur. 16 (2020) 952–967.
+ICIP, IEEE, 2014, pp. 4206–4210. [21] Zijin Yang, Kejiang Chen, Kai Zeng, Weiming Zhang, Nenghai Yu, Provably
+[4] Tomáš Pevny`, Patrick Bas, Jessica Fridrich, Steganalysis by subtractive pixel secure robust image steganography, IEEE Trans. Multimed. (2023).
+adjacency matrix, in: Proceedings of the 11th ACM Workshop on Multimedia [22] Yucheng Guan, Shunquan Tan, Qifen Li, Binary steganography based on
+and Security, 2009, pp. 75–84. generative adversarial nets, Multimedia Tools Appl. 82 (5) (2023) 6687–6706.
+[5] Jessica Fridrich, Jan Kodovsky, Rich models for steganalysis of digital images, [23] Weixuan Tang, Shunquan Tan, Bin Li, Jiwu Huang, Automatic steganographic
+IEEE Trans. Inf. Forensics Secur. 7 (3) (2012) 868–882. distortion learning using a generative adversarial network, IEEE Signal Process.
+[6] Jan Kodovsky, Jessica Fridrich, Vojtěch Holub, Ensemble classifiers for ste- Lett. 24 (10) (2017) 1547–1551.
+ganalysis of digital media, IEEE Trans. Inf. Forensics Secur. 7 (2) (2011) [24] Dongxia Huang, Weiqi Luo, Minglin Liu, Weixuan Tang, Jiwu Huang, Steganog-
+432–444. raphy embedding cost learning with generative multi-adversarial network, IEEE
+[7] Guanshuo Xu, Han-Zhou Wu, Yun-Qing Shi, Structural design of convolutional Trans. Inf. Forensics Secur. (2023).
+neural networks for steganalysis, IEEE Signal Process. Lett. 23 (5) (2016) [25] Ying Jin, Yunbo Wang, Mingsheng Long, Jianmin Wang, S. Yu Philip, Jiaguang
+708–712. Sun, A multi-player minimax game for generative adversarial networks, in: 2020
+[8] Mehdi Yedroudj, Frédéric Comby, Marc Chaumont, Yedroudj-net: An efficient IEEE International Conference on Multimedia and Expo, ICME, IEEE, 2020, pp.
+cnn for spatial steganalysis, in: 2018 IEEE International Conference on Acoustics, 1–6.
+Speech and Signal Processing, ICASSP, IEEE, 2018, pp. 2092–2096. [26] Yi-Lun Wu, Hong-Han Shuai, Zhi-Rui Tam, Hong-Yu Chiu, Gradient normal-
+[9] Mehdi Boroumand, Mo Chen, Jessica Fridrich, Deep residual network for ization for generative adversarial networks, in: Proceedings of the IEEE/CVF
+steganalysis of digital images, IEEE Trans. Inf. Forensics Secur. 14 (5) (2018) International Conference on Computer Vision, 2021, pp. 6373–6382.
+1181–1193. [27] Dewang Wang, Gaobo Yang, Jiyou Chen, Xiangling Ding, Gan-based adaptive cost
+[10] Xiaoqing Deng, Bolin Chen, Weiqi Luo, Da Luo, Fast and effective global learning for enhanced image steganography security, Expert Syst. Appl. (2024)
+covariance pooling network for image steganalysis, in: Proceedings of the ACM 123471.
+Workshop on Information Hiding and Multimedia Security, 2019, pp. 230–234. [28] Hafiz Abdul Rehman, Usama Ijaz Bajwa, Rana Hammad Raza, Sultan Alfarhood,
+[11] Alec Radford, Luke Metz, Soumith Chintala, Unsupervised representation learning Mejdl Safran, Fan Zhang, Leveraging coverless image steganography to hide
+with deep convolutional generative adversarial networks, 2015, arXiv preprint secret information by generating anime characters using gan, Expert Syst. Appl.
+arXiv:1511.06434. (2024) 123420.
+[12] Jian Ye, Jiangqun Ni, Yang Yi, Deep learning hierarchical representations for [29] Fengyong Li, Zongliang Yu, Chuan Qin, Gan-based spatial image steganography
+image steganalysis, IEEE Trans. Inf. Forensics Secur. 12 (11) (2017) 2545–2557. with cross feedback mechanism, Signal Process. 190 (2022) 108341.
+[13] Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, [30] Wenju Xu, Chengjiang Long, Ruisheng Wang, Guanghui Wang, Drb-gan: A
+Sherjil Ozair, Aaron Courville, Yoshua Bengio, Generative adversarial nets, Adv. dynamic resblock generative adversarial network for artistic style transfer, in:
+Neural Inf. Process. Syst. 27 (2014). Proceedings of the IEEE/CVF International Conference on Computer Vision,
+[14] Richard S. Sutton, Andrew G. Barto, Reinforcement learning: An introduction, 2021, pp. 6383–6392.
+Robotica 17 (2) (1999) 229–235. [31] Phillip Isola, Jun-Yan Zhu, Tinghui Zhou, Alexei A. Efros, Image-to-image
+[15] Minglin Liu, Weiqi Luo, Peijia Zheng, Jiwu Huang, A new adversarial embedding translation with conditional adversarial networks, in: Proceedings of the IEEE
+method for enhancing image steganography, IEEE Trans. Inf. Forensics Secur. 16 Conference on Computer Vision and Pattern Recognition, 2017, pp. 1125–1134.
+(2021) 4621–4634. [32] Zongwei Zhou, Md Mahfuzur Rahman Siddiquee, Nima Tajbakhsh, Jianming
+[16] Tingting Song, Minglin Liu, Weiqi Luo, Peijia Zheng, Enhancing image Liang, Unet++: Redesigning skip connections to exploit multiscale features in
+steganography via stego generation and selection, in: ICASSP 2021-2021 IEEE image segmentation, IEEE Trans. Med. Imaging 39 (6) (2019) 1856–1867.
+International Conference on Acoustics, Speech and Signal Processing, ICASSP, [33] P. Bas, T. Filler, T. Pevny`, T break our steganographic system: the ins and outs
+IEEE, 2021, pp. 2695–2699. of organizing boss, in: International Workshop on Information Hiding, Springer,
+[17] Chuan Qin, Weiming Zhang, Xiaoyi Dong, Hongyue Zha, Nenghai Yu, Adversarial pp. 59–70.
+steganography based on sparse cover enhancement, J. Vis. Commun. Image [34] T. Furon, P. Bas, Broken arrows, EURASIP J. Inf. Secur. (2008) 1–13.
+Represent. 80 (2021) 103325. [35] R. Cogranne, Q. Giboulot, P. Bas, The alaska steganalysis challenge: A first
+step towards steganalysis, in: Proceedings of the ACM Workshop on Information
+Hiding and Multimedia Security, pp. 125–137.
+12
