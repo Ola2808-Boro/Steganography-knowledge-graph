@@ -1,0 +1,747 @@
+       Signal Processing 239 (2026) 110317
+
+    Contents lists available at ScienceDirect
+
+                Signal Processing
+
+journal homepage: www.elsevier.com/locate/sigpro
+
+
+
+
+    BUStega: A generalized coverless image steganography framework based on
+    diffusion models and U2-Net
+    Shengcai Zhang ∗, Junkai Fu, Dezhi An
+    School of Cyberspace Security, Gansu University of Political Science and Law, Lanzhou, 730070, Gansu, China
+
+
+A R T I C L E I N F O A B S T R A C T
+
+Keywords: Image steganography has evolved along two major paradigms: traditional methods that embed secret images
+Coverless image steganography into cover images, and the emerging Coverless Image Steganography (CIS), which eliminates the need for
+Diffusion models carriers by directly embedding data through image features, significantly enhancing concealment. Recent CIS
+Semantic key generation approaches driven by diffusion models have gained attention but face three critical challenges: (1) dependence
+Robust image reconstruction on private prompts, which, if leaked, compromise security; (2) frequent key exchanges during transmission,
+        increasing the risk of leakage; and (3) limited generative fidelity, leading to loss of detail in reconstructed
+        images. To address these issues, a novel training-free CIS framework, BUStega, is proposed, combining
+        diffusion models with U2-Net. A semantic private key is generated through optimized BLIP visual encoding
+        and semantic distillation, improving both uniqueness and robustness. U2-Net is employed to generate adaptive
+        embedding masks based on visual saliency, enabling more precise information placement. The integration
+        of diffusion-based modulation and mask-guided control enhances robustness against compression and noise
+        attacks. Comprehensive evaluations on the Stega260 benchmark demonstrate that the proposed method
+        outperforms existing techniques in terms of security, robustness, steganographic quality, and reconstruction
+        fidelity, highlighting its strong potential for generalized CIS applications.
+
+
+    1. Introductory                                                                  methods (e.g., LSB matching [2], PVD [3]), transform domain meth-
+                                                                                     ods (e.g., DCT coefficient modulation [3], DWT-based embedding [4],
+                 As an important branch of information hiding, steganography fo-     DFT phase adjustment [5]), and adaptive methods (e.g., HILL [6], S-
+    cuses on embedding sensitive information into the redundant regions              UNIWARD [7], WOW [8]). In these methods, information embedding
+    of digital cover to achieve imperceptible transmission and secure stor-          is typically achieved by modifying specific bits of the image. With
+    age. Driven by advances in digital technology, modern steganography              the advancement of deep learning, efforts have been made to over-
+    has evolved into a comprehensive technical framework encompassing                come the capacity limitations of traditional methods while maintaining
+    images, audio, video, and other multimodal data. Among these, dig-               both security and imperceptibility. Recently proposed deep steganogra-
+    ital image steganography has emerged as a primary focus of current               phy approaches (e.g., HiDDeN [9], SteganoGAN [10], DeepSteg [11],
+    research due to its high cover redundancy and broad applicability. In            HiNet [12]) are capable of addressing more complex tasks–such as
+    practical applications, to further enhance security, hidden messages are         embedding multiple secret images into a single cover [13] – via an
+    typically encrypted to mitigate the risk of information leakage during           end-to-end learning framework. Although these cover-modification-
+    transmission. Although the technology presents potential for misuse –            based deep steganographic methods significantly enhance embedding
+    such as its adoption by criminal organizations to construct distributed          capacity, they remain vulnerable to two major challenges: reduced
+    covert channels through public images and to evade detection via                 visual fidelity of stego images and abnormal statistical artifacts –
+    multi-layer encryption – its positive value remains substantial. For in-         particularly when confronted with advanced steganalysis techniques
+    stance, in digital copyright protection, digital watermarking techniques         such as SiaStegNet [14] and StegNet [15] – which continue to pose
+    enable the lossless embedding of user identity information and support           detectability risks.
+    copyright traceability [1].                                                      In recent years, a novel steganographic paradigm known as cov-
+                Traditional image steganography techniques are generally catego-     erless steganography [16–18] has emerged, challenging traditional
+    rized into three groups based on image characteristics: spatial domain           frameworks. Unlike conventional approaches, this technique discards
+
+
+    ∗ Corresponding author.
+    E-mail address: zsc6731@gsupl.edu.cn (S. Zhang).
+
+    https://doi.org/10.1016/j.sigpro.2025.110317
+    Received 3 May 2025; Received in revised form 30 July 2025; Accepted 20 September 2025
+    Available online 26 September 2025
+    0165-1684/© 2025 Elsevier B.V. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+S. Zhang et al.                                                                                                      Signal Processing 239 (2026) 110317
+
+the direct modification of cover media and instead leverages deep gen-         2. Related work
+erative models – such as Generative Adversarial Networks (GANs) [19]
+– to synthesize steganographic images by embedding secret infor-               2.1. Steganography
+mation into the latent spatial parameters of the generator network.
+However, the stego images produced by these approaches often lack              2.1.1. Cover-based approach
+visual realism, and the prolonged training time of generative mod-             Traditional cover-based image steganography methods are generally
+els limits their imperceptibility and practical deployment. Contem-            classified into spatial domain and transform domain approaches. In spa-
+porary steganographic research must address the challenge of en-               tial domain methods, steganography is performed by directly modifying
+hancing robustness beyond the conventional ‘‘steganographic triangle’’         the pixel values of the cover image [8,28]. In contrast, transform do-
+comprising security, imperceptibility, and payload capacity.                   main methods embed information within the frequency or compression
+Recently, diffusion models based generation techniques – such as               domains of the cover image, such as through discrete cosine transform
+Denoising Diffusion Probabilistic Models (DDPM) [20], Latent Diffusion         (DCT), discrete wavelet transform (DWT), or other frequency-domain
+Models (LDM) [21], and GLIDE [22] – have demonstrated unique                   representations [29,30]. With the advancement of deep learning, a
+advantages in the field of image steganography. Compared to tradi-             variety of neural network-based steganographic techniques have been
+tional GAN-based methods, these models achieve high-fidelity image             developed. For instance, convolutional neural networks (CNNs) have
+generation through a progressive denoising process. In diffusion-based         been utilized to embed information within cover images [31]; densely
+steganographic frameworks, secret information is typically embedded            connected networks have been employed to reduce the number of
+either in the latent noise space of the reverse diffusion process [23] or      parameters while maintaining performance [32]; variational autoen-
+within time-step-dependent parameters. However, existing approaches            coders (VAEs) have enabled end-to-end training to improve embedding
+face significant challenges in balancing embedding capacity and secu-          efficiency [33]; and GANs have been introduced to enhance the visual
+rity. Although binary coding-based steganographic schemes [24,25] are          quality of steganographic images [34].
+capable of maintaining high image quality by incorporating Kullback–           2.1.2. Coverless image steganography
+Leibler (KL) divergence constraints, their overall embedding capacity          CIS is an emerging technique in which secret images are generated
+remains limited, which restricts their applicability in real-world scenar-     directly from secret information, without being embedded into an
+ios. To address this, Yu et al. [26] introduced a novel steganographic         existing cover image. This approach significantly reduces the risk of
+framework based on the Stable Diffusion, enabling end-to-end mapping           detection, as no direct modification is applied to a cover, thereby
+from secret images to cover images within the model’s latent space.            enhancing the concealment and undetectability of the hidden informa-
+While this approach marks a notable advancement, it is not without             tion [35]. Peng et al. [16] proposed a method that maps secret data into
+limitations. Specifically, it suffers from potential key leakage, insecure     steganographic noise vectors, which are then used to generate stego
+transmission risks, and perceptual distortion or missing details in the        images. By optimizing the noise through generator gradient iterations,
+recovered images. These issues largely stem from an over-reliance on           high-accuracy data extraction was achieved. Similarly, HA Rehman
+private hint-based decoding, frequent transmission of high-frequency           et al. [19] converted secret information into anime character attribute
+keys, and insufficient model reconstruction capabilities.                      tags and employed SRGAN to improve the visual quality of the gener-
+To address these limitations, BUStega is proposed as a general-                ated images while maintaining accurate data retrieval. Yu et al. [26]
+ized CIS framework that integrates a conditional diffusion model with          employed a diffusion model combined with an inversion technique to
+U2-Net. The framework is designed to simultaneously ensure secu-               implement CIS, in which visual hints serve as both private and public
+rity, imperceptibility, high embedding capacity, and robustness, effec-        keys. In this approach, the secret image is transformed into another
+tively overcoming the constraints of conventional and deep learning-           visually plausible image by leveraging the transformation properties
+based steganographic methods. The semantic generation mechanism                of the generative model. Yang et al. [36] addressed the limitations of
+of BLIP [27] is optimized to generate the private key through visual           traditional methods by utilizing a cryptographically-dependent refer-
+encoding and semantic distillation, which is then transmitted via a            ence image as a visual hint, combined with the Noise Flip perturbation
+quantum secure channel based on elliptic curve cryptography. This              technique, without requiring model training. Traditional methods suf-
+approach effectively mitigates man-in-the-middle attacks and model             fer from several critical issues, including vulnerability of private keys
+inversion attacks, enhancing both security and resistance to reverse           to cracking, limited semantic diversity, and a heightened risk of cue
+engineering. The adaptive embedding region is selected based on visual         leakage.
+saliency using the U2-Net model, achieving a better balance between
+imperceptibility and embedding capacity. Furthermore, the diffusion            2.2. Diffusion model
+model’s steganographic modulation method, along with mask con-                 The diffusion model was originally proposed by Sohl-Dickstein et al.
+trol, leverages the deterministic process of denoising diffusion implicit      in 2015 [37]. By constructing a Markov chain involving a forward
+models (DDIM) [20] to enable robust information embedding and                  diffusion process (i.e., noise injection) and a reverse denoising process
+extraction, thereby improving resilience against compression and noise         (i.e., data reconstruction), diffusion models have demonstrated pow-
+attacks. The main contributions of this paper are as follows:                  erful generative capabilities. They have since been widely adopted in
+(1) The multimodal semantic private key generation mechanism                   various computer vision tasks, including image generation, image to
+based on BLIP addresses the vulnerability of traditional fixed-key sys-        image, image restoration, and image editing. However, conventional
+tems, which are prone to compromise, and enhances both semantic                diffusion models are constrained by their computational paradigm,
+security and resistance to reverse engineering.                                which relies on iterative optimization in the full pixel space. This
+(2) A visual saliency-driven adaptive embedding region selection               results in significant computational overhead, leading to prolonged
+strategy, achieved through optimized mask generation using U2-Net, is          training and inference times. To address these limitations, the LDM
+employed to strike a more effective balance between imperceptibility           was proposed by Rombach et al. at Conference on Computer Vision
+and embedding capacity.                                                        and Pattern Recognition (CVPR) 2022 [21], introducing a more ef-
+(3) A diffusion model with mask-controlled steganographic modula-              ficient framework by operating in a compressed latent space. LDM
+tion is adopted to enable reliable information embedding and extraction        supports mixed-conditional inputs such as textual prompts and se-
+via the deterministic sampling process of DDIM, thereby enhancing              mantic segmentation maps, thereby enabling more controllable and
+robustness against compression and noise attacks.                              efficient image synthesis. Further enhancements have been achieved
+
+    2
+
+S. Zhang et al.    Signal Processing 239 (2026) 110317
+
+
+
+
+
+
+
+
+
+
+Fig. 1. A framework for coverless image steganography, termed UBStega, is proposed. A conditional diffusion model is selected, which supports conditional inputs
+to guide the generation process. A U2-Net architecture is employed to generate masks for secret images and stego images. Deterministic DDIM is adopted as the
+sampling strategy, and two distinct conditions, and        are provided to the model to serve as the private and public keys, respectively, with the private key
+remaining confidential and the public key being publicly disclosed.
+
+through techniques such as text inversion, which allows for the ac-            distortion, which leads to pixel-level distortion and feature space shift,
+curate reconstruction of user-defined concepts from only a few target          resulting in quality degradation of the stego image, and the security
+sample images [38]. Additionally, multi-task adaptation mechanisms             of the secret image cannot be guaranteed. Therefore, the research goal
+have been introduced for image-to-image translation frameworks [39],           of this paper is to construct an image steganography framework that
+and modifications to the backpropagation driven sampling process have          combines high security, strong robustness, excellent steganographic
+enabled the generation of high-quality and diverse outputs in image            quality and high recovery quality to cope with the above challenges
+inpainting tasks by sampling unmasked regions based on the given               and improve the overall system performance.
+contextual information [40].
+                                                                               3.2. DDIM
+3. Methodologies                                                                             DDIM improves the sampling efficiency of traditional diffusion mod-
+In the following, the methodology for implementing image                       els by introducing a deterministic generation process while preserving
+steganography using the BLIP model, U2-Net, and diffusion models is            high-quality outputs. Unlike the original stochastic sampling based on
+presented in detail. Specifically: Section 1 introduces the fundamental        Markov chains, DDIM defines both a forward (diffusion) and a reverse
+concepts and definitions related to image steganography; Section 2             (denoising) process with a deterministic formulation, enabling faster
+provides an analysis of the underlying principles of the DDIM; Section 3       and more controllable image generation. The forward process gradually
+details the architecture for private key generation, which is constructed      corrupts the original image by adding Gaussian noise over             time steps.
+based on the BLIP model in conjunction with the TF-IDF mechanism;              This can be formulated as:
+                                                                               √     √
+Section 4 explains the image saliency mask extraction module, which is         =      ̄  0 +  1 − ̄  ,      ∼ (0, )                                         (1)
+implemented using the U2-Net model; Section 5 presents a comprehen-
+sive description of the proposed CIS framework, in which mask-guided           where ̄                 is a pre-defined noise schedule that controls the rate of
+control is integrated into the diffusion process.                              corruption. This stepwise degradation simulates the transition from a
+                                                                               clean image to pure noise.
+3.1. Related terms in this article on steganography                                        The reverse process reconstructs the image deterministically by trac-
+                                                                               ing back the forward noise trajectory using a trained noise prediction
+Before elaborating the methodology of this paper, it is necessary to           model     . The update rule is:
+                                                                                   √     −1 ( √     (     )    )     √    (     )
+clarify the basic definition and technical system of the image steganog-           −               1 − ̄      ,
+raphy task. Image steganography involves three core image types: se-           −1 =      ̄             √        +     1 − ̄ −1      ,                        (2)
+cret image (i.e., sensitive content to be hidden), stego image (i.e., cover                            ̄
+                                                                                                    This formulation allows non-Markovian, non-adjacent sampling
+image embedded with secret information), and restored image (i.e., se-         steps, making it possible to skip intermediate steps and significantly
+cret image restored from steganographic image). The whole process              accelerate inference. When the stochastic term is removed, the sam-
+consists of two key links: the hiding process and the displaying process.      pling becomes fully deterministic and equivalent to solving an ordinary
+The hiding process is to embed the secret image into the cover image           differential equation(ODE), which supports inversion.
+to generate a stego image, while ensuring concealment and security;                             The diffusion model achieves substantial improvements in the im-
+the display process is to extract the secret image from the stego image        age generation process through the incorporation of a deterministic
+and restore it to the original content. During the embedding process,          sampling framework known as DDIM. In contrast to the conventional
+the statistical effects of the image may be altered and result in visible      Markov chain Monte Carlo (MCMC) approach, DDIM introduces a
+artifacts. During transmission, the stego image may encounter channel          deterministic sampling strategy that significantly reduces the com-
+interference such as JPEG compression, additive noise, and geometric           putational complexity of the model. This strategy also enhances the
+
+    3
+
+S. Zhang et al.                                                                                                                                                                                 Signal Processing 239 (2026) 110317
+controllability and predictability of the generated outputs. Leveraging                                                              ′ = ODESolve (  ,     ′      ;  , , , 0)                                                   (6)
+                                                                                                                                     0
+a pre-trained noise estimator, the denoising process can be guided                                                                                               The DDIM inversion technique enables the reversible transformation
+with high precision, thereby improving both the quality and efficiency                                                               of an original image     0                       into its corresponding latent noise represen-
+of image synthesis. The sampling process using the pre-trained noise                                                                 tation                               by establishing a bidirectional mapping between the image
+estimator is mathematically formulated as follows:                                                                                   space and the latent noise. At the core of this technique is a closed-
+0 = ODESolve (      ;           ,      , 0    )                                                                              (3)     loop conversion mechanism: the input image 0                             is first encoded into
+                                                                  In diffusion model-based image editing, a conditional guidance     the latent representation                             through a forward diffusion process, and
+                                                                                                                                     subsequently, a reconstructed image                                 ′  is generated from via a
+mechanism is employed to achieve fine-grained control over the gen-                                                                  reverse sampling process. This complete reversibility stems from the0
+eration process by incorporating both textual descriptions and mask                                                                  deterministic nature of DDIM sampling, which ensures that the trans-
+information. Specifically, a conditional diffusion model is leveraged to                                                             formation trajectory can be precisely retraced. As a result, the original
+enable directional content transformation in images. As illustrated in                                                               image can be accurately recovered with only two full cycles of DDIM
+the figure, the method demonstrates the capability to convert features                                                               sampling, provided the deterministic path is strictly followed. The
+associated with a ‘‘crow’’ into those resembling an ‘‘eagle’’ in the input                                                           reversible property of this approach guarantees that the integrity and
+image. The generation process is structured into two primary stages:                                                                 fidelity of the image content are preserved, even under complex image
+forward diffusion and backward sampling. In the forward diffusion                                                                    processing conditions, making it particularly valuable in tasks requiring
+stage, the content of the secret image is semantically encoded into a                                                                high-precision image reconstruction.
+textual description – serving as a dynamic private key – closely aligned
+with its visual semantics. Using Algorithm 1, Gaussian noise is pro-                                                                 3.3. Private key generation architecture based on BLIP model and TF-IDF
+gressively injected into the original image, producing an intermediate
+noisy representation. During the backward sampling stage, a targeted                                                                                                This module introduces a semantic private key generation frame-
+textual condition (e.g., the prompt ‘‘a spreading eagle’’) is introduced                                                             work, which is constructed based on the BLIP model and the TF-IDF
+to guide the denoising trajectory toward the desired visual features.                                                                algorithm, as illustrated in Fig. 2. By leveraging visual-semantic cross-
+Both the textual prompt and the saliency mask are incorporated as                                                                    modal alignment and adversarial training, the content of the secret
+conditioning signals to further constrain the generation process. The                                                                image is dynamically mapped into a semantically enriched private
+denoising operation utilizes a pre-trained noise predictor                                                             to itera-     key that is resistant to analytical attacks. This approach effectively
+tively refine the noisy state                                                           back to a clean state 0, as expressed in     addresses the vulnerability of traditional fixed-key mechanisms, which
+the following equation. This approach not only facilitates the synthesis                                                             are often susceptible to statistical analysis and reverse engineering.
+of high-fidelity images but also enables precise semantic and structural
+control through the use of conditional guidance mechanisms.                                                                          3.3.1. BLIP-based image semantic information extraction
+0 = ODESolve (         ,                ;      ,        , 0      )                                                           (4)                                 To enable accurate extraction of semantic information from images,
+                                                                                                                                     a visual-language module based on BLIP is introduced in this study.
+                                                               Using Algorithm 2, to enable reversible image transformation, the     BLIP is a multimodal pretraining framework that integrates a visual en-
+DDIM Inversion method, grounded in the deterministic DDIM frame-                                                                     coder with a language generator, exhibiting strong capabilities in both
+work, is employed. The core mechanism of this method lies in its bidi-                                                               image understanding and natural language generation. Its architecture
+rectional mapping between images and potential noise states. Within                                                                  typically consists of a Vision Transformer(ViT) serving as the image
+the deterministic DDIM framework, a relationship is established be-                                                                  encoder, and a Transformer-based decoder responsible for generating
+tween the discrete time steps and                                                          . Owing to the parallel nature of the     descriptive language outputs. Compared to traditional image captioning
+trajectories in the forward and reverse processes, the initial and final                                                             models, BLIP demonstrates superior semantic consistency and linguistic
+images are tightly aligned. Consequently, the intermediate noise                                                             can     expressiveness across various vision-language tasks. In the context of
+be interpreted as a valid inverse latent variable, as demonstrated in the                                                            steganography, the secret image intended for concealment is first input
+following equation.                                                                                                                  into a pretrained BLIP model, which automatically generates a natural
+                                                                                                                                     language description that closely corresponds to the visual content—
+Algorithm 1 Hidden Process                                                                                                           for example, ‘‘an elephant in the mud in front of water’’, as illustrated
+Input: a generation mask                                based on                              , a pre-trained conditional            in the figure. To address the vulnerability of fixed cryptographic keys
+diffusion model containing a noise estimator                                                  , a sampling time step       ,         and enhance semantic security and resistance to reverse engineering,
+and two different conditions                                       and                       as private and public keys.             the generated description is further processed using a semantic distil-
+Output: stego image                          for hiding the secret image                      .                                      lation model. The text generated by BLIP is processed by a semantic
+         = GetMask (               )                                                                                                 distillation model to extract key information and perform syntactic
+         = ODESolve (              ,               ;         ,            , 0,  )
+                                   ,               ;         ,            ,     , 0                                                  compression, yielding a concise phrase such as ‘‘an elephant in the
+return                                                                                                                               mud’’ to serve as a semantic key.
+
+                                                                                                                                     3.3.2. Semantic steam buttermilk for text-driven images
+Algorithm 2 Revealed Process                                                                                                                                        To enhance the compactness and security of natural language in-
+Input: a generation mask                     ′          based on                        ′     , a pre-trained conditional            formation in image steganography tasks, a semantic distillation model
+diffusion model containing a noise estimator                                                  , a sampling time step       ,         is introduced to extract the core semantic content of the secret image
+and two different conditions                                       and                       as private and public keys.             prior to the embedding process. This module effectively compresses the
+Output: revealed image                                  .                                                                            length of the textual description while preserving semantic integrity,
+′        = GetMask (        ′      )                                                                                                 thereby reducing redundancy and improving resistance to steganalytic
+′        = ODESolve (       ′      ,     ′         ;         ,            , 0,      )                                                attacks.
+stego                           ′  ,        ′      ;         ,            ,     , 0                                                                               The input natural language semantics are first segmented into in-
+return                                                                                                                               dividual sentences using the sent_tokenize function. Each sentence
+                                                                                                                                     is subsequently tokenized and part-of-speech tagged via the pos_tag
+    = ODESolve (                                                     )                                                               function. To eliminate words with negligible semantic contribution,
+             0         ,                 ;      ,       , 0,                                      (5)                                stopword filtering is applied based on the stopword list provided by
+
+                                                                                                  4
+
+S. Zhang et al.    Signal Processing 239 (2026) 110317
+
+
+
+
+
+
+
+
+
+
+Fig. 2. A semantic private key generation framework based on the BLIP model and the TF-IDF algorithm is proposed, where the BLIP model is utilized for image
+semantic information extraction, and the TF-IDF algorithm is employed to perform text-driven semantic distillation of images.
+
+NLTK, retaining only semantically significant parts of speech such as                  U2-Net is a salient object detection model based on a nested residual
+nouns(NN, NNS), verbs(VB class), and adjectives(JJ class). The cleaned         U-Net architecture, with the core advantage of simultaneously cap-
+sentence set is then vectorized using a customized TfidfVectorizer,            turing both low-level details and high-level semantic features within
+which transforms each token into a weighted representation based on            an image. The model is capable of automatically detecting foreground
+term frequency-inverse document frequency (TF-IDF), thereby quan-              salient regions and demonstrates strong localization performance for
+tifying its discriminative power within the corpus. These weights are          object contours and semantically important areas. Given an arbitrary
+subsequently used as baseline scores for sentence importance evalua-           image , a pre-trained U2-Net model         is utilized to generate its corre-
+tion. To further enhance the influence of semantically critical terms,         sponding saliency map  = (), where M∈ [0, 1]H×                 represents the
+a Named Entity Recognition (NER) module is incorporated. Each sen-             pixel-wise saliency scores. The resulting saliency map is then normal-
+tence is analyzed using the ne_chunk function to identify named entities       ized and binarized to obtain a structurally explicit saliency mask, which
+(e.g., persons, locations, organizations). The recognized entities are as-     serves as guidance in the CIS process. This mask facilitates the selection
+signed additional score weights during sentence scoring, ensuring that         of semantically significant regions for encoding secret information,
+key entity-related information is preferentially retained. A composite         either by leveraging existing images within a dataset or synthesizing
+score is assigned to each sentence by combining its total TF-IDF score         new images through generative models, thereby achieving secure and
+with the number of recognized named entities. Based on a predefined            covert information embedding without reliance on an explicit cover
+distillation ratio, all sentences are ranked accordingly, and the top-         image. The saliency masks extracted by U2-Net play a vital role in the
+ranked sentences are selected to preserve the core semantic content.           process and fulfill three main functions:
+To further enhance the compactness of the distilled text, a set of                             (1) Semantic Indexing Guidance: In CIS systems based on image
+phrase structure rules is defined using context-free grammar (CFG).            retrieval, U2-Net generated saliency masks can be employed to compute
+Key sentences are processed with RegexpParser to extract noun phrases          the similarity of salient regions between images, thereby enhancing
+(NP) and verb phrases (VP). Based on the extracted structures, sentence        semantic consistency in matching. For each secret image, an expression
+content is reconstructed to focus on the main semantic components,             image is selected based on its semantic proximity to the corresponding
+thereby aligning with the capacity constraints of subsequent image             textual description and its high overlap in salient regions, ensuring
+steganography models. As illustrated in the figure, the distilled output       optimal alignment between semantic meaning and visual content.
+such as ‘‘an elephant in the mud’’ serves as a semantic prompt during                          (2) Generative Model Constraints: In image generation schemes
+the steganographic embedding phase. The resulting textual summary,             based on diffusion models or GANs, saliency masks can be incorpo-
+characterized by its compactness and semantic salience, contributes to         rated as structural constraints during the generation process. These
+reducing pixel-level embedding redundancy and enhances the model is            masks guide the synthesized images to form specific structures in
+resistance to steganalytic detection.                                          salient regions, thereby achieving the steganographic objective of visual
+3.4. U2-Net based image saliency mask extraction module                        controllability and semantic alignment.
+                                                                                        (3) Region-level Steganographic Instruction Labeling: In the method-
+In traditional image steganography, secret information is typically            ology presented in this paper, masks are generated for both the secret
+embedded into an explicit cover image. In contrast, CIS eliminates             image and the stego image. This mask information is labeled as the
+the dependence on a designated cover, enabling indirect information            ‘‘active region’’, guiding the system to perform information embedding
+transmission through semantic-driven mechanisms, sample indexing,              or expression solely within the salient areas. This approach enhances
+or generative modeling. To further enhance semantic retrievability,            both the expressiveness and robustness of the information embedded
+camouflage, and semantic alignment within this framework, a saliency-          within the image.
+aware strategy is introduced by incorporating the U2-Net model for
+salient region mask extraction. These masks guide the selection and            3.4.1. Efficient integration of U2-Net for real-time steganographic
+reconstruction of critical regions during the image generation process.                 U2-Net is a saliency detection model specifically designed for effi-
+The extracted salient regions from the secret and stego images are             cient salient object segmentation, featuring a deeply supervised
+respectively utilized in the two stages of the steganographic process:         encoder–decoder structure with nested residual U-blocks. Its architec-
+during the hiding stage, salient regions inform the generation of struc-       tural design enables multi-scale feature aggregation while maintain-
+turally important image content; during the reveal stage, they assist in       ing a relatively lightweight computational footprint. In the proposed
+accurately recovering the secret image from the targeted areas.                framework, U2-Net operates exclusively in inference mode during the
+
+    5
+
+S. Zhang et al.                                                                                                           Signal Processing 239 (2026) 110317
+
+steganographic embedding and revealing stages. Empirical evaluations                3.5.3. U2-Net mask enhances semantic consistency and controllability
+indicate that the inference time per image is on the order of millisec-                     In the proposed framework, saliency masks extracted by U2-Net are
+onds on high-performance GPUs (e.g., NVIDIA RTX 4090). Notably, the                 utilized at both the hiding and revealing stages, serving distinct but
+saliency mask is generated only once per image and does not participate             complementary functions that contribute to semantic alignment and
+in the iterative diffusion sampling process, thereby decoupling it from
+the main time-intensive operations of the framework. This design                    structural controllability.
+ensures that the integration of U2-Net introduces negligible latency in                         During the hiding process, the saliency mask derived from the
+practice, particularly in offline or near-real-time use cases. In addition,         secret image is employed to guide the diffusion model toward em-
+due to the binary and low-dimensional nature of the mask output,                    bedding information preferentially within visually and semantically
+further optimization strategies — such as mask caching, compression,                salient regions. This selective embedding strategy ensures that the
+or quantization — can be employed to minimize computational and                     hidden content aligns closely with the structural and semantic features
+storage overhead.                                                                   of the original image, thereby reducing embedding redundancy and
+                 Overall, the integration of U2-Net into the proposed framework
+balances effectiveness and efficiency, offering robust guidance for se-             enhancing visual coherence.
+mantically adaptive embedding while preserving the system is applica-                      During the revealing process, a saliency mask is re-extracted from
+bility across diverse hardware platforms, including those with limited              the received stego image to identify the active regions most likely
+computational resources.                                                            to contain embedded content. This facilitates accurate reconstruction
+                                                                                    by guiding the reverse diffusion process to focus denoising efforts on
+3.5. Mask-guided diffuse implicit writing                                           structurally relevant areas. The re-use of the mask enables the system
+               The framework is built around a conditional diffusion model that     to remain resilient to channel distortions (e.g., compression or noise)
+incorporates a noise estimator, utilizing a mask and two distinct con-              while preserving semantic consistency between the input prompt, mask,
+ditions as inputs to the diffusion process. In our implementation, these            and recovered image.
+conditions are represented as the private key () and the public key                        By consistently applying saliency masks at both stages, the frame-
+(            ), where the public key is openly available and the private key is     work establishes a bidirectional semantic constraint mechanism. This
+transmitted secretly. The complete workflow is illustrated in Fig. 1. This          not only improves the spatial localization of hidden information but
+section is divided into two main parts to discuss our CIS framework: the            also enhances the controllability of the diffusion trajectory under mul-
+embedding process and the revealing process.                                        timodal conditioning. The result is a system that produces stego and
+3.5.1. Hiding process                                                               recovered images with superior semantic fidelity, structural realism,
+             The embedding process is constructed upon the bidirectional trans-     and robustness under perturbation.
+formation mechanism of the deterministic DDIM framework, enabling
+the morphological conversion between the secret image (                   ) and
+the stego image (                   ) through forward diffusion and reverse re-     4. Experimentation and evaluation
+construction. To ensure controllability during the transformation, a
+pre-trained conditional diffusion model is employed, with differenti-
+ated constraint conditions serving dual roles as the public and private             4.1. Experimental setup
+keys. Specifically, a saliency mask and private key derived from the
+original secret image are used to achieve fine-grained disentanglement                     In all experiments conducted in this study, the pre-trained Stable
+and control. During the forward diffusion process, both the mask and
+private key are applied, while in the reverse reconstruction phase, the             Diffusion v1.5 model is employed as the conditional diffusion back-
+mask is reused in conjunction with the public key. The resulting stego              bone during both the forward diffusion in the hiding phase and the
+image can be publicly broadcast via open communication channels,                    reverse diffusion in the recovery phase. To enhance the visual fidelity
+allowing access by multiple potential receivers. The security of this               of the stego images, task-specific fine-tuning is applied to the model
+mechanism is underpinned by the principle of conditional constraint                 parameters. Furthermore, the deterministic DDIM sampling algorithm
+separation: the private key – functioning as a semantic fingerprint of              is adopted to ensure efficient and stable image generation. Both the
+the secret image – encodes its core content and must be securely trans-             forward and reverse diffusion processes are configured with 50 sam-
+mitted via a confidential channel, as its correctness directly determines           pling steps to maintain an optimal trade-off between computational
+the fidelity of reconstruction. In contrast, the public key influences
+only the content of the stego image and can be inferred from the                    efficiency and generation quality. To perform both qualitative and
+stego image itself, thus requiring no separate transmission. This key               quantitative evaluations of the proposed method, experiments are con-
+separation architecture enables both fine-grained encryption control                ducted on the Stega260 dataset, which is specifically designed for CIS.
+and enhanced security.                                                              The dataset comprises 260 images categorized into three major classes:
+                                                                                    humans, animals, and general objects (e.g., plants, food, furniture, and
+3.5.2. Revealing process                                                            buildings). During the experimental procedure, compact private keys
+             The recovery mechanism is built upon the invertible transformation     are first generated using the optimized BLIP model. Subsequently, the
+properties of the diffusion model, enabling precise extraction of the               most appropriate public key descriptions for guiding the conditional
+secret image through a key-guided reverse reconstruction process. Since             diffusion process are identified by leveraging the text–image alignment
+the received stego image (               ) at the receiver side may be affected
+by channel noise or intentional tampering, a bidirectional conditional              capabilities of the AI generated content (AIGC) model in conjunction
+diffusion architecture is employed to ensure robustness. During the for-            with a manual selection mechanism.
+ward process, a saliency mask (′             ) is regenerated from the received
+stego image (′              ). This mask, together with the public key, is used
+to condition the forward diffusion. In the reverse process, Introducing             4.2. Security
+private keys and masks to guide reconfiguration, ultimately restoring
+the original secret image. This dual-stage conditional recovery pipeline
+enhances resistance against perturbations and ensures the fidelity of                          The proposed framework ensures security from two complementary
+secret retrieval.                                                                   perspectives: (1) visual imperceptibility, which guarantees that the gen-
+
+    6
+
+S. Zhang et al.                                                          Signal Processing 239 (2026) 110317
+
+                   Table 1
+                   The given methods were quantitatively analyzed using the reference-free image evaluation models BRISQUE, NIQE, PIQE,
+                   RankIQA, and MetaIQA. The generated stego images were evaluated for their similarity to natural images in terms of visual
+                   imperceptibility.
+                   Methods          BRISQUE↓     NIQE↓     PIQE↓     RankIQA↓     MetaIQA↑
+                   Baluja           19.43        4.70      15.25     0.45         2.69
+                   HiNet            18.01        4.88      13.71     0.44         2.95
+                   HiDDen           17.78        4.94      11.28     0.40         2.82
+                   WengNet          17.84        5.09      9.54      0.43         2.97
+                   Cross            10.11        5.15      6.10      0.43         3.08
+                   Ours             9.85         5.16      5.81      0.42         3.13
+
+
+                   Table 2
+                   Security analysis. The closer the detection rate of a method is to 50%, the more secure the method is considered to be, since it
+                   indicates that its outputs are indistinguishable from random chance.
+                   Methods                       Average accuracy↓
+                              XuNet   YeNet   SRNet                                    SiaStegNet   StegNet   MISNet
+                   Baluja     34.47   35.23   38.25                                    38.50        37.11     50.00
+                   HiNet      33.25   32.99   32.87                                    29.82        32.87     50.00
+                   HiDDen     29.57   26.39   32.87                                    31.85        32.74     58.02
+                   WengNet    33.25   33.25   20.94                                    33.12        32.23     50.00
+                   Cross      27.43   30.38   32.56                                    21.28        35.64     50.39
+                   Ours       27.18   30.16   30.61                                    20.89        18.08     49.81
+
+
+erated stego images maintain natural appearance and do not arouse sus-        configured with   = 0.05, step size      = 0.01, and 10 iterations—standard
+picion from human observers; and (2) resistance to steganalysis, which        settings commonly adopted in adversarial robustness evaluations for
+aims to prevent successful detection by steganalytic algorithms. For          vision tasks. As shown in Fig. 3, the proposed framework demonstrates
+evaluating visual quality, a set of no-reference image quality assessment     notable robustness under both types of adversarial attacks, exhibiting
+(NR-IQA) models is employed, including BRISQUE [41], NIQE [42],               only a slight degradation in the quality of the recovered secret images.
+PIQE [43], RankIQA [44], and MetaIQA [45]. As shown in Table 1,               The model remains capable of reconstructing semantically meaningful
+the proposed method achieves a BRISQUE score of 9.85, a PIQE score            content despite the presence of perturbations. In contrast, the Cross
+of 5.81, and a MetaIQA score of 3.13, all of which outperform those           method suffers from pronounced detail loss and reduced visual fidelity.
+obtained by competing approaches. The NIQE and RankIQA scores are             Overall, the proposed approach achieves superior recovery perfor-
+comparable to those of baseline methods, further demonstrating that           mance under adversarial conditions, offering a more secure and reliable
+the visual fidelity of the generated stego images is on par with that of      steganographic solution in threat-prone environments.
+natural images in terms of imperceptibility.
+A rigorous evaluation protocol was established to assess the ste-             4.3. Image quality
+ganalysis resistance of the proposed approach. To ensure the reliability
+and generalizability of the conclusions, A detection framework was con-                     A comprehensive comparison was conducted between the proposed
+structed to implement cross-validation experiments, including six state-      method and the existing Cross approach. As illustrated in Fig. 4, both
+of-the-art deep learning-based models for steganalysis: XuNet [46],           methods share the same public key while utilizing different private
+YeNet [47], SRNet [48], SiaStegNet [14], StegNet [15], and MIS-               keys. Experimental results indicate that the Cross method tends to
+Net [49]. Importantly, this study discards the default configuration in       suffer from significant detail loss during the steganographic process.
+the literature. Instead, a unified optimization strategy was applied to       Specifically, two major issues were observed: (1) the stego image
+all steganalysis networks. Specifically, each model was trained using         generated by Cross often exhibits abnormal pixel clustering in texture-
+the Adam optimizer, with a weight decay coefficient set to 1 − 5 and          rich regions, leading to noticeable visual artifacts; and (2) the recovered
+an initial learning rate of 2 − 4. These hyperparameters were empir-          secret image typically suffers from structural distortion and substantial
+ically validated in preliminary experiments and shown to effectively          loss of fine-grained information. In contrast, the method in this paper
+enhance convergence stability across models. Detection accuracy was           has significant advantages in preserving image details. The generated
+employed as the core evaluation metric, which is negatively correlated        stego images exhibit higher visual realism and saturation, while the re-
+with the security of the steganographic method – that is, lower ac-           constructed secret images retain greater structural integrity and visual
+curacy indicates a stronger resistance to steganalysis. Each of the six       fidelity.
+steganalysis models was retrained on the Animal Image and Human                          As illustrated in Fig. 5, the Revealed_resi images represent the
+Face subsets, and tested on the Stega260 dataset. Cross-validation was        visualized residuals between the original secret images and the recon-
+conducted across all six models, and the average detection accuracy           structed ones, with the residuals magnified fivefold to enhance visual
+was reported. As shown in Table 2, the proposed method demonstrated           perception. A comparative analysis with the Cross method demon-
+outstanding resistance to steganalysis in four representative models –        strates that the proposed approach achieves superior visual fidelity
+XuNet, SiastegNet, StegNet, and MISNet. These cross-model evaluation          in residual visualization. Specifically, the edge structures are more
+results strongly validate the robustness of our method when confronted        clearly preserved, indicating that the proposed method exhibits im-
+with steganalysis models based on diverse feature extraction strategies.      proved reconstruction performance in recovering fine-grained details
+To evaluate the security of the proposed steganographic framework             of the secret image.
+against adversarial perturbations, two gradient-based attack methods
+were employed: the Fast Gradient Sign Method (FGSM) and Projected             4.4. Robustness
+Gradient Descent (PGD). These attacks simulate worst-case scenarios to
+assess the sensitivity of the stego image decoder and identify potential                       To comprehensively evaluate the robustness of the proposed
+vulnerabilities under adversarial conditions. In the experiments, FGSM        steganographic method, a series of simulated experiments were con-
+was applied with a perturbation magnitude of = 0.05, while PGD was            ducted under typical image degradation scenarios, including both
+
+                                                     7
+
+S. Zhang et al.    Signal Processing 239 (2026) 110317
+
+
+
+
+
+
+
+
+
+
+Fig. 3. An in-depth comparison was conducted between the proposed method and the existing Cross approach. The two methods employed different private keys
+but shared the same public key.
+
+
+
+
+signal-based and geometric distortions, as well as real-world perturba-            the robustness and practical applicability of the proposed approach in
+tions. Gaussian noise with varying standard deviations ( ∈ [10, 20, 30])           complex and adverse degradation scenarios.
+and JPEG compression with different quality factors (Q ∈ [20, 40, 80])
+were applied to assess resistance to common signal degradations.
+For geometric distortions, a fixed-angle rotation of 10 degrees was                5. Conclude
+introduced to each stego image prior to secret recovery, simulating
+mild misalignment or camera-induced rotation. To further evaluate                              A generalized CIS framework, BUStega, is proposed to address
+resilience against structural alterations, a crop-and-resize attack was            critical challenges in security, robustness, and image fidelity faced by
+employed by cropping a central region covering 90% of the image                    existing steganographic methods. By introducing a dynamic semantic
+and resizing it back to the original resolution using bilinear interpo-            key generation mechanism, the reliance on fixed prompts is signifi-
+lation, which reflects typical image manipulations encountered during              cantly reduced, enhancing adaptability and security. Furthermore, the
+platform compression or manual editing. In addition, real-world com-               integration of visual saliency-guided mask control with a multi-scale
+pression artifacts introduced by messaging platforms such as WeChat
+were simulated by encoding and decoding each stego image using                     feature fusion strategy improves the stability of steganographic images
+JPEG compression with a quality factor of 40 via the Pillow (PIL)                  under complex perturbations and enhances the reconstruction quality
+library, thereby replicating the practical degradation effects caused by           of secret images. Experimental results demonstrate that the proposed
+aggressive platform-level image compression. As summarized in Table                method outperforms existing state-of-the-art approaches across mul-
+3, the proposed method demonstrates notable robustness, with the                   tiple evaluation metrics, particularly exhibiting superior robustness
+Peak Signal-to-Noise Ratio (PSNR) is not significant in all degraded               and confidentiality when subjected to typical channel distortions such
+scenes. In contrast, competing methods experienced significant PSNR                as compression and noise. Future work will explore the potential of
+degradation under similar conditions. Notably, under Gaussian noise                this framework in cross-modal steganography, quantum-secure key
+levels of  = 10 and  = 20, the proposed method achieved supe-                      distribution, and privacy protection for medical images, advancing the
+rior secret image reconstruction, with PSNR values of 20.65 dB and                 development of coverless steganography towards higher security levels
+19.13 dB, respectively. Furthermore, it consistently outperformed other            and broader application domains.
+methods across all evaluated JPEG compression settings, attaining the
+highest reconstruction quality under all tested quality factors. Similar
+performance was observed under simulated real-world transmission                   CRediT authorship contribution statement
+conditions and combined attacks, where the method continued to
+deliver the best recovery quality of secret images.                                          Shengcai Zhang: Writing – review & editing, Writing – original
+    As illustrated in Fig. 6, two types of degradation scenarios, Gaussian         draft, Methodology, Investigation. Junkai Fu: Writing – review & edit-
+noise and JPEG compression, were selected. Challenging degradation                 ing, Supervision, Methodology, Investigation. Dezhi An: Supervision,
+parameters were configured (Gaussian noise with a standard deviation
+of  = 20 and JPEG compression with a quality factor of               = 40). As     Funding acquisition.
+illustrated in Fig. 7, three representative scenarios were selected to sim-
+ulate real-world WeChat transmission, rotation attacks, and combined               Declaration of competing interest
+attacks. Except for the proposed method, all other approaches either
+completely failed or exhibited severe color distortion under these ex-
+tremely challenging degradation conditions. In contrast, the proposed                          The authors declare that they have no known competing finan-
+method was able to recover the overall content of the secret image                 cial interests or personal relationships that could have appeared to
+while preserving high semantic consistency. These results highlight                influence the work reported in this paper.
+
+    8
+
+    S. Zhang et al.    Signal Processing 239 (2026) 110317
+
+        Stego image    Revealed image    Stego image    Revealed image
+        Secret        Cross        Secret
+
+
+
+  =  ee  nk
+  muy  et  er  wt  For  leat  al  bison  Fornell
+  ik,  Toe  >  a  (  4  LA  FF
+  eoss.a  walks  walkin  gt  ouria  .  ry
+  For  muddy  grass  For  walking  8  elephant  1  an  woman
+  =
+  Ã©
+   ae  aa  fd  i,   Â¢  Ky  <  4104  el
+  $8  tiger  CO
+  tower  ae  fldnet  Ferousatgnd  $8  lon
+  7
+  a4  Ds  4  aI  P  ae  rar  y  |
+  J  RES
+
+  |
+
+  i   Forres   kin sanding  no  ofa  ad  Fr  usa  cow  cd,  J  woman with  Nowe   file  Gel  wih  amin
+  =  a  7  ="  4
+  =  es  |
+  a  i  ASS  ANS  al
+
+  :  ss  Â¢  6  6  $
+  X  X  black  it  i  i  se  â
+  cose  wenn  whe  usa  very  ety  woman  ine  Facousa  8  cl
+  4  4  4  | x  a
+  A
+
+  3  a  ANG  |  ae
+  Â¥.  Y  ee  ce  <a  eu  eu
+  A  AN  AS
+
+
+
+    Fig. 4. Visual comparison of the proposed method and the Cross method under two types of adversarial attacks (PGD and FGSM).
+
+
+  Cross  Ours
+
+  Secret  Stego  _Recealed  Revealed_resi  Secret  Secret_mask ol  Revealed
+  ee
+
+  Ree  â  af  hy
+  .  a  â  ae  Fs
+
+  Aa  RR
+  mea  SS  ee  |  ee  Fae  Zee  =>  oy
+  fe  â
+
+
+
+    a                     i                                                                                                                                                           -            Poon
+
+
+
+Fig. 5. A comparison of residual maps between the proposed method and the existing Cross method was conducted. The Revealed_resi refers to the image
+representing the amplified residual, obtained by quantifying the difference between the original secret image and the recovered secret image after steganography,
+with a magnification factor of 5.
+
+
+                                                                                           9
+
+  S. Zhang et al.                                                                                                      Signal Processing 239 (2026) 110317
+
+      Table 3
+      PSNR (dB) results of recovered images when degradation occurs in encrypted images on the Stega260 dataset. For Gaussian noise,
+      the standard deviation « ∈ [10, 20, 30]. For JPEG degradation, the compression factor Q ∈ [20, 40, 80], and simulated real-world
+      distortions such as Microsoft transmission compression, rotation, and combined attacks.
+                     Methods    Clean     Gaussian noise                   JPEG compression              WeChat    Rotation   Combined
+                                               = 10        = 20  = 30      Q=20      Q=40      Q=80
+                     Baluja     28.64     13.21        9.51      8.09      12.58     15.63     19.20     15.74     16.01      15.36
+                     HiNet      25.68     12.85        11.42     10.25     10.55     10.59     10.65     10.37     9.16       10.21
+                     HiDDen     29.24     11.99        9.53      8.22      14.73     16.91     18.83     8.90      14.88      14.41
+                     Cross      22.68     19.96        18.29     17.37     19.98     20.47     22.10     21.06     14.51      15.55
+                     Ours       24.14     20.65        19.13     17.36     20.53     21.90     23.11     21.35     14.63      15.56
+
+
+                         Clean      JPEG
+  Ej                                    a    |    Swed                    7     ha.          igs                    No
+                    _]                  |                                                          EA      i      a is
+
+  Z                             This,             pees          Ci           +0                                   |                     Mae
+  =                             Bes                                       Ri       Gi                                  Agee                  ee
+  a     ne   nis    tha}            WEN           cu      Bar   Gin       $e       Gia   ee”       BS          .         |       a      Mea  eel
+  :                                                                                                                            off
+  2                             fh                                                =      ws                                                     We
+                    |                   {                                                a                 ae  M       |     ESP         Gs
+                                th                                        |      Aw      Aes      | Aw     Vii
+                                a                                                                                  Ms Po
+                                          tere       (tam                                                              re
+             nis                           cat             :    Secret                             Secret          Mls  ls        FF     lh
+                                Revealed image                                         Revealed                             Revealed
+
+  Fig. 6. A comparison was conducted between the original secret images and the recovered secret images across different methods. Two degradation scenarios,
+  Gaussian noise and JPEG compression, were selected. Challenging degradation parameters were configured, including a standard deviation of  = 20 for Gaussian
+  noise and a quality factor of QF = 40 for JPEG compression.
+
+
+Secret  Combined  Rotation  Combined
+zz  hes  Pixs  |
+2  a9  presen  Â¥  Woe  4  PRE  |
+ee
+ee
+tam
+
+A  =  poe  |  |  9  Â¥)  Pee  |  Be.
+aes  Es  PR
+
+a  ig  id  ae 2s  3
+es ee  ee  2  pag
+
+6  ââ  ~  Pr  Th  |  |
+a  Be  Bs
+H  =  Was  an  Pa
+ol  eed  as  4  5
+Secret  Revealed image  Secret  Revealed  Revealed image
+
+Fig. 7. A comparison was made between the original secret image and the restored secret image under different methods. Three scenarios were selected: WeChat
+transmission, rotation attack, and combined attack.
+
+ 10
+
+S. Zhang et al.                                                                                 Signal Processing 239 (2026) 110317
+
+Acknowledgments                                                                                         [22] A. Nichol, P. Dhariwal, A. Ramesh, P. Shyam, P. Mishkin, B. McGrew, I.
+                                                                                            Sutskever, M. Chen, Glide: Towards photorealistic image generation and editing
+This work was supported by Innovation Foundation Project of Gansu                           with text-guided diffusion models, 2021, arXiv preprint arXiv:2112.10741.
+                                                                                                     [23] Y. Peng, D. Hu, Y. Wang, K. Chen, G. Pei, W. Zhang, Stegaddpm: Generative
+                         Provincial Department of Education, China (Grant No: 2022CYZC-     image steganography based on denoising diffusion probabilistic model, in:
+                     57, 2025B-134), Lanzhou Science and Technology Plan Project, China     Proceedings of the 31st ACM International Conference on Multimedia, 2023,
+                     (Grant No: 2023-1-53), Anning Science and Technology Plan Project,     pp. 7143–7151.
+                  China (Grant No: 2024-JB-5), and University-level Innovative Research               [24] T. Bui, S. Agarwal, N. Yu, J. Collomosse, Rosteals: Robust steganography
+                                                                                            using autoencoder latent space, in: Proceedings of the IEEE/CVF Conference on
+Team of Gansu University of Political Science and Law, China.                               Computer Vision and Pattern Recognition, 2023, pp. 933–942.
+                                                                                                   [25] T.M. Jois, G. Beck, G. Kaptchuk, Pulsar: Secure steganography for diffusion
+Data availability                                                                           models, in: Proceedings of the 2024 on ACM SIGSAC Conference on Computer
+                                                                                            and Communications Security, 2024, pp. 4703–4717.
+                                                                                                  [26] J. Yu, X. Zhang, Y. Xu, J. Zhang, Cross: Diffusion model makes controllable,
+Data will be made available on request.                                                     robust and secure image steganography, Adv. Neural Inf. Process. Syst. 36 (2023)
+                                                                                            80730–80743.
+                                                                                               [27] J. Li, D. Li, C. Xiong, S. Hoi, Blip: Bootstrapping language-image pre-training
+References                                                                                  for unified vision-language understanding and generation, in: International
+                                                                                            Conference on Machine Learning, PMLR, 2022, pp. 12888–12900.
+                                                                                                  [28] T. Pevny,` T. Filler, P. Bas, Using high-dimensional image models to perform
+    [1] S.-x. Wang, H.-w. Chen, Q.-y. Zhao, L.-y. Guo, X.-y. Deng, W.-g. Si, Z.-q. Sun,     highly undetectable steganography, in: Information Hiding: 12th International
+Preserving scheme for user’s confidential information in smart grid based on                Conference, IH 2010, Calgary, AB, Canada, June 28-30, 2010, Revised Selected
+digital watermark and asymmetric encryption, J. Central South Univ. 29 (2)                  Papers 12, Springer, 2010, pp. 161–177.
+(2022) 726–740.                                                                                   [29] W.-Y. Chen, Color image steganography scheme using set partitioning in hier-
+        [2] S. Rustad, A. Syukur, P.N. Andono, et al., Inverted LSB image steganography     archical trees coding, digital Fourier transform and adaptive phase modulation,
+using adaptive pattern to improve imperceptibility, J. King Saud Univ.-Comput.              Appl. Math. Comput. 185 (1) (2007) 432–448.
+Inf. Sci. 34 (6) (2022) 3559–3568.                                                                  [30] M.Y. Valandar, P. Ayubi, M.J. Barani, A new transform domain steganography
+         [3] R. Sonar, G. Swain, Steganography based on quotient value differencing and     based on modified logistic chaotic map for color images, J. Inf. Secur. Appl. 34
+pixel value correlation, CAAI Trans. Intell. Technol. 6 (4) (2021) 504–519.                 (2017) 142–151.
+         [4] Y. Lin, Z. Xie, T. Chen, X. Cheng, H. Wen, Image privacy protection scheme            [31] S.-P. Lu, R. Wang, T. Zhong, P.L. Rosin, Large-capacity image steganography
+based on high-quality reconstruction DCT compression and nonlinear dynamics,                based on invertible neural networks, in: Proceedings of the IEEE/CVF Conference
+Expert Syst. Appl. 257 (2024) 124891.                                                       on Computer Vision and Pattern Recognition, 2021, pp. 10816–10825.
+            [5] V. Kumar, D. Kumar, A modified DWT-based image steganography technique,        [32] D. Duan, S. Shen, S. Yu, Y. Yuan, Q. Zhou, H. Lv, H. Lin, DenseJIN: Dense depth
+Multimedia Tools Appl. 77 (2018) 13279–13308.                                               image steganography model with joint invertible and noninvertible mechanisms,
+             [6] B. Li, M. Wang, J. Huang, X. Li, A new cost function for spatial image     IEEE Trans. Circuits Syst. Video Technol. (2024).
+steganography, in: 2014 IEEE International Conference on Image Processing,                     [33] Z.-L. Yang, S.-Y. Zhang, Y.-T. Hu, Z.-W. Hu, Y.-F. Huang, VAE-Stega: linguistic
+ICIP, IEEE, 2014, pp. 4206–4210.                                                            steganography based on variational auto-encoder, IEEE Trans. Inf. Forensics
+[7] V. Holub, J.     Fridrich,  T. Denemark, Universal distortion function for              Secur. 16 (2020) 880–895.
+steganography in an arbitrary domain, EURASIP J. Inf. Secur. 2014 (2014) 1–13.                    [34] J. Yang, X. Liao, ACGIS: Adversarial cover generator for image steganography
+      [8] W. Tang, H. Li, W. Luo, J. Huang, Adaptive steganalysis against WOW embedding     with noise residuals features-preserving, Signal Process., Image Commun. 113
+algorithm, in: Proceedings of the 2nd ACM Workshop on Information Hiding and                (2023) 116927.
+Multimedia Security, 2014, pp. 91–96.                                                             [35] X. Li, L. Chen, T. Fu, Z. Fu, Y. Gao, Coverless image steganography based on
+                                                                                            semantic-controlled text-to-image generation, IEEE Trans. Circuits Syst. Video
+           [9] J. Zhu, R. Kaplan, J. Johnson, L. Fei-Fei, Hidden: Hiding data with deep     Technol. (2025).
+networks, in: Proceedings of the European Conference on Computer Vision,                   [36] Y. Yang, Z. Liu, J. Jia, Z. Gao, Y. Li, W. Sun, X. Liu, G. Zhai, DiffStega: towards
+ECCV, 2018, pp. 657–672.                                                                    universal training-free coverless image steganography with diffusion models,
+         [10] K.A. Zhang, A. Cuesta-Infante, L. Xu, K. Veeramachaneni, SteganoGAN: High     2024, arXiv preprint arXiv:2407.10459.
+capacity image steganography with GANs, 2019, arXiv preprint arXiv:1901.                        [37] J. Sohl-Dickstein, E. Weiss, N. Maheswaranathan, S. Ganguli, Deep unsupervised
+03892.                                                                                      learning using nonequilibrium thermodynamics, in: International Conference on
+     [11] S. Magdy, S. Youssef, K.M. Fathalla, S. ElShehaby, DeepSteg: Integerating new     Machine Learning, pmlr, 2015, pp. 2256–2265.
+paradigms of cascaded deep video steganography for securing digital data, Alex.                [38] R. Gal, Y. Alaluf, Y. Atzmon, O. Patashnik, A.H. Bermano, G. Chechik, D. Cohen-
+Eng. J. 116 (2025) 483–501.                                                                 Or, An image is worth one word: Personalizing text-to-image generation using
+ [12] J. Jing, X. Deng, M. Xu, J. Wang, Z. Guan, Hinet: Deep image hiding by invertible     textual inversion, 2022, arXiv preprint arXiv:2208.01618.
+network, in: Proceedings of the IEEE/CVF International Conference on Computer                 [39] C. Saharia, W. Chan, H. Chang, C. Lee, J. Ho, T. Salimans, D. Fleet, M. Norouzi,
+Vision, 2021, pp. 4733–4742.                                                                Palette: Image-to-image diffusion models, in: ACM SIGGRAPH 2022 Conference
+[13] X. Liao, J. Yin, M. Chen, Z. Qin, Adaptive payload distribution in multiple images     Proceedings, 2022, pp. 1–10.
+steganography based on image texture features, IEEE Trans. Dependable Secur.                     [40] A. Lugmayr, M. Danelljan, A. Romero, F. Yu, R. Timofte, L. Van Gool, Repaint:
+Comput. 19 (2) (2020) 897–911.                                                              Inpainting using denoising diffusion probabilistic models, in: Proceedings of the
+      [14] W. You, H. Zhang, X. Zhao, A siamese CNN for image steganalysis, IEEE Trans.     IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2022, pp.
+Inf. Forensics Secur. 16 (2020) 291–306.                                                    11461–11471.
+    [15] X. Deng, B. Chen, W. Luo, D. Luo, Fast and effective global covariance pooling          [41] A. Mittal, A.K. Moorthy, A.C. Bovik, No-reference image quality assessment in
+network for image steganalysis, in: Proceedings of the ACM Workshop on                      the spatial domain, IEEE Trans. Image Process. 21 (12) (2012) 4695–4708.
+Information Hiding and Multimedia Security, 2019, pp. 230–234.                                    [42] A. Mittal, R. Soundararajan, A.C. Bovik, Making a ‘‘completely blind’’ image
+   [16] F. Peng, G. Chen, M. Long, A robust coverless steganography based on generative     quality analyzer, IEEE Signal Process. Lett. 20 (3) (2012) 209–212.
+adversarial networks and gradient descent approximation, IEEE Trans. Circuits                    [43] N. Venkatanath, D. Praneeth, M.C. Bh, S.S. Channappayya, S.S. Medasani, Blind
+Syst. Video Technol. 32 (9) (2022) 5817–5829.                                               image quality evaluation using perception based features, in: 2015 Twenty First
+  [17] J. Tan, X. Liao, J. Liu, Y. Cao, H. Jiang, Channel attention image steganography     National Conference on Communications, NCC, IEEE, 2015, pp. 1–6.
+with generative adversarial networks, IEEE Trans. Netw. Sci. Eng. 9 (2) (2021)                    [44] X. Liu, J. Van De Weijer, A.D. Bagdanov, Rankiqa: Learning from rankings for
+888–903.                                                                                    no-reference image quality assessment, in: Proceedings of the IEEE International
+          [18] Y. Luo, J. Qin, X. Xiang, Y. Tan, Coverless image steganography based on     Conference on Computer Vision, 2017, pp. 1040–1049.
+multi-object recognition, IEEE Trans. Circuits Syst. Video Technol. 31 (7) (2020)                   [45] H. Zhu, L. Li, J. Wu, W. Dong, G. Shi, MetaIQA: Deep meta-learning for no-
+2779–2791.                                                                                  reference image quality assessment, in: Proceedings of the IEEE/CVF Conference
+     [19] H.A. Rehman, U.I. Bajwa, R.H. Raza, S. Alfarhood, M. Safran, F. Zhang, Lever-     on Computer Vision and Pattern Recognition, 2020, pp. 14143–14152.
+                                                                                                [46] G. Xu, H.-Z. Wu, Y.-Q. Shi, Structural design of convolutional neural networks
+aging coverless image steganography to hide secret information by generating                for steganalysis, IEEE Signal Process. Lett. 23 (5) (2016) 708–712.
+anime characters using GAN, Expert Syst. Appl. 248 (2024) 123420.                                    [47] J. Ye, J. Ni, Y. Yi, Deep learning hierarchical representations for image
+      [20] J. Song, C. Meng, S. Ermon, Denoising diffusion implicit models, 2020, arXiv     steganalysis, IEEE Trans. Inf. Forensics Secur. 12 (11) (2017) 2545–2557.
+preprint arXiv:2010.02502.                                                                       [48] M. Boroumand, M. Chen, J. Fridrich, Deep residual network for steganalysis of
+          [21] R. Rombach, A. Blattmann, D. Lorenz, P. Esser, B. Ommer, High-resolution     digital images, IEEE Trans. Inf. Forensics Secur. 14 (5) (2018) 1181–1193.
+image synthesis     with latent  diffusion  models,  in:  Proceedings  of           the               [49] M. Hu, H. Wang, Mutual information-optimized steganalysis for generative
+IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2022, pp.                   steganography, IEEE Trans. Inf. Forensics Secur. (2025).
+10684–10695.
+
+    11

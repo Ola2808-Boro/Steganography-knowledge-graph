@@ -1,1150 +1,763 @@
-PDF Download
-3733102.3733112.pdf
-14 February 2026
-Total Citations: 0
-. Total Downloads: 455
+      DIGITAL        fo      <Smopen>                                             PDF Download
+                                                                                  3733102.3733112.pdf
+                                                                                  14 February 2026
+                                                                                  Total Citations: 0
+                                                                                  Total Downloads: 455
+    4 Latest updates: hps://dl.acm.org/doi/10.1145/3733102.3733112       Published: 18 June 2025
+    RESEARCH-ARTICLE                                                      Citation in BibTeX format
+    Color Image Steganography Using Generative Adversarial Networks
+    with a Phased Training Strategy                                       IH&amp;MMSEC '25: ACM Workshop
+                                                                          on Information Hiding and Multimedia
+                                                                          Security
+    SAIXING ZHOU, Sun Yat-Sen University, Guangzhou, Guangdong, China     June 18 - 20, 2025
+                                                                          San Jose, USA
+    MIAOXIN YE, Sun Yat-Sen University, Guangzhou, Guangdong, China       Conference Sponsors:
+    WEIQI LUO, Sun Yat-Sen University, Guangzhou, Guangdong, China        SIGMM
+    XIN LIAO, Hunan University, Changsha, Hunan, China
+    KANGKANG WEI, Nanchang University, Nanchang, Jiangxi, China
+
+    Open Access Support provided by:
+    Sun Yat-Sen University
+    Hunan University
+    Nanchang University
+
+
+
+
+
+
+
+
+
+
+    IH&MMSEC '25: Proceedings of the 2025 ACM Workshop on Information Hiding and Multimedia Security (June 2025)
+                                                                          hps://doi.org/10.1145/3733102.3733112
+                                                                                             ISBN: 9798400718878
 .
-Latest updates: hps://dl.acm.org/doi/10.1145/3733102.3733112 .
-.
-Published: 18 June 2025
-.
-. .
-RESEARCH-ARTICLE .
-Citation in BibTeX format
-Color Image Steganography Using Generative Adversarial Networks
-.
-.
-with a Phased Training Strategy IH&amp;MMSEC '25: ACM Workshop
-on Information Hiding and Multimedia
-Security
-SAIXING ZHOU, Sun Yat-Sen University, Guangzhou, Guangdong, China June 18 - 20, 2025
-San Jose, USA
-.
-MIAOXIN YE, Sun Yat-Sen University, Guangzhou, Guangdong, China .
-.
-Conference Sponsors:
-. WEIQI LUO, Sun Yat-Sen University, Guangzhou, Guangdong, China SIGMM
-.
-XIN LIAO, Hunan University, Changsha, Hunan, China
-.
-KANGKANG WEI, Nanchang University, Nanchang, Jiangxi, China
-.
-.
-.
-Open Access Support provided by:
-.
-Sun Yat-Sen University
-.
-Hunan University
-.
-Nanchang University
-.
-IH&MMSEC '25: Proceedings of the 2025 ACM Workshop on Information Hiding and Multimedia Security (June 2025)
-hps://doi.org/10.1145/3733102.3733112
-ISBN: 9798400718878
-.
-Color Image Steganography Using Generative Adversarial
-Networks with a Phased Training Strategy
-SaixingZhou MiaoxinYe WeiqiLuo∗
-SunYat-senUniversity SunYat-senUniversity SunYat-senUniversity
-Guangzhou,China Guangzhou,China Guangzhou,China
-zhousx7@mail2.sysu.edu.cn yemx8@mail2.sysu.edu.cn luoweiqi@mail.sysu.edu.cn
-XinLiao KangkangWei
-HunanUniversity NanchangUniversity
-Changsha,China Nanchang,China
-xinliao@hnu.edu.cn kkwei@ncu.edu.cn
-Abstract 1 Introduction
-Mostexistingsteganographictechniquesareprimarilydesignedfor Imagesteganography[17]leveragesthestatisticalredundancyof
-grayscaleimages.Whendirectlyappliedtocolorimageswithout coverimagesandtheperceptualcharacteristicsofhumanvisionto
-consideringinter-channelcolorinteractions,theirsecuritycanbe embedsecretinformationbyalteringspecificembeddingunits(e.g.,
-significantlycompromised.Inthispaper,weproposeanovelcolor pixelvalues,DCTcoefficients),facilitatingcovertcommunication.
-imagesteganographymethodbasedongenerativeadversarialnet- Currentsteganographytechniquesarebasedontheminimaldis-
-works(GANs).Ourframeworkfeaturesadual-branchgenerator tortionframework[7],wherethefocusisondesigningdistortion
-andadiscriminatorequippedwithmultiplesteganalyticnetworks, functionsforeachembeddingunit,followedbyencodingschemes
-eachfocusedonaspecificcolorchannel.Thisarchitectureenables (e.g., STC [6], SPC[26]) for embedding secret information. Typ-
-theprogressivelearningofasymmetricembeddingcostsacross ical method includes HUGO [18], WOW [9], S-UNIWARD [10],
-channelsfromscratch.Wealsointroduceaphasedtrainingstrat- andHILL[13].Thesemethodsallocatelowerembeddingcoststo
-egythatfacilitatesthelearningofinter-channelcolorinteractions texture-richregionsandhighercoststosmoother,simplerareas.
-andoptimizesthesecurityofeachcolorchannelindistinctphases, This approach embeds more secret data in regions where pixel
-improvingoverallsecurity.Furthermore,weproposeanewadap- changesarelessperceptibleandhardertomodel,enhancingthe
-tiveupdatestrategyandintroducetheMeanAbsoluteDeviation steganographysecurity.Theaforementionedmethodsaresymmet-
-(MAD)lossfunctiontomaintainadynamicbalancebetweenthe ricsteganographytechniquesthattreatthecostsofembedding+1
-generatoranddiscriminator,therebyprogressivelyenhancingthe and−1pixelmodificationsequally.Incontrast,Lietal.andDene-
-generator’ssteganographicperformanceduringtraining.Extensive marketal.proposedasymmetricsteganographystrategy,CMD[14]
-comparativeexperimentsdemonstratethattheproposedmethod andSMD[4],respectively.Theseapproachessegmentthecover
-achievesstate-of-the-artsecurityagainstcolorimagesteganalysis. imageintonon-overlappingsub-images,sequentiallyembeddata,
-Comprehensiveablationstudiesfurthervalidatetheeffectiveness andupdatethecostsinunmodifiedareasbasedonthedirection
-andrationalebehindourapproach. ofpixelalterations.Thisresultsinasymmetricembeddingcosts,
-enhancingtheoverallsecurityofthesteganography.
-Keywords However,allofthemethodsmentionedabovearedesignedfor
-Imagesteganography,Generativeadversarialnetworks(GANs), grayscaleimages.Directlyapplyingthesetechniquestotheindi-
-Embeddingcosts vidualcolorchannelsofcolorimagesmayresultinnoticeableem-
-beddingartifacts,therebyreducingtheirsecurity.Althoughsome
-ACMReferenceFormat:
-steganographicmethodshavebeendevelopedforcolorimages,
-SaixingZhou,MiaoxinYe,WeiqiLuo,XinLiao,andKangkangWei.2025.
-suchasTangetal.’sCMD-C[22]strategy,whichextendstheCMD
-ColorImageSteganographyUsingGenerativeAdversarialNetworkswith
-aPhasedTrainingStrategy.InACMWorkshoponInformationHidingand methodtocolorimages,itislesseffectiveduetoitsfailuretoac-
-MultimediaSecurity(IH&MMSEC’25),June18–20,2025,SanJose,CA,USA. countforthecorrelationsbetweenthecolorchannels.Liaoetal.
-ACM,NewYork,NY,USA,11pages.https://doi.org/10.1145/3733102.3733112 proposedtheACMP[16]strategy,whichaggregatesthechangesin
-theembeddedmessagebyadjustingtheinitialdistortionatmodifi-
-∗CorrespondingAuthor.
-cationpointsacrossallthreechannels,concentratingthechanges
-Permissiontomakedigitalorhardcopiesofallorpartofthisworkforpersonalor intextureregions.Wangetal.introducedtheasymmetricGINA
-classroomuseisgrantedwithoutfeeprovidedthatcopiesarenotmadeordistributed
-[23] strategy, inspired by CMD, that considers the correlations
-forprofitorcommercialadvantageandthatcopiesbearthisnoticeandthefullcitation
-onthefirstpage.Copyrightsforcomponentsofthisworkownedbyothersthanthe anddifferencesbetweenchannels.Thisapproachensuressynchro-
-author(s)mustbehonored.Abstractingwithcreditispermitted.Tocopyotherwise,or nizationbetweenthered(r)andblue(b)channelswiththegreen
-republish,topostonserversortoredistributetolists,requirespriorspecificpermission
-(g)channelandselectivelyupdatesembeddingcostsbasedonthe
-and/orafee.Requestpermissionsfrompermissions@acm.org.
-IH&MMSEC’25,SanJose,CA,USA complexitypriorityprinciple,significantlyenhancingthesecurity
-©2025Copyrightheldbytheowner/author(s).PublicationrightslicensedtoACM. ofcolorimagesteganography.Pleasenotethatthemethodsmen-
-ACMISBN979-8-4007-1887-8/25/06
-tionedaboveprimarilyrelyonexistinggrayscalealgorithms(e.g.,
-https://doi.org/10.1145/3733102.3733112
-142
-IH&MMSEC’25,June18–20,2025,SanJose,CA,USA Zhouetal.
-S-UNIWARDandHILL)toinitializetheembeddingcostsforeach significantlyoutperformsexistingapproachesintermsof
-channelbeforeapplyingtheproposedcostupdatestrategies.With security.Furthermore,manyablationstudiesvalidatethe
-theriseofdeeplearning,adversarialexamplesandGenerativeAd- effectiveness of our network design and loss function in
-versarialNetworks(GANs)havealsobeenappliedtocolorimage improvingsteganographicperformance.
-steganography.Forexample,Qinetal.introducedtheadversarial
-sample-basedmethodGEAP[19],whichutilizestheexistingcolor 2 ProposedMethod
-steganography-CPV[20]toinitializetheembeddingcostsand Inthissection,wegiveadetailedintroductiontotheproposed
-thenupdatesitthroughanadversarialmechanismtoresistdetec- GANsmodel,coveringthephasedtrainingandembeddingprocess,
-tionbytargetsteganalysismodels.However,itssecurityisfound the design of the generators and discriminators, as well as the
-tobeweakercomparedtotheGINAstrategy. adaptiveupdatestrategyandlossfunctions.
-Unlikethemethodsmentionedabove,Liaoetal.proposedthe
-firstGAN-basedapproach,CIS-GAN[15],fordesigningthestegano- 2.1 Phasedtraining-embeddingprocess
-graphicdistortionfunctionforcolorimages.Thismethodcanlearn
-AsshowninFig.1,theproposedmethodconsistsofthreestages,
-theasymmetricembeddingcostsofcolorimagesfromscratch.How-
-witheachstagededicatedtotrainingandembeddingforaspecific
-ever,ithastwolimitations.First,themodelusesarelativelyweaker
-colorchannel.ThetrainingandembeddingprocessofStage1is
-steganalyzer,Xu-Net[27],asitsdiscriminator,whichlikelylimits
-illustratedinFig.1-(a),whilethesubsequentstages(asshowninFig.
-theperformanceofthegenerator.Second,themodeladoptsasi-
-1-(b)andFig.1-(c))followasimilarapproach.Thekeydifference
-multaneousembeddingstrategy,embeddinginformationintoall
-isthattheinputforlaterstagesincorporatestheresultingimages
-colorchannelsatthesametime.Thisapproachmakesitdifficultto
-embeddedintheprecedingstages.Basedonourcomparativeex-
-effectivelycapturethecorrelationsbetweenthechannels,limiting
-perimentsinSection3-3.3,thepreferredorderfortrainingand
-itsabilitytoenhancethesecurityofthesteganographicmethod. embeddingthecolorchannelsis𝑟 →𝑏 →𝑔.
-Asaresult,itssecurityperformanceisunsatisfactory.
-Forclarity,wedefinethefollowingsymbols.Assumethatthe
-Inthispaper,weproposeanovelcolorimagesteganography color cover images𝐶 have a size of 𝐻 ×𝑊 ×3 and are in the
-method based on generative adversarial networks (GANs). The
-RGB(red,green,blue)colorspace.Theindividualchannelsare
-methodemploysaphasedembeddingstrategythattakesintoac- denotedas𝐶 𝑟 ,𝐶 𝑔 ,𝐶 𝑏,eachwithasizeof𝐻×𝑊 ×1.Duringeach
-countthecorrelationsbetweencolorchannels,dividingthetraining
-stage,theresultingstegoimagesforthethreecolorchannelsfrom
-processofthenetworkmodelintothreestages.Eachstagelearns
-theembeddingsimulatorinthetrainingprocessaredenotedas
-theembeddingcostsforaspecificcolorchannel.Intermsofmodel 𝑆
-𝑟
-′,𝑆
-𝑔
-′,𝑆
-𝑏
-′.Intheembeddingprocess,theresultingstegoimagesafter
-design,eachstageisequippedwithadual-branchgeneratoranda applyingtheSTCaredenotedas𝑆 𝑟 ,𝑆 𝑔 ,𝑆 𝑏.Sincethetrainingand
-discriminatorcomposedofmultiplesteganalysisnetworks.Addi-
-embeddingprocessesaresimilaracrossallstages,wewillfocuson
-tionally,weintroduceasimpleyeteffectivemeanabsolutedeviation
-providingadetaileddescriptionoftheprocessinthefirststage.
-(MAD)loss,whichdynamicallyadjuststheimagediscrimination InStage1,wefirsttrainagenerator𝐺 𝑟 tolearnanasymmetric
-lossweightsofallnetworksinthediscriminator.Thishelpsbalance embeddingprobabilityfortheredchannelofthecoverimage𝐶.
-thetrainingofthegeneratoranddiscriminator,whilegradually Specifically,weinputthecoverimage𝐶 𝑟 intothegenerator𝐺 𝑟,
-improvingthesteganographicperformanceofthegenerator.Our
-whichoutputstwoprobabilitymapsfortheredchannel,denoted
-methodenablestheasymmetricembeddingcostsforeachcolor as𝑃+1 = (𝑝 𝑖 + , 1 𝑗 )𝐻×𝑊 and𝑃−1 = (𝑝 𝑖 − ,𝑗 1)𝐻×𝑊 ,respectively.Inthese
-channeltobelearnedstepbystepfromscratch,withoutrelying
-ontraditionalsteganographyalgorithms.Extensiveexperiments
-maps,𝑝
-𝑖
-+
-,
-1
-𝑗
-(𝑝
-𝑖
-−
-,𝑗
-1)representstheprobabilitythatthepixelvalueat
-position(𝑖,𝑗)isincreasedby+1(−1)duetotheembeddingofsecret
-demonstratethatourapproachoutperformsexistingmethodsin
-information.Wethenuseanembeddingsimulatortosimulatethe
-termsofsecurityperformance.Insummary,themaincontributions
-dataembedding.Toachievethis,wefirstlygeneratearandomnoise
-ofthispaperareasfollows:
-𝑁 = (𝑛 𝑖,𝑗)𝐻×𝑊 ,where𝑛 𝑖,𝑗 ∈ [0,1].Bycomparingthe𝑃 and𝑁 ,
-• WeproposeanovelGAN-basedframeworkforcolorimage wecanobtainthe𝑟-channelmodificationmap𝑀 =(𝑚 𝑖,𝑗)𝐻×𝑊 by
-steganographythatlearnstheasymmetricembeddingcosts theembeddingsimulatorasfollows:
-o
-em
-fd
-p
-i
-l
-ff
-oy
-e
-s
-re
-a
-n
-p
-t
-h
-c
-a
-o
-s
-l
-e
-o
-d
-r
-e
-c
-m
-ha
-b
-n
-e
-n
-d
-e
-d
-l
-i
-s
-ng
-fr
-s
-o
-t
-m
-rat
-s
-e
-c
-g
-r
-y
-at
-t
-c
-o
-h
-e
-.
-ff
-T
-e
-h
-c
-i
-t
-s
-iv
-f
-e
-r
-l
-a
-y
-m
-ca
-ew
-pt
-o
-u
-r
-r
-k
-e 𝑚 𝑖,𝑗 =
- +
-−
-1
-1
-,
-,
-𝑛
-𝑛
-𝑖
-𝑖
-,
-,
-𝑗
-𝑗
-<
->
-𝑝
-1
-𝑖 +
-−
-, 1 𝑗
-𝑝 𝑖 − ,𝑗 1, (1)
-inter-channelcorrelationsandsystematicallyexploresthe  0, 𝑜𝑡ℎ𝑒𝑟𝑤𝑖𝑠𝑒.
-influenceofdifferentchannelembeddingordersonstegano- 
-graphicsecurity,ultimatelyimprovingthesecurity. Wegetthesimulated𝑟-channelstegoimageby𝑆 𝑟 ′ =𝐶 𝑟 +𝑀.Fol-
-• WeintroducetheMADlossfunction,whichdynamically lowingthis,both𝐶 𝑟 and𝑆 𝑟 ′ serveasinputsforthediscriminator
-adjuststhelossweightsofdifferentnetworksindiscrimi- 𝐷 𝑟,whichoutputsitsdiscriminantprobability.Thisoutputisthen
-nator.Thismechanismensuresabalancedtrainingprocess backpropagatedtothegenerator𝐺 𝑟.Afteriterativetraining,𝐺 𝑟
-betweenthegeneratoranddiscriminator,stabilizesmodel learnstheasymmetricembeddingprobabilitiesof𝐶 𝑟,ensuringthat
-convergence,andprogressivelyimprovesthegenerator’s theembeddingmodificationsoccurpredominantlyintexture-rich
-steganographicperformance. areasthataremorechallengingtodetect.
-• Extensiveexperimentsoncolorimagedatasets,including Oncethetrainingprocessiscomplete,weusethetrainedgener-
-ALASKAIIandBOSSBase,demonstratethatourmethod ator𝐺 𝑟 todeterminetheprobabilitymaps𝑃 for𝐶 𝑟,whicharethen
+
+           Color Image Steganography Using Generative Adversarial
+                  Networks with a Phased Training Strategy
+      Saixing Zhou               Miaoxin Ye                                                               Weiqi Luo∗
+ Sun Yat-sen University    Sun Yat-sen University                                                         Sun Yat-sen University
+    Guangzhou, China          Guangzhou, China                                                            Guangzhou, China
+zhousx7@mail2.sysu.edu.cn  yemx8@mail2.sysu.edu.cn                                                        luoweiqi@mail.sysu.edu.cn
+
+     Xin Liao                                                                                         Kangkang Wei
+ Hunan University                                                                                     Nanchang University
+  Changsha, China                                                                                     Nanchang, China
+xinliao@hnu.edu.cn                                                                                    kkwei@ncu.edu.cn
+
+    Abstract                                                                                          1 Introduction
+    Most existing steganographic techniques are primarily designed for                                Image steganography [17] leverages the statistical redundancy of
+    grayscale images. When directly applied to color images without                                   cover images and the perceptual characteristics of human vision to
+    considering inter-channel color interactions, their security can be                               embed secret information by altering specific embedding units (e.g.,
+    significantly compromised. In this paper, we propose a novel color                                pixel values, DCT coefficients), facilitating covert communication.
+    image steganography method based on generative adversarial net-                                   Current steganography techniques are based on the minimal dis-
+    works (GANs). Our framework features a dual-branch generator                                      tortion framework [7], where the focus is on designing distortion
+    and a discriminator equipped with multiple steganalytic networks,                                 functions for each embedding unit, followed by encoding schemes
+    each focused on a specific color channel. This architecture enables                               (e.g., STC [6], SPC[26]) for embedding secret information. Typ-
+    the progressive learning of asymmetric embedding costs across                                     ical method includes HUGO [18], WOW [9], S-UNIWARD [10],
+    channels from scratch. We also introduce a phased training strat-                                 and HILL [13]. These methods allocate lower embedding costs to
+    egy that facilitates the learning of inter-channel color interactions                             texture-rich regions and higher costs to smoother, simpler areas.
+    and optimizes the security of each color channel in distinct phases,                              This approach embeds more secret data in regions where pixel
+    improving overall security. Furthermore, we propose a new adap-                                   changes are less perceptible and harder to model, enhancing the
+    tive update strategy and introduce the Mean Absolute Deviation                                    steganography security. The aforementioned methods are symmet-
+    (MAD) loss function to maintain a dynamic balance between the                                     ric steganography techniques that treat the costs of embedding +1
+    generator and discriminator, thereby progressively enhancing the                                  and −1 pixel modifications equally. In contrast, Li et al. and Dene-
+    generator’s steganographic performance during training. Extensive                                 mark et al.proposed asymmetric steganography strategy, CMD[14]
+    comparative experiments demonstrate that the proposed method                                      and SMD[4], respectively. These approaches segment the cover
+    achieves state-of-the-art security against color image steganalysis.                              image into non-overlapping sub-images, sequentially embed data,
+    Comprehensive ablation studies further validate the effectiveness                                 and update the costs in unmodified areas based on the direction
+    and rationale behind our approach.                                                                of pixel alterations. This results in asymmetric embedding costs,
+                                                                                                      enhancing the overall security of the steganography.
+    Keywords                                                                                          However, all of the methods mentioned above are designed for
+    Image steganography, Generative adversarial networks (GANs),                                      grayscale images. Directly applying these techniques to the indi-
+    Embedding costs                                                                                   vidual color channels of color images may result in noticeable em-
+    ACM Reference Format:                                                                             bedding artifacts, thereby reducing their security. Although some
+    Saixing Zhou, Miaoxin Ye, Weiqi Luo, Xin Liao, and Kangkang Wei. 2025.                            steganographic methods have been developed for color images,
+    Color Image Steganography Using Generative Adversarial Networks with                              such as Tang et al.’s CMD-C [22] strategy, which extends the CMD
+    a Phased Training Strategy. In ACM Workshop on Information Hiding and                             method to color images, it is less effective due to its failure to ac-
+    Multimedia Security (IH&MMSEC ’25), June 18–20, 2025, San Jose, CA, USA.                          count for the correlations between the color channels. Liao et al.
+    ACM, New York, NY, USA, 11 pages. https://doi.org/10.1145/3733102.3733112                         proposed the ACMP [16] strategy, which aggregates the changes in
+    ∗CorrespondingAuthor.                                                                             the embedded message by adjusting the initial distortion at modifi-
+                                                                                                      cation points across all three channels, concentrating the changes
+    Permission to make digital or hard copies of all or part of this work for personal or             in texture regions. Wang et al. introduced the asymmetric GINA
+    classroom use is granted without fee provided that copies are not made or distributed             [23] strategy, inspired by CMD, that considers the correlations
+    for profit or commercial advantage and that copies bear this notice and the full citation
+    on the first page. Copyrights for components of this work owned by others than the                and differences between channels. This approach ensures synchro-
+    author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or            nization between the red (r) and blue (b) channels with the green
+    republish, to post on servers or to redistribute to lists, requires prior specific permission     (g) channel and selectively updates embedding costs based on the
+    and/or a fee. Request permissions from permissions@acm.org.
+    IH&MMSEC ’25, San Jose, CA, USA                                                                   complexity priority principle, significantly enhancing the security
+    © 2025 Copyright held by the owner/author(s). Publication rights licensed to ACM.                 of color image steganography. Please note that the methods men-
+    ACM ISBN 979-8-4007-1887-8/25/06
+    https://doi.org/10.1145/3733102.3733112                                                           tioned above primarily rely on existing grayscale algorithms (e.g.,
+
+
+
+
+
+                                               142
+
+IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA                                                                                            Zhou et al.
+
+         S-UNIWARD and HILL) to initialize the embedding costs for each                        significantly outperforms existing approaches in terms of
+      channel before applying the proposed cost update strategies. With                        security. Furthermore, many ablation studies validate the
+     the rise of deep learning, adversarial examples and Generative Ad-                         effectiveness of our network design and loss function in
+        versarial Networks (GANs) have also been applied to color image               improving steganographic performance.
+      steganography. For example, Qin et al. introduced the adversarial
+       sample-based method GEAP [19], which utilizes the existing color     2 Proposed Method
+         steganography - CPV [20] to initialize the embedding costs and     In this section, we give a detailed introduction to the proposed
+      then updates it through an adversarial mechanism to resist detec-     GANs model, covering the phased training and embedding process,
+     tion by target steganalysis models. However, its security is found     the design of the generators and discriminators, as well as the
+to be weaker compared to the GINA strategy.                                 adaptive update strategy and loss functions.
+Unlike the methods mentioned above, Liao et al. proposed the
+     first GAN-based approach, CIS-GAN [15], for designing the stegano-     2.1       Phased training-embedding process
+    graphic distortion function for color images. This method can learn     As shown in Fig. 1, the proposed method consists of three stages,
+      the asymmetric embedding costs of color images from scratch. How-     with each stage dedicated to training and embedding for a specific
+ever, it has two limitations. First, the model uses a relatively weaker     color channel. The training and embedding process of Stage 1 is
+   steganalyzer, Xu-Net [27], as its discriminator, which likely limits     illustrated in Fig. 1-(a), while the subsequent stages (as shown in Fig.
+       the performance of the generator. Second, the model adopts a si-     1-(b) and Fig. 1-(c)) follow a similar approach. The key difference
+          multaneous embedding strategy, embedding information into all     is that the input for later stages incorporates the resulting images
+   color channels at the same time. This approach makes it difficult to     embedded in the preceding stages. Based on our comparative ex-
+    effectively capture the correlations between the channels, limiting     periments in Section 3-3.3, the preferred order for training and
+      its ability to enhance the security of the steganographic method.     embedding the color channels is           → → .
+As a result, its security performance is unsatisfactory.                                   For clarity, we define the following symbols. Assume that the
+In this paper, we propose a novel color image steganography                 color cover images       have a size of       ×           × 3 and are in the
+            method based on generative adversarial networks (GANs). The     RGB (red, green, blue) color space. The individual channels are
+         method employs a phased embedding strategy that takes into ac-     denoted as              ,,    , each with a size of  ×      × 1. During each
+   count the correlations between color channels, dividing the training     stage, the resulting stego images for the three color channels from
+      process of the network model into three stages. Each stage learns     the embedding simulator in the training process are denoted as
+    the embedding costs for a specific color channel. In terms of model     ′,    ′,   ′    . In the embedding process, the resulting stego images after
+      design, each stage is equipped with a dual-branch generator and a     applying the STC are denoted as               ,  ,  . Since the training and
+        discriminator composed of multiple steganalysis networks. Addi-     embedding processes are similar across all stages, we will focus on
+  tionally, we introduce a simple yet effective mean absolute deviation     providing a detailed description of the process in the first stage.
+         (MAD) loss, which dynamically adjusts the image discrimination        In Stage 1, we first train a generator             to learn an asymmetric
+  loss weights of all networks in the discriminator. This helps balance     embedding probability for the red channel of the cover image               .
+       the training of the generator and discriminator, while gradually     Specifically, we input the cover image        into the generator           ,
+         improving the steganographic performance of the generator. Our     which outputs two probability maps for the red channel, denoted
+           method enables the asymmetric embedding costs for each color     as    +1 = (         ,)    ×  and −1 = (  −1    ) × , respectively. In these
+       channel to be learned step by step from scratch, without relying                +1        −1                   ,
+         on traditional steganography algorithms. Extensive experiments     maps,      ,     (   ,  ) represents the probability that the pixel value at
+          demonstrate that our approach outperforms existing methods in     position (, ) is increased by +1 (−1) due to the embedding of secret
+      terms of security performance. In summary, the main contributions     information. We then use an embedding simulator to simulate the
+of this paper are as follows:                                               data embedding. To achieve this, we firstly generate a random noise
+                                                                               = (,)       ×         , where  ,   ∈ [0, 1]. By comparing the and       ,
+               • We propose a novel GAN-based framework for color image     we can obtain the -channel modification map      = (,)  ×                 by
+               steganography that learns the asymmetric embedding costs     the embedding simulator as follows:
+               of different color channels from scratch. This framework                                   +1,     ,     <    +1
+             employs a phased embedding strategy to effectively capture                              =        −1,         > 1 −  ,  −1,              (1)
+             inter-channel correlations and systematically explores the                              ,                ,        ,
+                                                                                                            0,      ℎ
+            influence of different channel embedding orders on stegano-                                                  .
+graphic security, ultimately improving the security.                        We get the simulated -channel stego image by     ′     =      +       . Fol-
+                • We introduce the MAD loss function, which dynamically     lowing this, both        and      ′    serve as inputs for the discriminator
+            adjusts the loss weights of different networks in discrimi-                , which outputs its discriminant probability. This output is then
+              nator. This mechanism ensures a balanced training process     backpropagated to the generator               . After iterative training,
+              between the generator and discriminator, stabilizes model     learns the asymmetric embedding probabilities of             , ensuring that
+                convergence, and progressively improves the generator’s     the embedding modifications occur predominantly in texture-rich
+steganographic performance.                                                 areas that are more challenging to detect.
+             • Extensive experiments on color image datasets, including                 Once the training process is complete, we use the trained gener-
+                    ALASKA II and BOSSBase, demonstrate that our method     ator       to determine the probability maps      for       , which are then
+
+
+
+
+
 143
-ColorImageSteganographyUsingGenerativeAdversarialNetworkswithaPhasedTrainingStrategy IH&MMSEC’25,June18–20,2025,SanJose,CA,USA
-Training process Embedding process
-Random Noise STC ⨁
-Embedding 𝑫𝟏 Probability 𝑷%𝟏Modi8ication
-Probability 𝑷%𝟏 Simulator ⨁ MapM
-𝑫𝟐
-Cover 𝑪𝒓 Generator𝑮𝒓 Mo M di a 8 p ic a M tion S S im te u g l o a t 𝑺 e 𝒓 " d Discriminator 𝑫𝒓 Cover 𝑪𝒓 Generator𝑮𝒓
-Probability 𝑷'𝟏 Probability 𝑷'𝟏 Stego 𝑺𝒓
-(a) Stage 1
-Random Noise
-STC
-Positive Embedding 𝑺𝒓 ⨁
-Cover 𝑪𝒃 Probability Map Simulator ⨁ ℂ 𝑫𝟏 Cover 𝑪𝒃 Positive Modi8ication
-𝑺𝒓 ℂ 𝑫𝟐 𝑺𝒓 ℂ Probability Map Map
-Simulated Simulated
-Generator𝑮𝒃 Stego 𝑺𝒃 " Stego [𝑺𝒓 𝑺𝒃 "] Discriminator𝑫𝒃 Generator𝑮𝒃
-Negative
-Probability Map Modi8ication
-Cover [𝑺𝒓 𝑪𝒃] Map Cover [𝑺𝒓 𝑪𝒃] Prob N a e b g il a i t t i y v e Map Stego 𝑺𝒃
-(b) Stage 2
-Random Noise
-Embedding 𝑺𝒓𝑺𝒃 𝑫𝟏 STC ⨁
-𝑺 𝑺 𝒓 𝒃 Cove ℂ r 𝑪𝒈 Prob P a o b s i i l t i i t v y e M ap Simulator ⨁ Simulated ℂ Simulated 𝑫 𝑫 𝟐 𝟑 𝑺 𝑺 𝒓 𝒃 Cove ℂ r 𝑪𝒈 Prob P a o b s i i l t i i t v y e M ap Mod M i8i a c p ation
-Generator𝑮𝒈 Stego 𝑺𝒈 " Stego [𝑺𝒓 𝑺𝒃 𝑺𝒈 "]Discriminator𝑫𝒈
-Generator𝑮𝒈
-Negative Modi8ication
-Probability Map Map
-Cover Cover Negative Stego 𝑺𝒈
-[𝑺𝒓 𝑺𝒃 𝑪𝒈] [𝑺𝒓 𝑺𝒃 𝑪𝒈] Probability Map
-(c) Stage 3
-Figure1:Thephasedtrainingandembeddingprocessoftheproposedmodel.Crepresentstheoperationofconcatenating
-imagesalongthechannels.⊕representstheoperationofelement-wiseaddition.
-convertedintoasymmetricembeddingcosts𝜌for𝐶 𝑟 asfollows: ensuressynchronizationbetweenthecolorchannels.Aftertraining,
-asymmetricembeddingprobabilitiesareconvertedintoembedding
- 𝜌
-𝜌
-𝑖
-𝑖
-+
-−
-,
-,
-1 𝑗
-𝑗 1
-=
-=
-l
-l
-n
-n
-(
-(
-𝑝
-𝑝
-1 𝑖 +
-1 −
-, 1 𝑗
-1
-−
-−
-2
-2
-)
-)
-,
-, (2)
-c
-In
-os
-S
-t
-t
-s
-a
-,
-g
-a
-e
-nd
-3,
-S
-t
-T
-h
-C
-e
-i
-s
-s
-te
-a
-g
-p
-o
-pl
-i
-i
-m
-ed
-ag
-to
-es
-g
-𝑆
-en
-𝑟
-e
-a
-r
-n
-a
-d
-te
-𝑆
-t
-𝑏
-he
-ob
-𝑏
-t
--
-a
-c
-i
-h
-n
-a
-e
-n
-d
-ne
-in
-ls
-S
-t
-t
-e
-a
-g
-g
-o
-e
-i
-s
-m
-1
-a
-a
-g
-n
-e
-d
-𝑆 𝑏
-2
-.
-
-
-𝜌
-𝑖
-0
-,𝑗
-=0. 𝑖,𝑗 a
-in
-r
-p
-e
-u
-c
-t
-o
-t
-n
-o
-ca
-th
-te
-e
-n
-g
-a
-e
-t
-n
-ed
-er
-w
-at
-i
-o
-th
-r𝐺
-th
-𝑔
-e
-.S
-c
-i
-o
-m
-ve
-il
-r
-ar
-ch
-to
-an
-S
-n
-ta
-e
-g
-l
-e
-im
-2,
-a
-w
-ge
-e
-𝐶
-u
-𝑔
-lt
-t
-im
-os
-a
-e
-te
-rv
-ly
-e
-o
-a
-b
-s
-t
-t
-a
-h
-in
-e
-Finally,weobtainthestegoimage𝑆 𝑟 fortheredchannelofthe the𝑔-channelstegoimage𝑆 𝑔.
-colorcoverimage𝐶byapplyingtheSTCtotheembeddingcosts𝜌. Finally,afterStage1,2,and3,weobtainthestegoimagesfor
-InStage2,thestegoimage𝑆 𝑟 instage1isconcatenatedwiththe thethreechannelsofthecoverimage𝐶.
-coverimage𝐶 𝑏 alongchanneldimensiontocreateatwo-channel
-coverimage[𝑆 𝑟 𝐶 𝑏],whichisinputintothegenerator𝐺 𝑏.𝐺 𝑏learns 2.2 DesignofGenerator
-theembeddinglocationsandmodificationdirectionswithin𝐶 𝑏 by As shown in Fig. 2, the generator for each color channel (i.e.,
-capturingcorrelationsbetween𝑆 𝑟 and𝐶 𝑏.SimilartoStage1,the 𝐺 𝑟 ,𝐺 𝑏 ,𝐺 𝑔 inFig.1)isbasedontheU-Netarchitecture[21],and
-simulated𝑏-channelstegoimage𝑆 𝑏 ′ isgenerated,andtheimage itaimstogeneratethecorrespondingembeddingprobabilitiesfor
-pair[𝑆 𝑟 𝐶 𝑏]and[𝑆 𝑟 𝑆 𝑏 ′]isinputintodiscriminator𝐷 𝑏.Thisprocess aspecificcolorchannel.Notethat,sinceweneedtoconcatenate
-144
-IH&MMSEC’25,June18–20,2025,SanJose,CA,USA Zhouetal.
-Block
-2
-Shortcut connections
-(𝟐𝟓𝟔×𝟐𝟓𝟔×K)
-Block
-1
-Block
-3
-Block
-4
-Block
-5
-Block
-6
-Block
-7
-Block
-8
-Block
-9
-Block
-10
-Block
-11
-Block
-12 Block
-13
-Block
-14
-Block
-15
-Layer
-16
-Cover Propability 𝑃!"
-128 128 128 128 64 32 16 1 (𝟐𝟓𝟔×𝟐𝟓𝟔×𝟏)
-128
-128 128
-128
-128 64 32
-𝐊 16 Propability 𝑃#"
-(𝟐𝟓𝟔×𝟐𝟓𝟔×𝟏)
-(a)Dual-BranchNetwork
-Conv BatchNorm Conv BatchNorm
-𝑖𝑛×(3×3×𝑖𝑛) (𝑖𝑛/2)×(5×5×𝑖𝑛)
-Stride 1 LeakyReLU Stride 1 ReLU
-BatchNorm Conv BatchNorm Deconv
-𝑜𝑢𝑡×(3×3×𝑖𝑛) 𝑜𝑢𝑡×(5×5×(𝑖𝑛/2)
-LeakyReLU Stride 2 ReLU Stride 2
-(b)Convblock (c)Deconvblock
-Figure2:Thegeneratorstructureoftheproposedmethod.𝐾 =1,2,3.
-thestegoimagesobtainedfrompreviousstages,thenumberof discriminator’sperformanceisstrong,itmayoverlypenalizethe
-inputcoverchannelsincreasesfrom1to3atdifferentstages.Toen- generator,negativelyimpactingitsperformanceduetoexcessively
-surethesamegeneratorarchitecturecaneffectivelyprocesscover harshfeedback,asdescribedin[12].Toaddressthis,wecarefully
-imageswithdifferentnumberofchannels,thenumberofconvolu- selectedsteganalyzersfromexistingimagesteganalysismethods,
-tionalkernelsinthefirstlayerofBlock1isadjustedtomatchthe includingCovNet[5],WISERNet[28],andUCNet[25],toconstruct
-numberofchannelsintheinputcoverimages,asshowninFig.2-(a). thediscriminators.
-Thedownsamplinglayerconsistsof8convolutionalblocks,each AsshowninFig.1,theinputchannelsforthethreestagesare
-containingtwoconvolutionallayers,withbatchnormalizationand 1,2,and3,respectively.Similartothegenerator,wemadesub-
-LeakyReLUappliedafterwards,asshowninFig.2-(b).Theupsam- tlemodificationstothesteganalyticnetworkstoenablethemto
-plinglayeriscomposedoftwobrancheswithidenticalstructures processcoverandstegoimageswithvaryingnumbersofinput
-butdistinctparameters.Eachblockconsistsofaconvolutionallayer channels.Specifically,inthefirstlayerofCovNet,weadjustedthe
-andadeconvolutionallayer,withbatchnormalizationandReLU numberofconvolutionalkernelstomatchthenumberofinput
-appliedafterwards,asshowninFig.2-(c). imagechannels.Additionally,duringthepreprocessingstagesof
-WISERNetandUCNet,weappliedconvolutionandmergingoper-
-2.3 DesignofDiscriminator ationsforeachchannel,basedonthenumberofinputchannels,
-andmodifiedthefirstlayer’sconvolutionalkernelstoalignwith
-Duringthetrainingstage,theproposeddiscriminatorsaimtode-
-themergedfeaturemapchannels.Basedonourexperiments(refer
-terminewhetheraninputimageisacoverimageorastegoimage,
-toSection3-3.4),thedefaultarchitectureforthediscriminators𝐷
-𝑟
-providingvaluablefeedbacktoupdatethenetworkparametersfor
-and𝐷 𝑏 consistsofCovNetandWISERNet,whilethearchitecture
-boththegeneratorsandthediscriminators.Unlikeexistingmeth-
-fordiscriminator𝐷 𝑔includesCovNet,WISERNet,andUCNet-v1
-ods like CIS-GAN, which employs a single and relatively weak
-—asimplifiedversionintroducedinUCNet[25]—itsdetection
-steganalyzer(Xu-Net)withinitsdiscriminator,theproposedap-
-performanceisrelativelyweakerthanUCNet.
-proach uses multiple steganalyzers combined with an adaptive
-updatestrategytoensureeffectivetraining.Furthermore,theselec-
-2.4 AdaptiveUpdateStrategy
-tionofsteganalyzersplaysacrucialroleindeterminingthefinal
-securitylevel.Ifthediscriminator’sperformanceisweak,itsin- Tomaintainadynamicbalancebetweenthegeneratorsanddiscrim-
-accuratedecisionboundaryprovideslimitedfeedback,whichcan inatorsduringtraining,weattemptedtoadopttheupdatestrategy
-restricttheperformanceofthegenerator.Ontheotherhand,ifthe proposed(i.e.,variant1inSection3-3.5)byHuangetal.[11].In
-145
-ColorImageSteganographyUsingGenerativeAdversarialNetworkswithaPhasedTrainingStrategy IH&MMSEC’25,June18–20,2025,SanJose,CA,USA
-update the updateall
-worst-perfoming steganalyzersin
-update 𝑮 with the ⋮ 𝑫𝟏 steganalyzer ⋮ 𝑫𝟏 𝑫with weighted
-best-perfoming update 𝑮 based on feedback
-steganalyzer’s weighted feedback
-feedback
-⋮
-𝑫𝒊 from all steganalyzers
-⋮
-𝑫𝒊
-𝑫 𝑫
-Generator 𝑮 ⋮ 𝒋 Generator 𝑮 ⋮ 𝒋
-𝑫𝒌 𝑫𝒌
-Discriminator D Discriminator D
-(a)Huangetal.’sstrategy[11] (b)Porposed’sstrategy
-Figure3:ComparisonofupdatestrategiesbetweenHuangetal.’smethod[11]andtheproposedmethod.
-eachiteration,thismethodoptimizesthegenerator’sparameters 2.5 LossFunctions
-usingfeedbackfromthesteganalyzerwiththebestdiscrimination MeanAbsoluteDeviationLoss:TheMeanAbsoluteDeviation
-performance,whilesimultaneouslyupdatingtheparametersofthe (MAD)lossisasfollows:
-steganalyzerwiththeweakestperformance,asshowninFig.3-(a).
-(cid:12) (cid:12)
-H on ow fe e e v d e b r a , c th k is fr s o t m rat t e h g e y b h e a s s t- t p w e o rf m or a m in in li g m n it e a t t w io o n r s k . o Fi v r e s r t l , o r o el k y s in v g al s u o a l b el l y e 𝑙 𝑀𝐴𝐷 = 𝑘 1 ∑︁ 𝑘 (cid:12) (cid:12) (cid:12) (cid:12) 𝑙 𝐷𝑖 (𝑋,𝑌)− 𝑘 1 ∑︁ 𝑘 𝑙 𝐷 𝑖′ (𝑋,𝑌) (cid:12) (cid:12) (cid:12) (cid:12) , (4)
-insightsfromothernetworks.Thesenetworksprovidedifferent 𝑖=1(cid:12) 𝑖′=1 (cid:12)
-perspectives,capturingsubtlevariationsinthestatisticalfeatures where𝑘denotesthenumberofsteganalyzersinthediscriminator,
-ofimagesbeforeandaftersteganography.Incorporatingthisdi- with𝑘 ∈ {2,3},and𝑖and𝑖′refertothe𝑖-thand𝑖′-thsteganalyz-
-versefeedbackcouldenhancethegenerator’sabilitytolearnthe ers𝐷 𝑖 and𝐷 𝑖′,respectively.Theloss𝑙 𝑀𝐴𝐷 isusedtoevaluatethe
-embeddingcostsoftheimages,ultimatelyleadingtomoresecure performancedisparityamongthenetworkswithinthediscrimi-
-stegoimages.Second,updatingonlythenetworkwiththeweakest nator.Alargervalueof𝑙 𝑀𝐴𝐷 indicatesagreaterimbalanceinthe
-discriminationperformancedoesnoteffectivelyimprovetheover- performanceofthesteganalyzers,whichweakenstheoverallper-
-alldiscriminationcapabilitiesofthediscriminator.Thislimitation formanceofthediscriminator.Therefore,duringeachiteration,
-preventsthediscriminatorfromfullycapturingtheimagefeatures, thediscriminatoraimstominimizethisvalue,whilethegenerator
-therebyrestrictingthegenerator’sabilitytoproducehigh-quality seekstomaximizeit.
-stegoimages. Inthefollowingsections,wewillincorporate𝑙 𝑀𝐴𝐷 intotheloss
-Toaddresstheselimitations,weadopttheadaptiveupdatestrat- functiondesignforboththediscriminatorandthegenerator.
-egyshowninFig.3-(b).Duringeachiteration,thegenerator’spa-
-rametersareupdatedbasedonweightedfeedbackfromallstegana- DiscriminatorLoss:Thediscriminatorloss𝑙 𝐷 isdefinedasfol-
-lows:
-lyzersindiscriminator,withthefeedbackfromthebest-performing
-steganalyzergiventhehighestweight.Conversely,whenoptimiz- 𝑙 𝐷 =
-𝑖∈{
-m
-1,
-a
-..
-x
-.,𝑘}
-{𝑙 𝐷𝑖 (𝑋,𝑌)}+𝜔 𝑚𝑎𝑥 ·𝑙 𝑀𝐴𝐷 , (5)
-ingthediscriminator,allnetworks’parametersareupdated,butthe
-worst-performingsteganalyzerisassignedthehighestweight.This notethat𝑙 𝐷 consistsoftwoterms:thefirsttermisthediscrimi-
-nationlossfromtheweakest-performingsteganalyzerwithinthe
-strategyisimplementedinconjunctionwiththeMADloss(refer
-discriminatorateachiteration,andthesecondtermisthemean
-nextsubsection)wepropose.Inourmethod,weusecross-entropy
-toassesstheperformanceofthe𝑖-thsteganalyzer𝐷 𝑖 withinthe absolutedeviationloss,weightedby𝜔 𝑚𝑎𝑥,whichisdefinedbythe
-followingformula:
-discriminators.Theimagediscriminationlossisdefinedasfollow:
-𝜔 𝑚𝑎𝑥 =𝑒 (1− 𝑖∈ 𝑚 {1 𝑎 ,.. 𝑥 .,𝑘} {𝑙𝐷𝑖 (𝑋,𝑌)}) /(cid:205)𝑘 𝑖′=1 𝑒 (1−𝑙𝐷 𝑖′ (𝑋,𝑌)) . (6)
-𝑙 𝐷𝑖 (𝑋,𝑌)=−𝑣 0 𝑙𝑜𝑔(𝐷 𝑖(𝑋))−𝑣 1 𝑙𝑜𝑔(𝐷 𝑖(𝑌)), (3) GeneratorLoss:TheGeneratorloss𝑙 𝐺 isdefinedasfollows:
-𝑙 𝐺 =𝛼·𝑙 𝐺 1 +𝛽·𝑙 𝐺 2. (7)
-Notethat𝑙
-𝐺
-comprisestwocomponents,namely𝑙
-𝐺
-1 and𝑙
-𝐺
-2 .𝑙
-𝐺
-1
-where𝐷 𝑖(𝑋)and𝐷 𝑖(𝑌)representtheclassificationresultsgener- representstheembeddinglossofgeneratorthatensurestheembed-
-atedby𝐷 𝑖 forcoverimages𝑋 andstegoimages𝑌,respectively, dingpayload.𝑙 𝐺 2 representstheadversariallossofgeneratoragainst
-whiletheground-truthlabelsfor𝑋 and𝑌 aredenotedas𝑣 0and𝑣 1. allsteganalyzersinthediscriminator.Theweightsofthetwocom-
-Ahighervalueof𝑙 𝐷𝑖 indicatesweakerdiscriminativeperformance ponentsaredenotedby𝛼 and𝛽,respectively.Weset𝛼 =10−7and
-ofthesteganalyzerinthecurrentiteration. 𝛽 =−1inourexperiments.
-146
-IH&MMSEC’25,June18–20,2025,SanJose,CA,USA Zhouetal.
-Theembeddingloss𝑙1 isasfollows: CMD-C-SUNIWARD,CMD-C-HILL,ACMP-SUNIWARD,ACMP-
-𝐺
-𝑙 𝐺 1 =(− ∑︁ ∑︁ 𝑝 𝑖 𝑚 ,𝑗 ·𝑙𝑜𝑔 2 (𝑝 𝑖 𝑚 ,𝑗 )−𝐻×𝑊 ×𝑞)2. (8) H six IL s L t , e G ga IN na A l - y S t U ic N m IW et A ho R d D s , w an e d re G e I m NA pl - o H y I e L d L : . o F n o e r t s r e a c d u i r t i i t o y n e a v l a m lu e a t t h i o on d, ,
-∀(𝑖,𝑗)∀𝑚
-SCRM[8],andfivedeeplearning-basedmethods—CovNet[5],SR-
-where𝑚denotesthepossiblevalueoftheembeddingmodifications Net[2],WISERNet[28],UCNet[25],andWeiNet[24].
-inthespecificcolorchannelimage(i.e.,𝐶 𝑟 ,𝐶 𝑔or𝐶 𝑏),𝑚∈{−1,0,1}. TheproposedmethodwasimplementedusingthePyTorch.The
-Theembeddingrateisdenotedas𝑞 ,withunitsinbpc(bitsper experimentswereconductedonasystemequippedwithanIntel(R)
-channelpixel). Core(TM)i7-6900KCPUoperatingat3.20GHzandfourNVIDIA
-Theadversarialloss𝑙2 isasfollows: TITANXGPUs.Thebatchsizesforthethreetrainingstageswere
-𝐺
-setto25,25,and20,respectively.TheAdamoptimizerwasusedfor
-𝑙 𝐺 2 = 𝐻× 1 𝑊 · ∑︁ 𝑟 𝑖,𝑗·((𝑙𝑜𝑔(𝑝 𝑖 + , 1 𝑗 )·𝐼(𝑚 𝑖,𝑗 =+1))+ training,withatotalof72epochsscheduled.Boththegenerator
-∀(𝑖,𝑗) (9) anddiscriminatorwereinitializedwithalearningrateof0.0001,
-(𝑙𝑜𝑔(𝑝
-𝑖
-−
-,𝑗
-1)·𝐼(𝑚
-𝑖,𝑗
-=−1))), whichwashalvedafterevery20epochs.1
-where𝐼(·)isanindicatorfunction.𝑟 𝑖,𝑗 istheweightofthecolor 3.1 SecurityComparisonwithRelatedMethods
-componentatposition(i,j),anditsformulaisdefinedasfollows:
-Inthissection,wepresentacomparativeanalysisoftheproposed
-𝑟 𝑖,𝑗 =𝜖·𝑡 𝑖,𝑗 ·𝑚 𝑖,𝑗 ·𝑔 𝑖,𝑗 , (10) colorsteganographicmethodagainstsevenalternativecolorstegano-
-graphictechniques,evaluatedusingsixdistinctsteganalysismeth-
-where𝜖 = 107.𝑡 𝑖,𝑗 istheabsolutevalueoftheimageresidual.It
-ods.Theresults,showninTable1,demonstratethatourmethod
-isobtainedbyapplyingthe8-neighborhoodLaplacianoperator
-consistentlyoutperformsthealternativesonaverage,achieving
-tothespecificcolorchannelimage.Here,thelargervalueof𝑡
-𝑖,𝑗
-state-of-the-artresultsintermsofsteganographicsecurity.
-indicatesthatthetextureismorecomplexatthepixellocation.The
-Whencomparedtothesecond-bestmethod-GINA-SUNIWARD,
-gradient𝑔 𝑖,𝑗 isdefinedasthepartialderivativeofthelossfunction
-ourmethodimprovesaveragesecurityperformanceby3.19%(from
-𝐿withrespecttothemodification𝑚 𝑖,𝑗,anditsformulaisdefined
-27.75%to30.94%)atanembeddingrateof0.4bpc,andby2.90%
-asfollows:
-(from38.54%to41.44%)atanembeddingrateof0.2bpc.Specifically,
-𝑔 𝑖,𝑗 =𝜕𝐿/𝜕𝑚 𝑖,𝑗 , (11) underanalysiswithSRNetatboththe0.4bpcand0.2bpcembed-
-whenthesignsof𝑚 𝑖,𝑗 and𝑔 𝑖,𝑗 areconsistent,themagnitudeof𝑟 𝑖,𝑗 dingrates,ourmethodshowssignificantsecurityimprovementsof
-actsasanincentive,encouragingthegeneratortomodifythepixels 10.27%(from29.95%to40.22%)and5.36%(from40.80%to46.16%),re-
-inthespecificcolorchannelimagesothatthemodificationdirection spectively.Additionally,whencomparedtotheGAN-basedmethod
-alignswiththegradient𝑔 𝑖,𝑗,therebydisruptingthediscriminator’s CIS-GAN,ourmethodsignificantlyimprovesaverageperformance
-abilitytodistinguishbetweenthecoverimageandthestegoimage. by18.79%(from12.15%to30.94%)at0.4bpcandby22.85%(from
-Thelossfunction𝐿isdefinedasfollows: 18.59%to41.44%)at0.2bpc.
-𝐿= 𝑗∈{ m 1, i . n ..,𝑘} {𝑙 𝐷𝑗 (𝑋,𝑌)}+𝜔 𝑚𝑖𝑛·𝑙 𝑀𝐴𝐷 , (12) 3.2 ComparisonofSteganographyModification
-notethat𝐿consiststwoterms:thefirsttermisthediscrimination andQuality
-lossofthebest-performingsteganalyzerwithinthediscriminatorat Inthissection,wecalculatedthemodificationrateandPeakSignal-
-eachiteration,andthesecondtermisthemeanabsolutedeviation to-NoiseRatio(PSNR)ofthestegoimagesusing20,000testim-
-loss,wieghtedby𝜔 𝑚𝑖𝑛,whichisdefinedbythefollowingformula: agesatanembeddingrateof0.4bpc.Thecomparativeresultsare
-𝜔 𝑚𝑖𝑛 =𝑒
-(1−
-𝑗∈
-𝑚
-{1,
-𝑖
-.
-𝑛
-..,𝑘}
-{𝑙𝐷𝑗 (𝑋,𝑌)})
-/(cid:205)𝑘 𝑗′=1 𝑒
-(1−𝑙𝐷
-𝑗′
-(𝑋,𝑌))
-. (13)
-p
-m
-r
-a
-e
-i
-s
-n
-e
-t
-n
-a
-t
-in
-ed
-ss
-in
-ma
-T
-l
-a
-le
-b
-r
-le
-an
-2.
-d
-T
-m
-h
-o
-e
-r
-s
-e
-e
-b
-r
-a
-e
-l
-s
-a
-u
-n
-lt
-c
-s
-ed
-de
-m
-m
-o
-o
-d
-n
-ifi
-st
-c
-r
-a
-a
-t
-t
-io
-e
-n
-th
-r
-a
-a
-t
-te
-o
-s
-u
-(
-r
-re
-m
-la
-e
-ti
-t
-v
-h
-e
-o
-l
-d
-y
-concentrated at 9.36%) across the three color channels, leading
-3 Experiments tostegoimageswithhigherPSNR.Incomparisontothesecond-
-bestmethod,GINA-SUNIWARD,theaveragemodificationratede-
-Inourexperiments,werandomlyselected60,000colorimagesfrom
-creasedby1.12%(from10.48%to9.36%),whilethePSNRincreased
-theALASKAIIdataset[3].Eachimageisinthespatialdomain
-by0.49dB(from57.93dBto58.42dB).WhencomparedtoCIS-GAN,
-withasizeof256×256×3pixels.Fromthese,40,000imageswere
-theaveragemodificationratedroppedby2.19%(from11.55%to
-allocatedfortrainingtheGANmodel,whiletheremaining20,000
-9.36%),andthePSNRroseby0.91dB(from57.51dBto58.42dB).
-imageswerereservedfortesting.Forperformanceevaluation,the
-Althoughouraveragemodificationrateisslightlyhigherthanthat
-testsetwasfurtherdividedintothreedisjointsubsets:14,000images
-oftheACMP-SUNIWARD,oursecurityperformancesignificantly
-fortrainingthesteganalysismodels,1,000imagesforvalidation,
-surpassesit(refertoTable1fordetails).
-and5,000imagesforfinaltesting.
-Furthermore,wepresentthestegoimageandthemodification
-Forcomparison,weselectedthreetraditionalmethods—CMD-C
-mapsforeachchannelafterembeddinginformationintoanexam-
-[22],ACMP[16],andGINA[23]—alongwiththeGAN-basedCIS-
-pleimage(Fig.4-(a))usingourmethod.Fig.4-(e)showsthestego
-GAN[15].Sincethefirstthreetraditionalmethodsrelyondefining
-imagewitha0.4bpcembeddingpayload.Distinguishingbetween
-theinitialcostsbasedongrayscalesteganography,wealsoincluded
-twoclassicgrayscaletechniques,S-UNIWARD[10]andHILL[13]. 1https://github.com/Sanakkk3/Color-Image-Steganography-Using-Generative-
-Thisresultedinsixhybridapproachesforcolorsteganography: Adversarial-Networks-with-a-Phased-Training-Strategy
-147
-ColorImageSteganographyUsingGenerativeAdversarialNetworkswithaPhasedTrainingStrategy IH&MMSEC’25,June18–20,2025,SanJose,CA,USA
-Table1:Detectionerrorrate(%)evaluatedonsixsteganalyzersonALASKA.Inthefollowingtables,valuesmarkedwithan
-asterisk(∗)andunderlinedindicatethebestandsecond-bestresultsforeachcase,respectively.
-Embeddingrate Steganographicmethod SCRM[8] CovNet[5] SRNet[2] WISERNet[28] UCNet[25] WeiNet[24] Average
-CMD-C-SUNIWARD[22] 26.32 33.55 24.04 23.85 19.95 18.80 24.42
-CMD-C-HILL[22] 28.05 29.44 23.80 25.04 17.15 16.55 23.34
-ACMP-SUNIWARD[16] 24.58 29.45 16.80 22.50 14.40 12.45 20.03
-ACMP-HILL[16] 26.39 21.51 13.17 20.52 10.48 9.65 16.95
-0.4bpc GINA-SUNIWARD[23] 29.26 36.10 29.95 26.37 23.90∗ 20.90 27.75
-GINA-HILL[23] 30.37 32.38 23.20 28.70 18.50 17.15 25.05
-CIS-GAN[15] 20.93 21.41 5.97 9.47 7.24 7.90 12.15
-Proposed 30.77∗ 37.58∗ 40.22∗ 32.88∗ 23.60 21.09∗ 30.94∗
-CMD-C-SUNIWARD[22] 36.20 41.70 33.40 36.32 27.63 25.20 33.41
-CMD-C-HILL[22] 37.58 37.15 31.60 39.55 21.95 21.30 31.52
-ACMP-SUNIWARD[16] 33.69 37.45 31.55 36.70 23.50 24.00 31.15
-ACMP-HILL[16] 36.22 35.20 25.60 38.25 20.45 18.80 29.09
-0.2bpc GINA-SUNIWARD[23] 38.20 47.12∗ 40.80 43.10 32.70 29.30 38.54
-GINA-HILL[23] 39.37 38.15 33.70 40.50 26.54 24.25 33.75
-CIS-GAN[15] 29.68 30.96 11.59 11.84 12.09 15.35 18.59
-Proposed 41.13∗ 46.21 46.16∗ 47.31∗ 36.31∗ 31.54∗ 41.44∗
-(a)Colorcoverimage (b)Redchannel(R) (c)Greenchannel(G) (d)Bluechannel(B)
-(e)Colorstegoimage(58.41dB) (f)ModificationmapinR(9.58%) (g)ModificationmapinG(9.56%) (h)ModificationmapinB(9.31%)
-Figure4:Visualizationofanimageexampleandthemodificationmapforthethreechannelsusingtheproposedmethod.The
-embeddingrateissetto0.4bpc.
-thecoverandstegoimagesischallengingforthehumaneye,as modificationmaps.Inthesemaps,graypointsindicatenoembed-
-thePSNR ofthe stegoimagegenerated byourmethod reaches dingmodification,whitepointssignifya+1modification,andand
-ashighas58.41dB.Fig.4-(b)to(d)aregrayscaledisplaysofthe blackpointsrepresenta−1modification.Thisclearlydemonstrates
-threecolorchannels,andFig.4-(f)to(h)arethecorresponding thatourmethodeffectivelylearnsasymmetricembeddingcostsfor
-148
-IH&MMSEC’25,June18–20,2025,SanJose,CA,USA Zhouetal.
-eachcolorchannel,focusingonchallengingimagetextures,with • Variant1:Setboth𝜔 𝑚𝑎𝑥 and𝜔 𝑚𝑖𝑛to0,meaningthat𝑙 𝑀𝐴𝐷
-minimaldifferencesinmodificationpositionsacrossthechannels. isnotusedatall.Inthiscase,thegenerator’sparametersare
-Themodificationratesdifferencesbetweenthechannelsarealso optimizedbasedsolelyonfeedbackfromthebest-performing
-minimal,withanaveragemodificationrateof9.48%. steganalyzer,whiletheweakeststeganalyzerisalsoopti-
-mized(i.e.,thestrategyshowninFig.3-(a)).
-3.3 ComparisonofDifferentChannel • Variant2:Set𝜔 𝑚𝑎𝑥to0informula(5).Inthiscase,feedback
-EmbeddingOrders fromallsteganalyzersisdynamicallyweightedtooptimize
-thegenerator,whileoptimizingtheweakeststeganalyzer.
-AsdiscussedinSection2-2.1,ourproposedstrategyembedsinfor-
-• Variant3:Set𝜔 𝑚𝑖𝑛to0informula(12).Inthiscase,thegen-
-mationintothethreecolorchannelsofacolorimageinstages.In
-eratorisoptimizedusingfeedbackfromthebest-performing
-thissection,weanalyzetheimpactofdifferentembeddingorders
-steganalyzer,whileallsteganalyzersareoptimizedsimulta-
-onsteganographicsecurity.Tothisend,weevaluateallpossible
-neously.
-embeddingsequencesofthethreecolorchannels.Theresultsare
-presentedinTable3.Experimentalfindingsindicatethattheembed- ThecomparativeresultsshowninTable5indicatethatthesecu-
-dingordersignificantlyaffectsthemodel’ssecurityperformance. rityperformanceoftheproposedmodelissignificantlyinfluenced
-Whentheproposedmodelfollowstheembeddingorder𝑟 →𝑏 →𝑔, bythe𝑙 𝑀𝐴𝐷 lossfunction.ComparedtoVariant1,Variant2,and
-itachievesthehighestaveragesecurityperformance.Comparedto Variant3,theproposedmethodachievesimprovementsof2.77%,
-thesecond-bestembeddingorder,𝑏 →𝑔→𝑟,theaveragesecurity 2.00%, and 1.57% in average security performance, respectively.
-performanceimprovesby1.31%(from31.70%to33.01%).Theem- Theseresultsconfirmthattheproposedupdatestrategyfacilitates
-beddingorder𝑔→𝑏 →𝑟exhibitsthelowestsecurityperformance, theprogressiveimprovementofboththegeneratoranddiscrimina-
-withanaveragedetectionerrorrateof28.51%. tor’sperformanceandcontributestostegoimageswithenhanced
-resistancetosteganalysisdetection.
-3.4 ComparisonofDifferentSteganalyzer
-CombinationsinDiscriminators 3.6 ComparisonofPhasedandSimultaneous
-EmbeddingStrategies
-Basedonourcomparativeexperiments,wefoundthatdifferent
-combinationsofsteganalyzersusedindiscriminatorsfordifferent AsdescribedinSection2-2.1,weadoptaphasedtrainingandem-
-colorchannelsaffectthefinalsteganographicsecurityperformance. beddingstrategyforthedifferentcolorchannels.Inthissection,
-Specifically,usingtwosteganalyzersforthered(R)andblue(B) wecomparethephasedstrategywithanalternativemethod,re-
-channels,andthreesteganalyzersforthegreen(G)channel,gives ferredtoasStrategy1.InStrategy1,thegeneratorsimultaneously
-bettersecurityperformance.Inthissection,weexaminevarious trainsallthreecolorchannelsandperformstheembeddingforall
-combinationsoffourcommonlyusedsteganalyzers:CovNet,WIS- channelsatthesametimeduringtheembeddingstage.
-ERNet,UCNet,andaversionofUCNet,calledUCNet-v1.UCNet-v1 TheexperimentalresultsarepresentedinTable6.Notably,our
-isaversionofUCNetinwhichwereducedthenumberofconvolu- proposedmodelconsistentlyoutperformsStrategy1intermsof
-tionallayersbasedonanablationstudyfromtheUCNetpaper.Asa steganographysecurityacrossallcases.Specifically,theproposed
-result,UCNet-v1islesseffectiveatextractingsteganalyticfeatures methodshowsanimprovementof6.75%inaveragesecurityperfor-
-andperformsworsethanUCNet. mance.Thesefindingsconfirmthatthephasedembeddingstrategy
-SomecomparativeresultsareshowninTable4.Fromthista- effectivelyleveragesthecorrelationbetweencolorchannels,leading
-ble,weobservethatincorporatingthestrongerUCNetintothe tostegoimageswithenhancedresistancetosteganalysisdetection.
-discriminatorcombinationleadstorelativelypoorerperformance.
-ThisislikelybecausethestrongfeedbackfromUCNetoverwhelms 3.7 ExperimentsonAnotherDataset
-thetrainingprocess,causinginstability.Basedonourexperiments, Tofurthervalidatetheeffectivenessofourmethod,weconducted
-incorporating UCNet-v1 into 𝐷 𝑔 increases the average security comparativeexperimentsonanotherdataset,BOSSBase[1].We
-performanceby2.67%(from30.34%to33.01%)comparedtoUC- processed40,000colorimagesofsize256×256fromtheBOSSBase
-Net.Additionally,incorporatingCovNetinto𝐷 𝑟 andWISERNet datasetandrandomlysplitthemintotwosets:32,000imagesfor
-into𝐷 𝑏 improvestheaveragesecurityperformanceby2.12%(from trainingand8,000imagesfortesting.Thetestsetwasthenrandomly
-30.89%to33.01%)and1.97%(from31.04%to33.01%),respectively, dividedintothreedisjointsubsets:4,800imagesfortraining,800
-achievingthehighestsecuritylevels.Therefore,intheproposed imagesforvalidation,and2,400imagesfortesting.
-model,CovNetandWISERNetareusedin𝐷 𝑟 and𝐷 𝑏,whileCovNet, ThecomparativeresultspresentedinTable7demonstratethat
-WISERNet,andUCNet-v1areusedin𝐷 𝑔. theproposedmethodstillachievesthebestsecurityperformance
-to date. Compared to the second-best performing method (i.e.,
-3.5 ImpactofMeanAbsoluteDeviationLoss
-GINA-HILL;notethatGINA-SUNIWARDisthesecond-bestfor
-AsdescribedinSection2-2.5,wedesignedameanabsolutedevia- theALASKAdataset),ouraverageperformanceimprovedby5.01%
-tionlossfunction,𝑙 𝑀𝐴𝐷,combinedwithweights𝜔 𝑚𝑎𝑥 and𝜔 𝑚𝑖𝑛 (from18.71%to23.72%)at0.4bpcand5.64%(from30.12%to35.76%)
-toimplementourproposedupdatestrategy(seeFormulas(5)and at0.2bpc.Specifically,underanalysiswithWeiNetatboththe0.4
-(12)).Inthissection,wewillexaminetheimpactof𝑙 𝑀𝐴𝐷 onthe bpcand0.2bpcembeddingrates,ourmethodshowssignificant
-finalperformance.Tothisend,thefollowingthreevariantsare securityimprovementsof6.31%(from11.75%to18.06%)and15.02%
-includedforcomparativestudy. (from18.31%to33.33%),respectively.Additionally,Whencompared
-149
-ColorImageSteganographyUsingGenerativeAdversarialNetworkswithaPhasedTrainingStrategy IH&MMSEC’25,June18–20,2025,SanJose,CA,USA
-Table 2: The modification rate of various steganographic methods and the corresponding PSNR of stego images. In this
-experiment,theembeddingrateissetto0.4bpc.
-Steganographicmethod ChannelR ChannelG ChannelB Average PSNR(dB)
-CMD-C-SUNIWARD[22] 9.87% 11.50% 12.44% 11.27% 57.62
-CMD-C-HILL[22] 9.88% 11.29% 12.16% 11.11% 57.67
-ACMP-SUNIWARD[16] 8.88%∗ 7.80% 8.70%∗ 8.46%∗ 58.86∗
-ACMP-HILL[16] 10.66% 8.32% 10.40% 9.79% 58.22
-GINA-SUNIWARD[23] 11.56% 8.66% 11.21% 10.48% 57.93
-GINA-HILL[23] 12.48% 7.74% 11.90% 10.71% 57.83
-CIS-GAN[15] 14.61% 7.21%∗ 12.82% 11.55% 57.51
-Proposed 9.39% 9.48% 9.21% 9.36% 58.42
-Table3:Detectionerrorrate(%)oftheproposedmethodwithdifferentembeddingorders.Inthisexperiment,theembedding
-rateissetto0.4bpc.
-Embeddingorder SCRM[8] CovNet[5] SRNet[2] WISERNet[28] UCNet[25] Average
-𝑔→𝑟 →𝑏 28.59 34.35 35.15 28.10 17.90 28.82
-𝑔→𝑏 →𝑟 28.84 33.80 33.30 27.80 18.80 28.51
-𝑏 →𝑟 →𝑔 30.28 34.50 36.05 30.70 19.40 30.19
-𝑏 →𝑔→𝑟 32.19 36.15 37.35 33.70∗ 19.10 31.70
-𝑟 →𝑔→𝑏 33.10∗ 38.25∗ 35.30 28.15 19.95 30.95
-Proposed(𝒓 →𝒃 →𝒈) 30.77 37.58 40.22∗ 32.88 23.60∗ 33.01∗
-Table4:Detectionerrorrate(%)oftheproposedmethodwithdifferentcombinationsofsteganalyzersindiscriminators.Inthis
-experiment,theembeddingrateissetto0.4bpc.
-Configuration(𝐷 𝑟 and𝐷 𝑏) Configuration(𝐷 𝑔) SCRM[8] CovNet[5] SRNet[2] WISERNet[28] UCNet[25] Average
-WISERNetandUCNet 30.49 35.10 35.25 28.85 20.05 29.95
-CovNet,WISERNet,
-CovNetandUCNet 30.68 32.65 36.30 27.45 20.60 29.54
-andUCNet
-CovNetandWISERNet 31.13 34.65 36.75 28.85 20.30 30.34
-WISERNetandUCNet-v1 31.32 34.75 37.90 29.70 20.80 30.89
-CovNetandUCNet-v1 CovNet,WISERNet, 31.87∗ 36.10 35.64 29.85 21.75 31.04
-andUCNet-v1
-CovNetandWISERNet 30.77 37.58∗ 40.22∗ 32.88∗ 23.60∗ 33.01∗
-Table5:Detectionerrorrate(%)oftheproposedmethodwith Table 6: Detection error rate (%) of the proposed method
-differentintroducedmeanabsolutedeviationlossstrategies. withdifferentembeddingstrategies.Inthisexperiment,the
-Inthisexperiment,theembeddingrateissetto0.4bpc. embeddingrateissetto0.4bpc.
-Steganalyzer Variant1 Variant2 Variant3 Proposed Steganalyzer Strategy1 Proposed
-SCRM[8] 31.31∗ 30.97 30.51 30.77 SCRM[8] 30.31 30.77∗
-CovNet[5] 34.70 35.88 35.85 37.58∗ CovNet[5] 28.75 37.58∗
-SRNet[2] 36.35 38.60 38.48 40.22∗ SRNet[2] 32.10 40.22∗
-WISERNet[28] 30.80 29.62 30.57 32.88∗ WISERNet[28] 21.90 32.88∗
-UCNet[25] 18.05 19.97 21.78 23.60∗ UCNet[25] 18.25 23.60∗
-Average 30.24 31.01 31.44 33.01∗ Average 26.26 33.01∗
-4 Conclusion
-totheexistingGAN-basedmethod,CIS-GAN,ourmethodshows Inthispaper,weproposeaColorImageSteganographymethod
-animprovementof15.13%(from8.59%to23.72%)at0.4bpcand usingGANsthatlearnstheasymmetricembeddingcostsacross
-24.52%(from11.24%to35.76%)at0.2bpc. differentcolorchannelsfromscratch.Weinvestigatehowtheorder
-150
-IH&MMSEC’25,June18–20,2025,SanJose,CA,USA Zhouetal.
-Table7:Detectionerrorrate(%)evaluatedonsixsteganalyzersonanotherimagedataset-BOSSBase.
-Embeddingrate Steganographicmethod SCRM[8] CovNet[5] SRNet[2] WISERNet[28] UCNet[25] WeiNet[24] Average
-CMD-C-SUNIWARD[22] 17.27 15.40 15.19 12.54 11.06 8.56 13.34
-CMD-C-HILL[22] 18.42 16.98 10.81 14.00 9.21 8.13 12.93
-ACMP-SUNIWARD[16] 15.60 14.25 8.46 10.58 5.63 3.87 9.73
-ACMP-HILL[16] 16.29 11.75 9.21 9.67 6.96 3.19 9.51
-0.4bpc
-GINA-SUNIWARD[23] 21.63 16.35 17.79 16.39 13.15 11.44 16.13
-GINA-HILL[23] 25.21∗ 20.65 20.65 19.54 14.46 11.75 18.71
-CIS-GAN[15] 20.46 12.92 3.00 2.40 5.63 7.15 8.59
-Proposed 24.63 22.37∗ 26.95∗ 29.01∗ 21.29∗ 18.06∗ 23.72∗
-CMD-C-SUNIWARD[22] 28.17 22.81 22.12 27.44 17.63 16.25 22.40
-CMD-C-HILL[22] 32.92 25.25 16.75 32.87 16.63 13.17 22.93
-ACMP-SUNIWARD[16] 27.69 22.75 18.50 32.85 14.56 13.44 21.63
-ACMP-HILL[16] 28.96 23.00 16.63 31.25 13.50 10.50 20.64
-0.2bpc
-GINA-SUNIWARD[23] 34.17 24.31 24.38 41.25 20.56 19.69 27.39
-GINA-HILL[23] 34.60 31.15 26.31 47.75 22.62 18.31 30.12
-CIS-GAN[15] 26.52 15.15 4.71 3.25 7.56 10.25 11.24
-Proposed 34.76∗ 33.79∗ 33.27∗ 48.13∗ 31.27∗ 33.33∗ 35.76∗
-ofembeddingacrossdifferentcolorchannelsaffectssteganographic [3] RémiCogranne,ÉvaGiboulot,andPatrickBas.2020.ALASKA#2:Challenging
-securityandintroduceaphasedtrainingandembeddingprocess academicresearchonsteganalysiswithrealisticimages.In2020IEEEInternational
-WorkshoponInformationForensicsandSecurity(WIFS).IEEE,1–5.
-thatbettercapturestheinter-channelrelationships,therebyen-
-[4] TomášDenemarkandJessicaFridrich.2015.Improvingsteganographicsecurity
-hancingtheoverallsecurity.Additionally,wedesignanadaptive bysynchronizingtheselectionchannel.InProceedingsofthe3rdACMworkshop
-model update strategy and introduce a novel loss function, the oninformationhidingandmultimediasecurity.5–14.
-[5] XiaoqingDeng,BolinChen,WeiqiLuo,andDaLuo.2019. Fastandeffective
-MeanAbsoluteDeviation(MAD),whichdynamicallybalancesthe globalcovariancepoolingnetworkforimagesteganalysis.InProceedingsofthe
-GANtrainingprocess.Thisimprovementenhancesthegenerator’s ACMworkshoponinformationhidingandmultimediasecurity.230–234.
-[6] TomášFiller,JanJudas,andJessicaFridrich.2011.Minimizingadditivedistortion
-steganographiccapabilities.Extensiveexperimentsontwocolor
-insteganographyusingsyndrome-trelliscodes.IEEETransactionsonInformation
-imagedatasetsdemonstratethatourmethodsignificantlyoutper- ForensicsandSecurity6,3(2011),920–935.
-formsexistingapproaches.Ablationstudiesfurthervalidatethe [7] JessicaFridrichandTomasFiller.2007.Practicalmethodsforminimizingembed-
-dingimpactinsteganography.InSecurity,Steganography,andWatermarkingof
-rationaleoftheproposedmodel.
-MultimediaContentsIX,Vol.6505.SPIE,13–27.
-Despitetheseadvancements,ourmethodstillfacechallengesin [8] MiroslavGoljan,JessicaFridrich,andRémiCogranne.2014. Richmodelfor
-modeloptimizationandadaptationtovariousapplicationscenar- steganalysisofcolorimages.In2014IEEEInternationalworkshoponinformation
-forensicsandsecurity(WIFS).IEEE,185–190.
-ios.First,thephasedtrainingapproachintroducedinthispaper [9] VojtěchHolubandJessicaFridrich.2012.Designingsteganographicdistortion
-resultsinrelativelylowtimeefficiency,whichwillbeafocusforfu- usingdirectionalfilters.In2012IEEEInternationalworkshoponinformation
-forensicsandsecurity(WIFS).IEEE,234–239.
-tureresearchaimedatimprovingtrainingefficiency.Second,while
-[10] VojtěchHolub,JessicaFridrich,andTomášDenemark.2014.Universaldistor-
-theproposedmethodisdesignedforspatialdomaincolorimages, tionfunctionforsteganographyinanarbitrarydomain. EURASIPJournalon
-JPEG-formatcolorimagesaremorecommonlyusedinpractical InformationSecurity2014(2014),1–13.
-[11] DongxiaHuang,WeiqiLuo,PeijiaZheng,andJiwuHuang.2023. Automatic
-applications.Therefore,futureworkwillinvestigatethecharac-
-asymmetricembeddingcostlearningviagenerativeadversarialnetworks.In
-teristicsofJPEGcolorimagesandextendtheproposedmethodto Proceedingsofthe31stACMInternationalConferenceonMultimedia.8316–8326.
-meettherequirementsoftheJPEGdomain. [12] YingJin,YunboWang,MingshengLong,JianminWang,SYuPhilip,andJiaguang
-Sun.2020.Amulti-playerminimaxgameforgenerativeadversarialnetworks.In
-2020IEEEInternationalConferenceonMultimediaandExpo(ICME).IEEE,1–6.
-Acknowledgments [13] BinLi,MingWang,JiwuHuang,andXiaolongLi.2014. Anewcostfunction
-forspatialimagesteganography.In2014IEEEInternationalconferenceonimage
-This work is supported by the National Natural Science Foun- processing(ICIP).IEEE,4206–4210.
-[14] BinLi,MingWang,XiaolongLi,ShunquanTan,andJiwuHuang.2015. A
-dationofChina(No.62472458andNo. U22A2030),Guangdong
-strategyofclusteringmodificationdirectionsinspatialimagesteganography.
-ProvincialKeyLaboratoryofInformationSecurityTechnology(No. IEEETransactionsonInformationForensicsandSecurity10,9(2015),1905–1917.
-2025A1515012823),andHunanProvincialFundsforDistinguished [15] XinLiao,ZhiqiangTang,andYunChao.2021.SteganographicDistortionFunction
-DesignMethodforSpatialColorImageBasedonGAN.JournalofSoftware33,9
-YoungScholars(No.2024JJ2025).
-(2021),3470–3484.
-[16] XinLiao,YingboYu,BinLi,ZhongpengLi,andZhengQin.2019.Anewpayload
-References partitionstrategyincolorimagesteganography.IEEEtransactionsoncircuitsand
-systemsforvideotechnology30,3(2019),685–696.
-[1] PatrickBas,TomášFiller,andTomášPevny`.2011.”Breakoursteganographic [17] WeiqiLuo,KangkangWei,QiushiLi,MiaoxinYe,ShunquanTan,WeixuanTang,
-system”:theinsandoutsoforganizingBOSS.InInternationalworkshopon JiwuHuang,etal.2024.AComprehensiveSurveyofDigitalImageSteganography
-informationhiding.Springer,59–70. andSteganalysis.APSIPATransactionsonSignalandInformationProcessing13,1
-[2] MehdiBoroumand,MoChen,andJessicaFridrich.2018.Deepresidualnetwork (2024).
-forsteganalysisofdigitalimages.IEEETransactionsonInformationForensicsand [18] TomášPevny`,TomášFiller,andPatrickBas.2010.Usinghigh-dimensionalimage
-Security14,5(2018),1181–1193. modelstoperformhighlyundetectablesteganography.InInformationHiding:
-151
-ColorImageSteganographyUsingGenerativeAdversarialNetworkswithaPhasedTrainingStrategy IH&MMSEC’25,June18–20,2025,SanJose,CA,USA
-12thInternationalConference,IH2010,Calgary,AB,Canada,June28-30,2010, correlationsanddifferences. IEEETransactionsonInformationForensicsand
-RevisedSelectedPapers12.Springer,161–177. Security15(2019),2081–2095.
-[19] XinghongQin,BinLi,ShunquanTan,WeixuanTang,andJiwuHuang.2022. [24] KangkangWei,WeiqiLuo,andJiwuHuang.2024. ColorImageSteganalysis
-Graduallyenhancedadversarialperturbationsoncolorpixelvectorsforimage BasedonPixelDifferenceConvolutionandEnhancedTransformerWithSelective
-steganography.IEEETransactionsonCircuitsandSystemsforVideoTechnology Pooling.IEEETransactionsonInformationForensicsandSecurity(2024).
-32,8(2022),5110–5123. [25] KangkangWei,WeiqiLuo,ShunquanTan,andJiwuHuang.2022.Universaldeep
-[20] XinghongQin,BinLi,ShunquanTan,andJishenZeng.2019.Anovelsteganog- networkforsteganalysisofcolorimagebasedonchannelrepresentation.IEEE
-raphyforspatialcolorimagesbasedonpixelvectorcost.IEEEAccess7(2019), TransactionsonInformationForensicsandSecurity17(2022),3022–3036.
-8834–8846. [26] WeixiangLi,WeimingZhang,LiLi,HangZhou,andNenghaiYu.2020.Designing
-[21] OlafRonneberger,PhilippFischer,andThomasBrox.2015. U-net:Convolu- Near-OptimalSteganographicCodesinPracticeBasedonPolarCodes. IEEE
-tionalnetworksforbiomedicalimagesegmentation.InMedicalimagecomputing TransactionsonCommunications68(2020),3948–3962.
-andcomputer-assistedintervention–MICCAI2015:18thinternationalconference, [27] GuanshuoXu,Han-ZhouWu,andYun-QingShi.2016. Structuraldesignof
-Munich,Germany,October5-9,2015,proceedings,partIII18.Springer,234–241. convolutionalneuralnetworksforsteganalysis.IEEESignalProcessingLetters23,
-[22] WeixuanTang,BinLi,WeiqiLuo,andJiwuHuang.2015. Clusteringstegano- 5(2016),708–712.
-graphicmodificationdirectionsforcolorcomponents. IEEESignalProcessing [28] JishenZeng,ShunquanTan,GuangqingLiu,BinLi,andJiwuHuang.2019.WIS-
-Letters23,2(2015),197–201. ERNet:Widerseparate-then-reunionnetworkforsteganalysisofcolorimages.
-[23] YaofeiWang,WeimingZhang,WeixiangLi,XinzhiYu,andNenghaiYu.2019.Non- IEEETransactionsonInformationForensicsandSecurity14,10(2019),2735–2748.
-additivecostfunctionsforcolorimagesteganographybasedoninter-channel
+
+    Color Image Steganography Using Generative Adversarial Networks with a Phased Training Strategy    IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA
+
+
+                                             Training process                   Embedding process
+
+                                   Random Noise                                                              ⨁ STC
+                          |        Embedding        ⨁        fir.               jal,     Probability   % Modi8ication
+                               Probability  %    Simulator  a                                                Map M
+    Cover     |Generator  6    Modi8ication      Simulated        Cover         Generator
+                                   Map M      Stego     "      Discriminator    Generator
+                               Probability  '                                            Probability   '     Stego
+                                   (a) Stage 1
+
+
+                                        Random Noise
+            [ee          Positive      |  Embedding                                                                 ⨁ STC
+  Cover               Probability Map     Simulator    ⨁  ℂ                                 Cover              1
+      ℂ                                                                                         ℂ     4    Positive     Modi8ication
+                                                                                                        Probability Map Map
+                                              Simulated     Simulated
+            Generator    Negative       Modi8ication      Stego "  Stego [  " ] Discriminator         Generator
+Cover [     ]         Probability Map        Map                                          Cover [     ]    Negative     Stego
+                                                                                                        Probability Map
+                                              (b) Stage 2
+
+
+                                           Random Noise
+                                             Embedding                   om                                     STC    ⨁
+    Cover         sl           Positive      Simulator    ⨁              ℂ                                 Cover
+        ℂ                   Probability Map                                                                    ℂ  itll  Positive  Modi8ication
+                  Sa!                              Simulated                 Simulated                              Probability Map Map
+                  Generator    Negative    Modi8ication      Stego "     Stego [      " ] Discriminator        Generator
+                            Probability Map     Map
+        Cover                                                                                                  Cover    Negative    Stego
+    [        ]                                                                                             [        ]    Probability Map
+
+                                                                             (c) Stage 3
+
+
+    Figure 1: The phased training and embedding process of the proposed model. C represents the operation of concatenating
+    images along the channels. ⊕ represents the operation of element-wise addition.
+
+    converted into asymmetric embedding costs       p  for C, as follows:           ensures synchronization between the color channels. After training,
+                             +1   = ln (  1      − 2),                        asymmetric embedding probabilities are converted into embedding
+                                   ,            +1,                                 costs, and STC is applied to generate the -channel stego image     .
+                                   −1   = ln (  1−1    − 2),                (2)     In Stage 3, the stego images S, and       obtained in Stages 1 and 2
+                               ,              ,                                 are concatenated with the cover channel image        to serve as the
+                                   0    = 0.
+                                  ,                                                input to the generator    . Similar to Stage 2, we ultimately obtain
+    Finally, we obtain the stego image S, for the red channel of the                the -channel stego image  .
+    color cover image C by applying the STC to the embedding costs            .         Finally, after Stage 1, 2, and 3, we obtain the stego images for
+             In Stage 2, the stego image S; in stage 1 is concatenated with the     the three channels of the cover image  .
+    cover image C,, along channel dimension to create a two-channel
+    cover image [    ], which is input into the generator      .         learns     2.2  Design of Generator
+    the embedding locations and modification directions within C, by                As shown in Fig. 2, the generator for each color channel (i.e.,
+    capturing correlations between S, and             . Similar to Stage 1, the     ,    ,       in Fig. 1) is based on the U-Net architecture [21], and
+    simulated -channel stego image              ′   is generated, and the image     it aims to generate the corresponding embedding probabilities for
+    pair [  ] and [     ′] is input into discriminator           . This process     a specific color channel. Note that, since we need to concatenate
+
+
+
+
+
+
+                                                                         144
+
+    IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA    Zhou et al.
+
+        Shortcut connections
+
+
+
+
+
+
+  Cover    128  128  128  128          Propability  !"
+        64     32     16     1         (××)
+  (××K)    16 32 64 128 128 128 128 128
+        Bl
+        ock
+        1  Bl
+        ock
+        2 Bl
+        ock
+        3 Bl
+        ock
+        4     Bl
+        ock
+        5     Bl
+        ock
+        6     Bl
+        ock
+        7     Bl
+        ock
+        8      Bl
+        ock
+        9     Bl
+        ock
+        1
+        0     Bl
+        ock
+        1
+        1     Bl
+        ock
+        1
+        2     Bl
+        ock
+        1
+        3     Bl
+        ock
+        1
+        4     Bl
+        ock
+        1
+        5 La
+        yer
+        1
+        6                              Propability  #"
+                                       (××)
+
+
+                                                   (a) Dual-Branch Network
+
+  Conv       BatchNorm                                                             Conv        BatchNorm
+ ×(3×3×)                                                                       (/2)×(5×5×)
+Stride 1     LeakyReLU                                                             Stride 1      ReLU
+BatchNorm      Conv                                                                BatchNorm    Deconv
+                                                   ×(3×3×)                         ×(5×5×(/2)
+LeakyReLU    Stride 2                                                              ReLU        Stride 2
+
+          (b) Conv block                                                           (c) Deconv block
+
+         Figure 2: The generator structure of the proposed method.                 = 1, 2, 3.
+
+    the stego images obtained from previous stages, the number of              discriminator’s performance is strong, it may overly penalize the
+    input cover channels increases from 1 to 3 at different stages. To en-     generator, negatively impacting its performance due to excessively
+    sure the same generator architecture can effectively process cover         harsh feedback, as described in [12]. To address this, we carefully
+    images with different number of channels, the number of convolu-           selected steganalyzers from existing image steganalysis methods,
+    tional kernels in the first layer of Block 1 is adjusted to match the      including CovNet [5], WISERNet [28], and UCNet [25], to construct
+    number of channels in the input cover images, as shown in Fig. 2-(a).      the discriminators.
+    The downsampling layer consists of 8 convolutional blocks, each                  As shown in Fig. 1, the input channels for the three stages are
+    containing two convolutional layers, with batch normalization and          1, 2, and 3, respectively. Similar to the generator, we made sub-
+    LeakyReLU applied afterwards, as shown in Fig. 2-(b). The upsam-           tle modifications to the steganalytic networks to enable them to
+    pling layer is composed of two branches with identical structures          process cover and stego images with varying numbers of input
+    but distinct parameters. Each block consists of a convolutional layer      channels. Specifically, in the first layer of CovNet, we adjusted the
+    and a deconvolutional layer, with batch normalization and ReLU             number of convolutional kernels to match the number of input
+    applied afterwards, as shown in Fig. 2-(c).                                image channels. Additionally, during the preprocessing stages of
+                                                                               WISERNet and UCNet, we applied convolution and merging oper-
+    2.3  Design of Discriminator                                               ations for each channel, based on the number of input channels,
+    During the training stage, the proposed discriminators aim to de-          and modified the first layer’s convolutional kernels to align with
+    termine whether an input image is a cover image or a stego image,          the merged feature map channels. Based on our experiments (refer
+    providing valuable feedback to update the network parameters for           to Section 3-3.4), the default architecture for the discriminators
+    both the generators and the discriminators. Unlike existing meth-          and           consists of CovNet and WISERNet, while the architecture
+    ods like CIS-GAN, which employs a single and relatively weak               for discriminator             includes CovNet, WISERNet, and UCNet-v1
+    steganalyzer (Xu-Net) within its discriminator, the proposed ap-           — a simplified version introduced in UCNet [25] — its detection
+    proach uses multiple steganalyzers combined with an adaptive               performance is relatively weaker than UCNet.
+    update strategy to ensure effective training. Furthermore, the selec-
+    tion of steganalyzers plays a crucial role in determining the final        2.4    Adaptive Update Strategy
+    security level. If the discriminator’s performance is weak, its in-        To maintain a dynamic balance between the generators and discrim-
+    accurate decision boundary provides limited feedback, which can            inators during training, we attempted to adopt the update strategy
+    restrict the performance of the generator. On the other hand, if the       proposed (i.e., variant 1 in Section 3-3.5) by Huang et al. [11]. In
+
+
+
+
+
+                                                   145
+
+    Color Image Steganography Using Generative Adversarial Networks with a Phased Training Strategy    IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA
+
+
+                                            update the                               update all
+                                          worst-perfoming                          steganalyzers in
+                 update  with the     ⋮    steganalyzer                          ⋮    with weighted
+                 best-perfoming                              update  based on        feedback
+                 steganalyzer’s                              weighted feedback
+feedback                              ⋮        from all steganalyzers            ⋮
+
+    Generator                         ⋮        Generator                         ⋮
+
+
+                                      Discriminator D                                          Discriminator D
+
+                      (a) Huang et al.’s strategy[11]                                          (b) Porposed’s strategy
+
+        Figure 3: Comparison of update strategies between Huang et al.’s method [11] and the proposed method.
+
+    each iteration, this method optimizes the generator’s parameters              2.5      Loss Functions
+    using feedback from the steganalyzer with the best discrimination             Mean Absolute Deviation Loss: The Mean Absolute Deviation
+    performance, while simultaneously updating the parameters of the              (MAD) loss is as follows:
+    steganalyzer with the weakest performance, as shown in Fig. 3-(a).
+    However, this strategy has two main limitations. First, relying solely
+    on feedback from the best-performing network overlooks valuable                            =        1 ∑︁      (, ) − 1 ∑︁     ′ (, )  ,           (4)
+    insights from other networks. These networks provide different                                        =1        ′       =1
+    perspectives, capturing subtle variations in the statistical features         where denotes the number of steganalyzers in the discriminator,
+    of images before and after steganography. Incorporating this di-              with     ∈ {2, 3}, and and    ′ refer to the -th and ′  -th steganalyz-
+    verse feedback could enhance the generator’s ability to learn the             ers      and  ′ , respectively. The loss        is used to evaluate the
+    embedding costs of the images, ultimately leading to more secure              performance disparity among the networks within the discrimi-
+    stego images. Second, updating only the network with the weakest              nator. A larger value of      indicates a greater imbalance in the
+    discrimination performance does not effectively improve the over-             performance of the steganalyzers, which weakens the overall per-
+    all discrimination capabilities of the discriminator. This limitation         formance of the discriminator. Therefore, during each iteration,
+    prevents the discriminator from fully capturing the image features,           the discriminator aims to minimize this value, while the generator
+    thereby restricting the generator’s ability to produce high-quality           seeks to maximize it.
+    stego images.                                                                 In the following sections, we will incorporate            into the loss
+            To address these limitations, we adopt the adaptive update strat-     function design for both the discriminator and the generator.
+    egy shown in Fig. 3-(b). During each iteration, the generator’s pa-
+    rameters are updated based on weighted feedback from all stegana-             Discriminator Loss: The discriminator loss           is defined as fol-
+    lyzers in discriminator, with the feedback from the best-performing           lows:
+    steganalyzer given the highest weight. Conversely, when optimiz-                           = max     {      (, )} +             ·     ,           (5)
+    ing the discriminator, all networks’ parameters are updated, but the                       ∈ {1,..., }
+    worst-performing steganalyzer is assigned the highest weight. This            note that        consists of two terms: the first term is the discrimi-
+    strategy is implemented in conjunction with the MAD loss (refer               nation loss from the weakest-performing steganalyzer within the
+    next subsection) we propose. In our method, we use cross-entropy              discriminator at each iteration, and the second term is the mean
+    to assess the performance of the -th steganalyzer              within the     absolute deviation loss, weighted by          , which is defined by the
+    discriminators. The image discrimination loss is defined as follow:           following formula:
+                                                                                               = (1− ∈{1,...,}  {   (, ) } )/Í  ′ =1 (1− ′ (, ) ).    (6)
+        (, ) = −0(()) − 1(()),                                            (3)     Generator Loss: The Generator loss            is defined as follows:
+                                                                                               = ·           1    + ·           2 .                   (7)
+                                                                                  Note that  comprises two components, namely       1     and     2   . 1
+    where    () and            () represent the classification results gener-     represents the embedding loss of generator that ensures the embed-
+    ated by  for cover images                and stego images , respectively,     ding payload. 2    represents the adversarial loss of generator against
+    while the ground-truth labels for  and            are denoted as 0 and 1.     all steganalyzers in the discriminator. The weights of the two com-
+    A higher value of             indicates weaker discriminative performance     ponents are denoted by      and , respectively. We set      = 10−7  and
+    of the steganalyzer in the current iteration.                                 = −1 in our experiments.
+
+
+
+
+
+                                      146
+
+IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA                                                                                                     Zhou et al.
+
+The embedding loss              1 is as follows:                                         CMD-C-SUNIWARD, CMD-C-HILL, ACMP-SUNIWARD, ACMP-
+    1     = (−     ∑︁ ∑︁        , ·      2 (             ,) − ×   × )2.          (8)     HILL, GINA-SUNIWARD, and GINA-HILL. For security evaluation,
+                                                                                         six steganalytic methods were employed: one traditional method,
+    ∀ (,) ∀                                                                              SCRM [8], and five deep learning-based methods—CovNet [5], SR-
+where                      denotes the possible value of the embedding modifications     Net [2], WISERNet [28], UCNet [25], and WeiNet [24].
+in the specific color channel image (i.e.,,              or      ),    ∈ {−1, 0, 1}.                   The proposed method was implemented using the PyTorch. The
+The embedding rate is denoted as                       , with units in bpc (bits per     experiments were conducted on a system equipped with an Intel(R)
+channel pixel).                                                                          Core(TM) i7-6900K CPU operating at 3.20 GHz and four NVIDIA
+The adversarial loss            2 is as follows:                                         TITAN X GPUs. The batch sizes for the three training stages were
+                     1                                                                   set to 25, 25, and 20, respectively. The Adam optimizer was used for
+    2     =                 · ∑︁  , ·( ((               +1,) ·        (, = +1))+         training, with a total of 72 epochs scheduled. Both the generator
+                     ×        ∀ (,)                                              (9)     and discriminator were initialized with a learning rate of 0.0001,
+                                                 ((  −1    ) ·                           which was halved after every 20 epochs. 1
+                                                        ,            (, = −1))),
+where (·) is an indicator function.                  ,    is the weight of the color     3.1                             Security Comparison with Related Methods
+component at position (i,j), and its formula is defined as follows:                      In this section, we present a comparative analysis of the proposed
+                              ,   = ·  , ·           ,     ·   ,,               (10)     color steganographic method against seven alternative color stegano-
+                                                                                         graphic techniques, evaluated using six distinct steganalysis meth-
+where     = 107    .      ,          is the absolute value of the image residual. It     ods. The results, shown in Table 1, demonstrate that our method
+is obtained by applying the 8-neighborhood Laplacian operator                            consistently outperforms the alternatives on average, achieving
+to the specific color channel image. Here, the larger value of ,                         state-of-the-art results in terms of steganographic security.
+indicates that the texture is more complex at the pixel location. The                                    When compared to the second-best method - GINA-SUNIWARD,
+gradient      ,            is defined as the partial derivative of the loss function     our method improves average security performance by 3.19% (from
+with respect to the modification                     ,  , and its formula is defined     27.75% to 30.94%) at an embedding rate of 0.4 bpc, and by 2.90%
+as follows:                                                                              (from 38.54% to 41.44%) at an embedding rate of 0.2 bpc. Specifically,
+                                ,     =  /,,                                    (11)     under analysis with SRNet at both the 0.4 bpc and 0.2 bpc embed-
+when the signs of           ,               and , are consistent, the magnitude of ,     ding rates, our method shows significant security improvements of
+acts as an incentive, encouraging the generator to modify the pixels                     10.27% (from 29.95% to 40.22%) and 5.36% (from 40.80% to 46.16%), re-
+in the specific color channel image so that the modification direction                   spectively. Additionally, when compared to the GAN-based method
+aligns with the gradient        ,           , thereby disrupting the discriminator’s     CIS-GAN, our method significantly improves average performance
+ability to distinguish between the cover image and the stego image.                      by 18.79% (from 12.15% to 30.94%) at 0.4 bpc and by 22.85% (from
+The loss function           is defined as follows:                                       18.59% to 41.44%) at 0.2 bpc.
+    =                       min   {    (, )} +           ·        ,             (12)     3.2                             Comparison of Steganography Modification
+    ∈ {1,..., }
+note that                   consists two terms: the first term is the discrimination            and Quality
+loss of the best-performing steganalyzer within the discriminator at                     In this section, we calculated the modification rate and Peak Signal-
+each iteration, and the second term is the mean absolute deviation                       to-Noise Ratio (PSNR) of the stego images using 20,000 test im-
+loss, wieghted by                       , which is defined by the following formula:     ages at an embedding rate of 0.4bpc. The comparative results are
+                   (1−          {      (, ) } )          (1−      (, ) )                 presented in Table 2. These results demonstrate that our method
+    =      ∈{1,...,}            /Í                       ′        ′        .    (13)     maintains smaller and more balanced modification rates (relatively
+                                                         =1                              concentrated at 9.36%) across the three color channels, leading
+3 Experiments                                                                            to stego images with higher PSNR. In comparison to the second-
+In our experiments, we randomly selected 60,000 color images from                        best method, GINA-SUNIWARD, the average modification rate de-
+the ALASKA II dataset [3]. Each image is in the spatial domain                           creased by 1.12% (from 10.48% to 9.36%), while the PSNR increased
+with a size of 256 × 256 × 3 pixels. From these, 40,000 images were                      by 0.49 dB (from 57.93 dB to 58.42 dB). When compared to CIS-GAN,
+allocated for training the GAN model, while the remaining 20,000                         the average modification rate dropped by 2.19% (from 11.55% to
+images were reserved for testing. For performance evaluation, the                        9.36%), and the PSNR rose by 0.91 dB (from 57.51 dB to 58.42 dB).
+test set was further divided into three disjoint subsets: 14,000 images                  Although our average modification rate is slightly higher than that
+for training the steganalysis models, 1,000 images for validation,                       of the ACMP-SUNIWARD, our security performance significantly
+and 5,000 images for final testing.                                                      surpasses it (refer to Table 1 for details).
+                         For comparison, we selected three traditional methods—CMD-C                 Furthermore, we present the stego image and the modification
+[22], ACMP [16], and GINA [23]—along with the GAN-based CIS-                             maps for each channel after embedding information into an exam-
+GAN [15]. Since the first three traditional methods rely on defining                     ple image (Fig. 4-(a)) using our method. Fig. 4-(e) shows the stego
+the initial costs based on grayscale steganography, we also included                     image with a 0.4 bpc embedding payload. Distinguishing between
+two classic grayscale techniques, S-UNIWARD [10] and HILL [13].                          1https://github.com/Sanakkk3/Color-Image-Steganography-Using-Generative-
+This resulted in six hybrid approaches for color steganography:                          Adversarial-Networks-with-a-Phased-Training-Strategy
+
+
+
+
+
+                                                     147
+
+    Color Image Steganography Using Generative Adversarial Networks with a Phased Training Strategy    IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA
+
+    Table 1: Detection error rate (%) evaluated on six steganalyzers on ALASKA. In the following tables, values marked with an
+asterisk (∗) and underlined indicate the best and second-best results for each case, respectively.
+
+ Embedding rate Steganographic method SCRM[8] CovNet[5] SRNet[2] WISERNet[28] UCNet[25] WeiNet[24] Average
+           CMD-C-SUNIWARD[22]                  26.32     33.55      24.04     23.85     19.95     18.80     24.42
+             CMD-C-HILL[22]                    28.05     29.44      23.80     25.04     17.15     16.55     23.34
+            ACMP-SUNIWARD[16]                  24.58     29.45      16.80     22.50     14.40     12.45     20.03
+    0.4bpc    ACMP-HILL[16]                    26.39     21.51      13.17     20.52     10.48     9.65      16.95
+            GINA-SUNIWARD[23]                  29.26     36.10      29.95     26.37    23.90∗     20.90     27.75
+              GINA-HILL[23]                    30.37     32.38      23.20     28.70     18.50     17.15     25.05
+               CIS-GAN[15]                     20.93     21.41      5.97      9.47      7.24      7.90      12.15
+                Proposed                      30.77∗     37.58∗    40.22∗    32.88∗     23.60    21.09∗    30.94∗
+           CMD-C-SUNIWARD[22]                  36.20     41.70      33.40     36.32     27.63     25.20     33.41
+             CMD-C-HILL[22]                    37.58     37.15      31.60     39.55     21.95     21.30     31.52
+            ACMP-SUNIWARD[16]                  33.69     37.45      31.55     36.70     23.50     24.00     31.15
+    0.2bpc    ACMP-HILL[16]                    36.22     35.20      25.60     38.25     20.45     18.80     29.09
+            GINA-SUNIWARD[23]                  38.20     47.12∗     40.80     43.10     32.70     29.30     38.54
+              GINA-HILL[23]                    39.37     38.15      33.70     40.50     26.54     24.25     33.75
+               CIS-GAN[15]                     29.68     30.96      11.59     11.84     12.09     15.35     18.59
+                Proposed                      41.13∗     46.21     46.16∗    47.31∗    36.31∗    31.54∗    41.44∗
+
+                                                                                                       —   A
+                                                                                                          ®
+
+                   EB                                           Ven
+                                                                                                          :
+                  Vigo                                   We
+
+
+
+
+
+
+    (a) Color cover image    (b) Red channel (R)                   (c) Green channel (G)               (d) Blue channel (B)
+
+
+
+                                  Le    soe                                  ‘                                                        ees
+
+                                  VA                                                                   Sate
+
+                                  ye    es                                                                                             Re
+                                 Mae                                                                   oe
+
+    (e) Color stego image (58.41dB) (f) Modification map in R (9.58%) (g) Modification map in G (9.56%) (h) Modification map in B (9.31%)
+
+    Figure 4: Visualization of an image example and the modification map for the three channels using the proposed method. The
+    embedding rate is set to 0.4 bpc.
+
+    the cover and stego images is challenging for the human eye, as          modification maps. In these maps, gray points indicate no embed-
+    the PSNR of the stego image generated by our method reaches              ding modification, white points signify a +1 modification, and and
+    as high as 58.41 dB. Fig. 4-(b) to (d) are grayscale displays of the     black points represent a −1 modification. This clearly demonstrates
+    three color channels, and Fig. 4-(f) to (h) are the corresponding        that our method effectively learns asymmetric embedding costs for
+
+
+
+
+
+
+                                                         148
+
+IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA                                                                                             Zhou et al.
+
+each color channel, focusing on challenging image textures, with                    • Variant 1: Set both  and      to 0, meaning that
+minimal differences in modification positions across the channels.                       is not used at all. In this case, the generator’s parameters are
+The modification rates differences between the channels are also                              optimized based solely on feedback from the best-performing
+minimal, with an average modification rate of 9.48%.                                           steganalyzer, while the weakest steganalyzer is also opti-
+                                                                                         mized (i.e., the strategy shown in Fig.3-(a)).
+3.3     Comparison of Different Channel                                             • Variant 2: Set          to 0 in formula (5). In this case, feedback
+        Embedding Orders                                                                       from all steganalyzers is dynamically weighted to optimize
+As discussed in Section 2-2.1, our proposed strategy embeds infor-                       the generator, while optimizing the weakest steganalyzer.
+mation into the three color channels of a color image in stages. In                 • Variant 3: Set         to 0 in formula (12). In this case, the gen-
+this section, we analyze the impact of different embedding orders                             erator is optimized using feedback from the best-performing
+on steganographic security. To this end, we evaluate all possible                            steganalyzer, while all steganalyzers are optimized simulta-
+embedding sequences of the three color channels. The results are                         neously.
+presented in Table 3. Experimental findings indicate that the embed-                     The comparative results shown in Table 5 indicate that the secu-
+ding order significantly affects the model’s security performance.             rity performance of the proposed model is significantly influenced
+When the proposed model follows the embedding order →                  → ,     by the                loss function. Compared to Variant 1, Variant 2, and
+it achieves the highest average security performance. Compared to              Variant 3, the proposed method achieves improvements of 2.77%,
+the second-best embedding order,                → → , the average security     2.00%, and 1.57% in average security performance, respectively.
+performance improves by 1.31% (from 31.70% to 33.01%). The em-                 These results confirm that the proposed update strategy facilitates
+bedding order                → → exhibits the lowest security performance,     the progressive improvement of both the generator and discrimina-
+with an average detection error rate of 28.51%.                                tor’s performance and contributes to stego images with enhanced
+                                                                               resistance to steganalysis detection.
+3.4  Comparison of Different Steganalyzer
+        Combinations in Discriminators                                         3.6       Comparison of Phased and Simultaneous
+Based on our comparative experiments, we found that different                            Embedding Strategies
+combinations of steganalyzers used in discriminators for different             As described in Section 2-2.1, we adopt a phased training and em-
+color channels affect the final steganographic security performance.           bedding strategy for the different color channels. In this section,
+Specifically, using two steganalyzers for the red (R) and blue (B)             we compare the phased strategy with an alternative method, re-
+channels, and three steganalyzers for the green (G) channel, gives             ferred to as Strategy 1. In Strategy 1, the generator simultaneously
+better security performance. In this section, we examine various               trains all three color channels and performs the embedding for all
+combinations of four commonly used steganalyzers: CovNet, WIS-                 channels at the same time during the embedding stage.
+ERNet, UCNet, and a version of UCNet, called UCNet-v1. UCNet-v1                           The experimental results are presented in Table 6. Notably, our
+is a version of UCNet in which we reduced the number of convolu-               proposed model consistently outperforms Strategy 1 in terms of
+tional layers based on an ablation study from the UCNet paper. As a            steganography security across all cases. Specifically, the proposed
+result, UCNet-v1 is less effective at extracting steganalytic features         method shows an improvement of 6.75% in average security perfor-
+and performs worse than UCNet.                                                 mance. These findings confirm that the phased embedding strategy
+              Some comparative results are shown in Table 4. From this ta-     effectively leverages the correlation between color channels, leading
+ble, we observe that incorporating the stronger UCNet into the                 to stego images with enhanced resistance to steganalysis detection.
+discriminator combination leads to relatively poorer performance.
+This is likely because the strong feedback from UCNet overwhelms               3.7       Experiments on Another Dataset
+the training process, causing instability. Based on our experiments,           To further validate the effectiveness of our method, we conducted
+incorporating UCNet-v1 into                 increases the average security     comparative experiments on another dataset, BOSSBase [1]. We
+performance by 2.67% (from 30.34% to 33.01%) compared to UC-                   processed 40,000 color images of size 256 × 256 from the BOSSBase
+Net. Additionally, incorporating CovNet into                  and WISERNet     dataset and randomly split them into two sets: 32,000 images for
+into              improves the average security performance by 2.12% (from     training and 8,000 images for testing. The test set was then randomly
+30.89% to 33.01%) and 1.97% (from 31.04% to 33.01%), respectively,             divided into three disjoint subsets: 4,800 images for training, 800
+achieving the highest security levels. Therefore, in the proposed              images for validation, and 2,400 images for testing.
+model, CovNet and WISERNet are used in      and            , while CovNet,                  The comparative results presented in Table 7 demonstrate that
+WISERNet, and UCNet-v1 are used in      .                                      the proposed method still achieves the best security performance
+                                                                               to date. Compared to the second-best performing method (i.e.,
+3.5     Impact of Mean Absolute Deviation Loss                                 GINA-HILL; note that GINA-SUNIWARD is the second-best for
+As described in Section 2- 2.5, we designed a mean absolute devia-             the ALASKA dataset), our average performance improved by 5.01%
+tion loss function,  , combined with weights      and                          (from 18.71% to 23.72%) at 0.4 bpc and 5.64% (from 30.12% to 35.76%)
+to implement our proposed update strategy (see Formulas (5) and                at 0.2 bpc. Specifically, under analysis with WeiNet at both the 0.4
+(12)). In this section, we will examine the impact of               on the     bpc and 0.2 bpc embedding rates, our method shows significant
+final performance. To this end, the following three variants are               security improvements of 6.31% (from 11.75% to 18.06%) and 15.02%
+included for comparative study.                                                (from 18.31% to 33.33%), respectively. Additionally, When compared
+
+
+
+
+
+        149
+
+    Color Image Steganography Using Generative Adversarial Networks with a Phased Training Strategy                  IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA
+
+    Table 2: The modification rate of various steganographic methods and the corresponding PSNR of stego images. In this
+    experiment, the embedding rate is set to 0.4 bpc.
+
+Steganographic method  Channel R  Channel G  Channel B                                                               Average  PSNR(dB)
+ CMD-C-SUNIWARD[22]      9.87%     11.50%                                                              12.44%        11.27%     57.62
+   CMD-C-HILL[22]        9.88%     11.29%                                                              12.16%        11.11%     57.67
+  ACMP-SUNIWARD[16]     8.88%∗      7.80%                                                              8.70%∗        8.46%∗    58.86∗
+    ACMP-HILL[16]       10.66%      8.32%                                                              10.40%        9.79%      58.22
+  GINA-SUNIWARD[23]     11.56%      8.66%                                                              11.21%        10.48%     57.93
+    GINA-HILL[23]       12.48%      7.74%                                                              11.90%        10.71%     57.83
+     CIS-GAN[15]        14.61%     7.21%∗                                                              12.82%        11.55%     57.51
+      Proposed           9.39%      9.48%                                                              9.21%         9.36%      58.42
+
+    Table 3: Detection error rate (%) of the proposed method with different embedding orders. In this experiment, the embedding
+    rate is set to 0.4 bpc.
+
+Embedding order    SCRM[8]    CovNet[5]    SRNet[2]                                                    WISERNet[28]       UCNet[25]    Average
+      → →                                     28.59     34.35           35.15                          28.10     17.90                 28.82
+      → →                                     28.84     33.80           33.30                          27.80     18.80                 28.51
+      → →                                     30.28     34.50           36.05                          30.70     19.40                 30.19
+      → →                                     32.19     36.15           37.35                          33.70∗    19.10                 31.70
+      → →                                    33.10∗     38.25∗          35.30                          28.15     19.95                 30.95
+        Proposed ( →             → )          30.77     37.58           40.22∗                         32.88    23.60∗                 33.01∗
+
+    Table 4: Detection error rate (%) of the proposed method with different combinations of steganalyzers in discriminators. In this
+    experiment, the embedding rate is set to 0.4 bpc.
+
+    Configuration (      and  )  Configuration ()    SCRM[8]         CovNet[5]                           SRNet[2]      WISERNet[28]    UCNet[25]    Average
+ WISERNet and UCNet              CovNet, WISERNet,            30.49    35.10                           35.25      28.85                  20.05       29.95
+  CovNet and UCNet                   and UCNet                30.68    32.65                           36.30      27.45                  20.60       29.54
+ CovNet and WISERNet                                          31.13    34.65                           36.75      28.85                  20.30       30.34
+WISERNet and UCNet-v1            CovNet, WISERNet,            31.32    34.75                           37.90      29.70                  20.80       30.89
+ CovNet and UCNet-v1                                    31.87∗         36.10                           35.64      29.85                  21.75       31.04
+ CovNet and WISERNet                   and UCNet-v1           30.77     37.58∗                         40.22∗    32.88∗                23.60∗       33.01∗
+
+    Table 5: Detection error rate (%) of the proposed method with       Table 6: Detection error rate (%) of the proposed method
+    different introduced mean absolute deviation loss strategies.       with different embedding strategies. In this experiment, the
+    In this experiment, the embedding rate is set to 0.4 bpc.           embedding rate is set to 0.4 bpc.
+
+Steganalyzer    Variant 1    Variant 2    Variant 3    Proposed    Steganalyzer    Strategy 1                                          Proposed
+   SCRM[8]       31.31∗        30.97    30.51            30.77        SCRM[8]                                                 30.31     30.77∗
+  CovNet[5]       34.70        35.88    35.85           37.58∗                                         CovNet[5]              28.75     37.58∗
+  SRNet[2]        36.35        38.60    38.48           40.22∗       SRNet[2]                                                 32.10     40.22∗
+WISERNet[28]      30.80        29.62    30.57           32.88∗     WISERNet[28]                                               21.90     32.88∗
+  UCNet[25]       18.05        19.97    21.78           23.60∗                                         UCNet[25]              18.25     23.60∗
+   Average        30.24        31.01    31.44           33.01∗        Average                                                 26.26     33.01∗
+
+
+                                                                       4 Conclusion
+    to the existing GAN-based method, CIS-GAN, our method shows        In this paper, we propose a Color Image Steganography method
+    an improvement of 15.13% (from 8.59% to 23.72%) at 0.4 bpc and     using GANs that learns the asymmetric embedding costs across
+    24.52% (from 11.24% to 35.76%) at 0.2 bpc.                         different color channels from scratch. We investigate how the order
+
+
+
+
+
+                                                        150
+
+   IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA                                                  Zhou et al.
+
+   Table 7: Detection error rate (%) evaluated on six steganalyzers on another image dataset-BOSSBase.
+
+Embedding rate Steganographic method SCRM[8] CovNet[5] SRNet[2] WISERNet[28] UCNet[25] WeiNet[24] Average
+          CMD-C-SUNIWARD[22]    17.27     15.40     15.19     12.54     11.06     8.56      13.34
+            CMD-C-HILL[22]      18.42     16.98     10.81     14.00     9.21      8.13      12.93
+           ACMP-SUNIWARD[16]    15.60     14.25     8.46      10.58     5.63      3.87      9.73
+   0.4bpc    ACMP-HILL[16]      16.29     11.75     9.21      9.67      6.96      3.19      9.51
+           GINA-SUNIWARD[23]    21.63     16.35     17.79     16.39     13.15     11.44     16.13
+             GINA-HILL[23]     25.21∗     20.65     20.65     19.54     14.46     11.75     18.71
+              CIS-GAN[15]       20.46     12.92     3.00      2.40      5.63      7.15      8.59
+               Proposed         24.63    22.37∗    26.95∗    29.01∗    21.29∗    18.06∗    23.72∗
+          CMD-C-SUNIWARD[22]    28.17     22.81     22.12     27.44     17.63     16.25     22.40
+            CMD-C-HILL[22]      32.92     25.25     16.75     32.87     16.63     13.17     22.93
+           ACMP-SUNIWARD[16]    27.69     22.75     18.50     32.85     14.56     13.44     21.63
+   0.2bpc    ACMP-HILL[16]      28.96     23.00     16.63     31.25     13.50     10.50     20.64
+           GINA-SUNIWARD[23]    34.17     24.31     24.38     41.25     20.56     19.69     27.39
+             GINA-HILL[23]      34.60     31.15     26.31     47.75     22.62     18.31     30.12
+              CIS-GAN[15]       26.52     15.15     4.71      3.25      7.56      10.25     11.24
+               Proposed        34.76∗    33.79∗    33.27∗    48.13∗    31.27∗    33.33∗    35.76∗
+
+
+   of embedding across different color channels affects steganographic                            [3] Rémi Cogranne, Éva Giboulot, and Patrick Bas. 2020. ALASKA# 2: Challenging
+   security and introduce a phased training and embedding process                         academic research on steganalysis with realistic images. In 2020 IEEE International
+   that better captures the inter-channel relationships, thereby en-                      Workshop on Information Forensics and Security (WIFS). IEEE, 1–5.
+                                                                                                [4] Tomáš Denemark and Jessica Fridrich. 2015. Improving steganographic security
+   hancing the overall security. Additionally, we design an adaptive                      by synchronizing the selection channel. In Proceedings of the 3rd ACM workshop
+   model update strategy and introduce a novel loss function, the                         on information hiding and multimedia security. 5–14.
+   Mean Absolute Deviation (MAD), which dynamically balances the                                  [5] Xiaoqing Deng, Bolin Chen, Weiqi Luo, and Da Luo. 2019. Fast and effective
+                                                                                          global covariance pooling network for image steganalysis. In Proceedings of the
+   GAN training process. This improvement enhances the generator’s                        ACM workshop on information hiding and multimedia security. 230–234.
+   steganographic capabilities. Extensive experiments on two color                       [6] Tomáš Filler, Jan Judas, and Jessica Fridrich. 2011. Minimizing additive distortion
+                                                                                          in steganography using syndrome-trellis codes. IEEE Transactions on Information
+   image datasets demonstrate that our method significantly outper-                       Forensics and Security 6, 3 (2011), 920–935.
+   forms existing approaches. Ablation studies further validate the                         [7] Jessica Fridrich and Tomas Filler. 2007. Practical methods for minimizing embed-
+   rationale of the proposed model.                                                       ding impact in steganography. In Security, Steganography, and Watermarking of
+                                                                                          Multimedia Contents IX, Vol. 6505. SPIE, 13–27.
+   Despite these advancements, our method still face challenges in                                [8] Miroslav Goljan, Jessica Fridrich, and Rémi Cogranne. 2014. Rich model for
+   model optimization and adaptation to various application scenar-                       steganalysis of color images. In 2014 IEEE International workshop on information
+   ios. First, the phased training approach introduced in this paper                      forensics and security (WIFS). IEEE, 185–190.
+                                                                                               [9] Vojtěch Holub and Jessica Fridrich. 2012. Designing steganographic distortion
+   results in relatively low time efficiency, which will be a focus for fu-               using directional filters. In 2012 IEEE International workshop on information
+   ture research aimed at improving training efficiency. Second, while                    forensics and security (WIFS). IEEE, 234–239.
+                                                                                               [10] Vojtěch Holub, Jessica Fridrich, and Tomáš Denemark. 2014. Universal distor-
+   the proposed method is designed for spatial domain color images,                       tion function for steganography in an arbitrary domain. EURASIP Journal on
+   JPEG-format color images are more commonly used in practical                           Information Security 2014 (2014), 1–13.
+   applications. Therefore, future work will investigate the charac-                                [11] Dongxia Huang, Weiqi Luo, Peijia Zheng, and Jiwu Huang. 2023. Automatic
+                                                                                          asymmetric embedding cost learning via generative adversarial networks. In
+   teristics of JPEG color images and extend the proposed method to                       Proceedings of the 31st ACM International Conference on Multimedia. 8316–8326.
+   meet the requirements of the JPEG domain.                                                  [12] Ying Jin, Yunbo Wang, Mingsheng Long, Jianmin Wang, S Yu Philip, and Jiaguang
+                                                                                          Sun. 2020. A multi-player minimax game for generative adversarial networks. In
+                                                                                          2020 IEEE International Conference on Multimedia and Expo (ICME). IEEE, 1–6.
+   Acknowledgments                                                                                [13] Bin Li, Ming Wang, Jiwu Huang, and Xiaolong Li. 2014. A new cost function
+                                                                                          for spatial image steganography. In 2014 IEEE International conference on image
+   This work is supported by the National Natural Science Foun-                           processing (ICIP). IEEE, 4206–4210.
+   dation of China (No. 62472458 and No. U22A2030), Guangdong                                         [14] Bin Li, Ming Wang, Xiaolong Li, Shunquan Tan, and Jiwu Huang. 2015. A
+   Provincial Key Laboratory of Information Security Technology (No.                      strategy of clustering modification directions in spatial image steganography.
+                                                                                          IEEE Transactions on Information Forensics and Security 10, 9 (2015), 1905–1917.
+   2025A1515012823), and Hunan Provincial Funds for Distinguished                           [15] Xin Liao, Zhiqiang Tang, and Yun Chao. 2021. Steganographic Distortion Function
+   Young Scholars (No. 2024JJ2025).                                                       Design Method for Spatial Color Image Based on GAN. Journal of Software 33, 9
+                                                                                          (2021), 3470–3484.
+                                                                                              [16] Xin Liao, Yingbo Yu, Bin Li, Zhongpeng Li, and Zheng Qin. 2019. A new payload
+   References                                                                             partition strategy in color image steganography. IEEE transactions on circuits and
+                                                                                          systems for video technology 30, 3 (2019), 685–696.
+   [1] Patrick Bas, Tomáš Filler, and Tomáš Pevny. 2011. ” Break our steganographic `           [17] Weiqi Luo, Kangkang Wei, Qiushi Li, Miaoxin Ye, Shunquan Tan, Weixuan Tang,
+           system”: the ins and outs of organizing BOSS. In International workshop on     Jiwu Huang, et al. 2024. A Comprehensive Survey of Digital Image Steganography
+   information hiding. Springer, 59–70.                                                   and Steganalysis. APSIPA Transactions on Signal and Information Processing 13, 1
+      [2] Mehdi Boroumand, Mo Chen, and Jessica Fridrich. 2018. Deep residual network     (2024).
+   for steganalysis of digital images. IEEE Transactions on Information Forensics and    [18] Tomáš Pevny, Tomáš Filler, and Patrick Bas. 2010. Using high-dimensional image`
+   Security 14, 5 (2018), 1181–1193.                                                      models to perform highly undetectable steganography. In Information Hiding:
+
+
+
+
+
+                                                        151
+
+Color Image Steganography Using Generative Adversarial Networks with a Phased Training Strategy    IH&MMSEC ’25, June 18–20, 2025, San Jose, CA, USA
+
+
+12th International Conference, IH 2010, Calgary, AB, Canada, June 28-30, 2010,           correlations and differences. IEEE Transactions on Information Forensics and
+Revised Selected Papers 12. Springer, 161–177.                                           Security 15 (2019), 2081–2095.
+        [19] Xinghong Qin, Bin Li, Shunquan Tan, Weixuan Tang, and Jiwu Huang. 2022.           [24] Kangkang Wei, Weiqi Luo, and Jiwu Huang. 2024. Color Image Steganalysis
+Gradually enhanced adversarial perturbations on color pixel vectors for image            Based on Pixel Difference Convolution and Enhanced Transformer With Selective
+steganography. IEEE Transactions on Circuits and Systems for Video Technology            Pooling. IEEE Transactions on Information Forensics and Security (2024).
+32, 8 (2022), 5110–5123.                                                                   [25] Kangkang Wei, Weiqi Luo, Shunquan Tan, and Jiwu Huang. 2022. Universal deep
+   [20] Xinghong Qin, Bin Li, Shunquan Tan, and Jishen Zeng. 2019. A novel steganog-     network for steganalysis of color image based on channel representation. IEEE
+raphy for spatial color images based on pixel vector cost. IEEE Access 7 (2019),         Transactions on Information Forensics and Security 17 (2022), 3022–3036.
+8834–8846.                                                                              [26] Wei xiang Li, Weiming Zhang, Li Li, Hang Zhou, and Nenghai Yu. 2020. Designing
+      [21] Olaf Ronneberger, Philipp Fischer, and Thomas Brox. 2015. U-net: Convolu-     Near-Optimal Steganographic Codes in Practice Based on Polar Codes. IEEE
+tional networks for biomedical image segmentation. In Medical image computing            Transactions on Communications 68 (2020), 3948–3962.
+and computer-assisted intervention–MICCAI 2015: 18th international conference,                  [27] Guanshuo Xu, Han-Zhou Wu, and Yun-Qing Shi. 2016. Structural design of
+Munich, Germany, October 5-9, 2015, proceedings, part III 18. Springer, 234–241.         convolutional neural networks for steganalysis. IEEE Signal Processing Letters 23,
+     [22] Weixuan Tang, Bin Li, Weiqi Luo, and Jiwu Huang. 2015. Clustering stegano-     5 (2016), 708–712.
+graphic modification directions for color components. IEEE Signal Processing              [28] Jishen Zeng, Shunquan Tan, Guangqing Liu, Bin Li, and Jiwu Huang. 2019. WIS-
+Letters 23, 2 (2015), 197–201.                                                           ERNet: Wider separate-then-reunion network for steganalysis of color images.
+ [23] Yaofei Wang, Weiming Zhang, Weixiang Li, Xinzhi Yu, and Nenghai Yu. 2019. Non-     IEEE Transactions on Information Forensics and Security 14, 10 (2019), 2735–2748.
+additive cost functions for color image steganography based on inter-channel
+
+
+
+
+
+
+
+
+
+
 152

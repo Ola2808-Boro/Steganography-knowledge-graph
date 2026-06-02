@@ -1,0 +1,928 @@
+    Applied Soft Computing Journal 188 (2026) 114440
+
+   Contents lists available at ScienceDirect
+
+            Applied Soft Computing
+
+journal homepage: www.elsevier.com/locate/asoc
+
+
+
+
+Style transfer image steganography based on GANs with frequency domain
+attention and autoencoder networks☆
+Yuling Luoa, b, Zhaohui Chena, b, Baoshan Lua, b,∗ iD, Yiting Huanga, b, Qiang Fua, b, Sheng Qina, b,
+Junxiu Liua, b
+a Guangxi Key Lab of Brain-inspired Computing and Intelligent Chips, School of Electronic and Information Engineering, Guangxi Normal University, Guilin,
+541004, China
+b Key Laboratory of Nonlinear Circuits and Optical Communications (Guangxi Normal University), Education Department of Guangxi Zhuang Autonomous Region,
+Guilin, China
+
+
+H I G H L I G H T S
+
+• A novel style-transfer steganography framework (STIS-GAN) integrating frequency-domain attention with an autoencoder-based de-stylization network.
+• A Gaussian-shaped frequency mask is designed to adaptively emphasize mid- and low-frequency bands for robust embedding under style transfer.
+• A multi-loss compromise training strategy with convergence analysis ensures balance among fidelity, robustness, and recovery accuracy.
+• Extensive evaluations demonstrate superior robustness and security against multiple datasets and advanced steganalyzers.
+
+
+A R T I C L E I N F O A B S T R A C T
+
+Keywords: The rise of style transfer images on social media has created new opportunities for image steganography. However,
+Image steganography existing methods often suffer from information leakage and low recovery accuracy. This paper proposes STIS-
+Style transfer GAN, a style transfer-based image steganography framework that embeds secret information into stable mid-
+Generative adversarial network and low-frequency components through a Frequency-Domain Attention Module (FDAM). An autoencoder-based
+Frequency domain attention de-stylization network achieves high-fidelity recovery of hidden information by leveraging shallow texture and
+Autoencoder deep semantic features. Furthermore, a multi-loss training strategy is introduced to balance embedding fidelity,
+        stylization quality, and recovery accuracy. Experiments conducted on LFW, ImageNet, and Pascal VOC datasets
+        demonstrate that STIS-GAN outperforms state-of-the-art methods in both image quality and security. Against ad-
+        vanced steganalyzers such as SRNet and ZhuNet, the detection rates are 49.23 % and 53.22 %, respectively. These
+        results indicate that STIS-GAN significantly enhances robustness against style-induced distortion and steganalysis,
+        providing a practical solution for secure visual communication.
+
+
+
+
+    1. Introduction                                                               providing an effective solution for image privacy protection. Unlike
+                                                                                  cryptography [4–6], steganography focuses on the imperceptibility of
+               Social networks now disseminate immense volumes of image data,     hidden data and data embedding behaviors, where embedded data
+    yet the privacy information embedded in these images remains vulner-          remains undetectable to human visual perception and potential steganal-
+    able to numerous security threats during transmission. Steganography          ysis [7,8] cannot effectively distinguish steganographic images from
+    [1–3], as a critical information security technology, achieves covert         cover images. Consequently, image steganography holds significant
+    transmission by concealing secret information within cover images,
+
+
+ ☆ This work was supported by the National Natural Science Foundation of China under Grant 62462009, Guangxi Natural Science Foundation under Grants
+2024GXNSFBA010309 and 2022GXNSFFA035028, the Guangxi Science and Technology Projects under Grant GuiKeAD24010047, the Project of Guangxi Key
+Laboratory of Brain-inspired Computing and Intelligent Chips (BCIC-23-Z8, BCIC-23-Z6, BCIC-25-Z4).
+ ∗ Corresponding author at: Guangxi Key Lab of Brain-inspired Computing and Intelligent Chips, School of Electronic and Information Engineering, Guangxi Normal
+University, Guilin, 541004, China.
+   Email addresses: yuling0616@gxnu.edu.cn (Y. Luo), zhaohuichen@stu.gxnu.edu.cn (Z. Chen), baoshanlu@gxnu.edu.cn (B. Lu), yitinghuang@stu.gxnu.edu.cn
+(Y. Huang), qiangfu@gxnu.edu.cn (Q. Fu), qinsheng@gxnu.edu.cn (S. Qin), j.liu@ieee.org (J. Liu).
+
+https://doi.org/10.1016/j.asoc.2025.114440
+Received 30 July 2025; Received in revised form 9 December 2025; Accepted 12 December 2025
+Available online 15 December 2025
+1568-4946/© 2025 Elsevier B.V. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+Y. Luo, Z. Chen, B. Lu et al.    Applied Soft Computing 188 (2026) 114440
+
+
+Generation    Style Transfer    Remove Style    Extraction
+Algorithm                                        Algorithm
+
+
+
+Secret    Style
+    Bob
+Alice     Alice  Bob Communicate
+    Sender: Alice    channel    Receiver: Bob
+
+    Fig. 1. The style transfer image steganography model.
+
+
+importance in the fields of information protection and secret commu-                    However, both traditional and deep learning–based steganographic
+nication.                                                                    methods exhibit significant limitations in style transfer scenarios. On the
+In recent years, style transfer techniques [9] have been widely                   one hand, they struggle to resist the high-frequency perturbations and
+applied in image processing.Artistic images generated through style          global correlation variations introduced by style transfer, often resulting
+transfer exhibit rich texture complexity, offering a larger embedding            in severe loss of embedded information. On the other hand, they lack an
+space for image steganography. Meanwhile, style transfer can alter           effective de-stylization mechanism, leading to low decoding quality.
+the appearance and distribution of images, concealing modification                     To address these challenges, this paper proposes a Style Transfer
+traces and thereby enhancing the imperceptibility and security of hid-               Image Steganography framework (STIS-GAN), as illustrated in Fig. 1.
+den information. Leveraging these properties, Li et al. [10] proposed a                      The proposed framework integrates a GAN, a Frequency-Domain
+steganographic method based on quaternion exponential moments and                  Attention Module (FDAM), and an autoencoder-based de-stylization net-
+style transfer, which hides embedding traces by adjusting the appear-          work to enhance robustness and reconstruction fidelity. Specifically, the
+ance distribution of the carrier image; however, its recovery stability              FDAM focuses on stable low- and mid-frequency components during the
+degrades under complex textures or geometric transformations. Shi                  embedding process to mitigate frequency perturbations caused by style
+et al. [11] integrated style transfer and steganography by embedding             transfer, while the autoencoder-based de-stylization network eliminates
+secret data into the latent space and disguising it as stylized images,      residual style artifacts and global correlation distortions, ensuring reli-
+yet the recovered results still suffer from poor reconstruction qual-            able recovery of hidden information. Moreover, an end-to-end multi-task
+ity. Overall, although existing studies have verified the potential of            optimization strategy is adopted to achieve a balanced trade-off among
+style transfer in steganography, they generally lack a systematic de-             information fidelity, visual quality, and steganographic security. The
+sign for frequency-domain robustness and de-stylization mechanisms,          main contributions of this work are summarized as follows:
+causing the embedded information to become easily distorted after styl-
+ization. Therefore, a new steganographic framework that simultaneously                    1. To address the challenges of information leakage and recov-
+addresses frequency perturbations and global correlation variations is                    ery difficulties in style transfer scenarios, we design a uni-
+urgently needed to achieve higher reconstruction fidelity and stronger                        fied image steganography framework, termed STIS-GAN, which
+security.                                                                               achieves high-fidelity information embedding and stable recovery
+Traditional steganographic techniques are typically classified into                        through the collaborative integration of GAN, an FDAM, and an
+spatial domain and transform domain methods. Spatial domain                  autoencoder-based de-stylization network.
+steganography, such as LSB substitution [12], directly modifies the pixel                    2. An FDAM is introduced to perform robust embedding in the
+domain by embedding secret information through changes to the least                      mid- and low-frequency regions, effectively resisting frequency
+significant bits. In contrast, transform domain methods, like DCT [13]                  perturbations caused by style transfer; an autoencoder-based de-
+or DWT [14], embed information in the frequency domain by altering                      stylization network is employed to alleviate style residuals and
+transform coefficients. However, such non-adaptive methods typically                  global correlation distortions, thereby improving the recoverabil-
+overlook the underlying image content when embedding data, which                     ity of decoded images; and a multi-task joint optimization strategy
+may result in noticeable visual quality deterioration. Furthermore, since    is adopted to balance embedding, stylization, and recovery.
+they rely on localized modifications of pixel values or frequency coef-                     3. Experimental results on multiple datasets, including LFW,
+ficients, they are highly susceptible to substantial loss and degradation                   ImageNet, and Pascal VOC, demonstrate that STIS-GAN achieves
+of secret information when applied to style-transferred images, which                     superior image quality and recovery accuracy. Moreover, it at-
+induce extensive global correlation changes and texture pattern recon-                     tains low detection rates of only 49.23 % and 53.22 % against
+struction. As a result, these methods are unsuitable for steganographic                   advanced steganalyzers SRNet and ZhuNet, respectively, thereby
+tasks involving style-transferred images.                                    significantly enhancing the security of stego images.
+To address the limitations of traditional methods, adaptive stegano-
+graphic techniques, such as deep learning-based models, have emerged.             The remainder of this paper is organized as follows. Section 2 reviews
+For instance, generative adversarial networks (GANs) [15,16], through               related work on steganography, style transfer, attention mechanisms,
+adversarial training between generators and discriminators, can learn               and autoencoder networks. Section 3 introduces the overall architec-
+deep feature representations and data distributions of images, produc-            ture and individual modules of the proposed model. Section 4 discusses
+ing steganographic images that are more realistic and harder to detect,           the model’s loss functions and training strategies. Section 5 presents
+thereby enhancing security. However, despite improvements in security,             experimental validation to demonstrate the effectiveness of STIS-GAN.
+these models still face limitations in hiding capacity, making them in-      Section 6 presents the conclusions.
+sufficient for large-scale information concealment at the image level.
+Additionally, while GAN-based methods excel in anti-detection, their         2. Related works
+information recovery mechanisms struggle to adapt to the significant         2.1. Image steganography
+structural changes and semantic interference induced by style transfer,
+resulting in unreliable extraction of complete and lossless secret images                Image steganography aims to secretly transmit information with-
+from style-transferred carriers.                                                   out compromising the visual integrity and statistical characteristics
+
+    2
+
+Y. Luo, Z. Chen, B. Lu et al.                                                                                     Applied Soft Computing 188 (2026) 114440
+
+of the cover images. Generally, these techniques fall into two main            2.3. Attention mechanisms and autoencoders
+groups: conventional steganographic methods and those based on deep                       Attention mechanisms have been widely adopted in computer vision
+learning.                                                                      [29,30], where they are used in image steganography to locate embed-
+Traditional steganographic methods are based on mathematical                   ding regions and enhance feature representation. Hu et al. [31] intro-
+transforms and statistical models, including spatial domain, frequency
+domain, and adaptive steganography. Spatial domain techniques, ex-             duced SENet, which uses squeeze-and-excitation operations to achieve
+emplified by LSB substitution [12], hide data by modifying the least           channel attention. Tan et al. utilized SENet in image steganography
+significant bits of image pixels. While these methods are straightforward      to enhance channel features through the modeling of channel depen-
+and provide high embedding capacity, they are susceptible to detection         dencies, thereby boosting both imperceptibility and security. To better
+via pixel statistical analysis. Frequency domain steganography, utiliz-        capture latent features in image steganography, Qin et al. [32] proposed
+ing transforms like DCT [13] and DWT [14], embeds information in               frequency-domain attention, which selects the most relevant channels
+frequency coefficients, providing improved robustness and compression          to obtain a more comprehensive representation of the input image’s la-
+resistance. Adaptive steganography, including methods like HUGO [17],          tent features. Yao et al. [33] integrated wavelet attention modules with
+WOW [18], and S-UNIWARD [19], selects embedding regions based on               wavelet transforms, which demonstrated strong performance in image-
+local image characteristics, focusing on edges and textured areas. These       related tasks. Soria et al. [34] proposed an adaptive steganographic
+methods optimize the embedding process using distortion functions, yet         method based on frequency-domain attention, which enhances anti-
+they face limitations in security and hiding capacity when challenged          detection capability by analyzing the complexity of frequency-domain
+by advanced steganalysis techniques.                                           features and selecting optimal embedding positions.
+Deep learning-based steganography has introduced notable ad-                              Autoencoders, which are a prominent unsupervised learning archi-
+vancements in image steganography. Volkhonskiy et al. [20] first ap-           tecture, are effective in reducing data dimensionality and achieving pre-
+plied GAN to steganography by constructing a steganographic GAN us-            cise reconstruction through encoder-decoder structures. In image pro-
+ing DCGAN [21], though this method faced training instability and poor         cessing, autoencoders have significant potential, which is demonstrated
+image quality. Hayes et al. [22] developed a generator-discriminator           by their wide-spread use in tasks like image restoration and denoising
+adversarial framework to improve the statistical properties of stegano-        [35]. Fatemeh [36] employed autoencoders to restore stylized facial im-
+graphic images but encountered limitations in hiding capacity and              ages, demonstrating their effectiveness in handling images with stylistic
+lacked end-to-end solutions. The HiDDeN framework [23] proposed an             features. These works motivate us to integrate frequency-domain at-
+encoder–decoder-discriminator architecture for end-to-end hiding; how-         tention with autoencoders to address the challenges of robustness and
+ever, it exhibited network complexity, long training times, and reduced        recoverability introduced by style transfer.
+performance at high resolutions. Baluja [24] introduced a deep stegano-        3. Proposed STIS-GAN method
+graphic network using convolutional neural networks to directly learn
+steganographic mappings, enhancing hiding capacity and image quality.                      This section presents the proposed STIS-GAN model. We first in-
+Nevertheless, it still faced challenges in anti-detection against advanced     troduce the overall architecture of the model, followed by detailed
+steganalysis attacks. To address detection resistance, ISGAN [25] im-          descriptions of the individual sub-networks and modules. The symbols
+proved the undetectability of steganographic images through refined            used throughout this paper are summarized in Table 1.
+adversarial training, but it remains limited to single-image hiding and
+fails to meet the growing demands for hiding multimedia content. To fur-       3.1. Overall architecture
+ther extend deep learning steganography, DeepMIH [26] proposed deep
+invertible networks for multi-image hiding, although computational                      As shown in Fig. 2, the proposed STIS-GAN architecture consists of
+complexity and real-time performance require further optimization.             five modules: the generation network      , style transfer network  , style
+                                                                               removal network , extraction network           , and discrimination network
+                                                                               . The workflow is as follows: the generation network           utilizes DWT
+2.2. Style transfer image                                                      and an FDAM to embed the secret image             into the frequency compo-
+Style transfer technology generates images that retain the original            nents of the cover image      that are robust to style transfer, generating
+semantic content while adopting the artistic features of reference im-         the stego image  . The style transfer network       then applies a selected
+ages, by applying the visual style of reference images to content images.      style  to     , producing the stylized image        , which camouflages the
+The method utilizing neural networks, introduced by Gatys et al. [9]           hidden content. After transmission, the style removal network        recon-
+demonstrated that style and content features can be effectively decou-         structs the stego image from     , and the extraction network    , enhanced
+pled, utilizing a pre-trained VGG19 [27] network to optimize feature           by a CBAM, extracts the secret image           . Meanwhile, the discrimina-
+representations and achieve high-quality style transformations. This ap-       tion network     distinguishes between     and      , providing adversarial
+proach provides a theoretical foundation for integrating style transfer        training signals. By leveraging the frequency-domain robust embedding
+with steganographic techniques. Early attempts to combine style trans-
+fer with steganography involved directly embedding steganographic
+functionalities within conventional style transfer methods. However,               Table 1
+these methods suffered from several key limitations, including optimiza-           Summary of symbols.
+tion instability, degraded visual quality, and insufficient steganographic         Symbol                       Definition
+capacity. To address these issues, Garg et al. [28] proposed a stegano-            G                            The generation network
+graphic and de-stylization approach based on neural style transfer,                                             The extraction network
+employing supervised image translation techniques and incorporating                                             The style transfer network
+an additional de-stylization network for secret content recovery. This                                          The style removal network
+method enhanced the robustness and extractability of steganographic                                             The discrimination network
+information. However, it showed limitations in processing images with                                           The cover image
+complex textures and geometric transformations. Li et al. [10] developed                                        The secret image
+                                                                                                                The stego image
+an alternative steganographic scheme that integrates style transfer with                                        The style image
+quaternion exponential moments, leveraging the geometric invariance                                             The stylized image
+properties of quaternion exponential moments to embed information                                               The de-stylized image
+effectively.                                                                                                    The extracted image
+    3
+
+    Y. Luo, Z. Chen, B. Lu et al.    Applied Soft Computing 188 (2026) 114440
+
+
+
+
+
+
+
+
+
+
+Fig. 2. The architecture of STIS-GAN. (a) The generation network . (b) The style transfer network . (c) The style removal network . (d) The extraction network
+  . (e) The proposed FDAM module. (f) The proposed CBAM module.
+
+
+    strategy enabled by DWT and FDAM, along with the style removal net-              this autoencoder, the encoder captures a deterministic representation of
+    work’s effective mitigation of style-induced interference, the proposed          the stylized image in the latent space, while the decoder reconstructs
+    architecture significantly enhances the accuracy, robustness, and visual         the corresponding stego image       from this representation. The feature
+    imperceptibility of information recovery.                                        maps extracted by the encoder are further utilized by the decoder to pro-
+                                                                                     duce the de-stylized output     . The shallow convolutional layers of the
+    3.2. Sub-network architectures                                                   encoder focus on extracting fine-grained textures and local edge details,
+    3.2.1. Generation network                                                        while the deeper layers capture global semantic structures and spatial
+    The generation network               is responsible for embedding the secret     consistency. During reconstruction, the decoder jointly leverages both
+    image     into the cover image      , which can be expressed as:                 shallow and deep features to achieve a balance between local texture
+        (         )                                                                  refinement and overall structural preservation. This hierarchical feature
+    =         ,      ;      ,                                                (1)     utilization enables the network to effectively eliminate style residuals
+                                                                                     and noise interference, thereby ensuring the stability of the stego image
+    where     (.)    represents the mapping function of    ,      comprising two     and providing a high-fidelity input for subsequent secret information
+    enhanced U-Net architectures, convolutional layers, and the FDAM.                extraction.
+    We first apply the DWT to split the input signal into low-frequency
+    and high-frequency subbands, enabling effective feature fusion within            3.2.4. Extraction network
+    the frequency domain. Subsequently, the FDAM is utilized to embed                Extraction network      to recover  from       can be expressed as:
+    steganographic information within frequency domain components that    =              (      ;  ),
+    exhibit robustness to style transfer operations. Furthermore, the first                                                                                (4)
+    U-Net is cascaded with the second U-Net to mitigate information loss             where    (.) denotes the mapping function for   . The architecture incor-
+    caused by excessive network depth.                                               porates an enhanced U-Net, where convolutional layers are seamlessly
+    3.2.2. Style transfer network                                                    integrated with convolutional block attention modules (CBAM). The
+            The style transfer network    for style transformation of     can be     CBAM modules enable the network to selectively extract critical in-
+    expressed as:                                                                    formation exclusively from the stego image          , thereby emphasizing
+        (         )                                                                  features intrinsic to the concealed content. This synergistic approach
+    =         ,          ;      ,                                            (2)     enhances the network’s capability to focus on steganography-related pat-
+                                                                                     terns while suppressing irrelevant artifacts. The module concludes with a
+    where     (.) denotes the mapping function for      . The style transfer op-     reconstruction stage, where the IWT is applied to generate the extracted
+    eration on steganographic images in this paper is based on the method            image        , which encapsulates the embedded steganographic information
+    proposed in [9]. We utilize the pre-trained VGG19 convolutional neural           with enhanced fidelity.
+    network to extract both style and content features from the images.
+                                                                                     3.2.5. Discrimination network
+    3.2.3. Style removal network                                                     Discrimination network      is used to output a confidence score
+             The style removal network    for  using the    can be expressed as:     to determine whether the image contains secret information. It can be
+    =      (      ;     ),                                                   (3)     expressed as:
+                                                                          =              (    ;    ),                                                      (5)
+    where         (.) represents the mapping function for    . Inspired by [10],
+    we designed an autoencoder-based style removal network.The objective             where    (.) represents the mapping function of the discriminator   . The
+    of this module is to reconstruct the original stego image from the styl-         discriminative network takes the stylized steganographic image     as in-
+    ized input while preserving the underlying content. The style removal            put and outputs a confidence score to determine whether a secret image
+    network is built upon a multi-layer encoder–decoder structure. Within            is contained within the input image. During the model training process,
+
+                  4
+
+ Y. Luo, Z. Chen, B. Lu et al.                                                                                                          Applied Soft Computing 188 (2026) 114440
+
+    and     are trained collaboratively, enabling        to iteratively generate                                  CBAM is composed of two consecutively arranged submodules: the
+ high-quality           . When the adversarial training reaches equilibrium, the     channel attention module (CAM) and the spatial attention module
+ performance of generator             also attains its optimal state. Due to the     (SAM). CAM applies both global average pooling and global max pooling
+ widespread adoption and high performance of XuNet [37] in steganal-                 to the input feature maps to capture informative channel-wise features.
+ ysis tasks, XuNet is employed as the discriminator network              in this     The pooled results are fed into a shared multi-layer perceptron (MLP)
+ study.                                                                              network, and channel weights are generated through Sigmoid activation
+                                                                                     to identify which feature channels contain critical information.The spa-
+ 3.3. FDAM                                                                           tial attention module computes both max pooling and average pooling
+                Conventional convolutional or spatial attention mechanisms often     across the channel axis to generate spatial attention maps. After con-
+ struggle to distinguish the relative importance of different frequency              catenating the pooled results along the channel dimension, a spatial
+ components. This limitation becomes critical in the style transfer sce-             attention map is generated through 3 × 3 convolution and sigmoid ac-
+ nario, where high-frequency components are easily perturbed while the               tivation to localize important spatial positions within the feature maps.
+ mid- and low-frequency components exhibit stronger stability. To ad-                This dual attention mechanism enables the network to precisely focus
+ dress this issue, we design an FDAM, which explicitly models frequency              on feature regions containing sensitive information in complex envi-
+ dependencies to emphasize robust mid- and low-frequency components,                 ronments with style residuals and noise, significantly enhancing the
+ thereby enhancing the stability and accuracy of information embed-                  robustness of information extraction.
+ ding under style transfer. As illustrated in Fig. 2(e), FDAM adopts a               4. Multi-objective loss function and algorithm implementation
+ multi-branch structure. Given an input feature                 ∈ R×× , we first
+ normalize it as:                                                                    4.1. Loss function
+   LN =     ().                                                              (6)                             In STIS-GAN, the overall loss comprises five components: generation
+                                                                                     loss, style transfer loss, style removal loss, extraction loss, and adversar-
+ The normalized feature is then processed by three parallel branches,                ial loss. The detailed description of each loss function is provided below,
+ each consisting of a 1 × 1 onvolution followed by a depthwise separable             and the corresponding parameters are summarized in Table 2.
+ 3 × 3 convolution to adjust channels and extract local features:                    4.1.1. Generation loss
+    = DConv3×3 (     Conv 1×1 (          LN)) ,      ∈ {1, 2, 3}.            (7)     The loss function of generation network                           is employed for iterative
+                                                                                     optimization in generating stego images. Input                     and      to generate the
+ Two branches are transformed into the frequency domain using the Fast               stego image  . The generated loss      is calculated as follows:
+ Fourier Transform (FFT):                                                            = 11 + 22 + 33,                                                                        (13)
+ ̂  (,     ) = FFT (  ),        ∈ {1, 2},                                    (8)     where    1,  2, and             3            are the mean square error, structural similar-
+ and are weighted by a frequency-domain attention mask (, ):                         ity loss, and frequency domain loss, respectively, and are calculated as
+                                                                                     follows:
+ ̂ ′(,     ) = (, ) ⋅ ̂     (,    ),      ∈ {1, 2}.                          (9)     1 =      (    ,       )     =       1        −            2,                           (14)
+                                                                                                                     ×     × ‖                 ‖2
+ The weighted features are mapped back into the spatial domain by the
+ Inverse FFT (IFFT) and fused with the third spatial branch:                         2 = 1 −             (       ,    ),                                                    (15)
+   ′ =        (IFFT (     ̂ 1′    + ̂2′   )) + 3 .                          (10)     3 =      (          ) −         (        2,                                            (16)
+ Finally, the output of FDAM is obtained through a 1 × 1 convolution                     ‖                                    ‖2
+ followed by a residual connection:                                                  where ,      , and                        represent the number of channels, the height, and
+   out =   Conv1 ×1 (  ′  ) + LN.                                           (11)     the width of the image, respectively.
+ To generate the attention weights       (,     ),      we introduce a Gaussian-     4.1.2. Style transfer loss
+ shaped prior distribution that highlights mid- and low-frequency regions            The loss function of the style transfer network                       is used for iterative
+ while suppressing high-frequency noise:                                             optimization of style transfer images. The input                       outputs the stylized
+            (      −        2+ 2         )                                           image    . The style transfer network loss                 is calculated as follows:
+(,     ) =      ⋅           2     2  +        ,                             (12)                         Table 2
+                                                                                                         Simulation parameters.
+ where              is a learnable cutoff frequency controlling the boundary be-                           Parameters                                Values
+ tween low/mid and high frequencies, and      (⋅)            denotes the Sigmoid                            1                                        1.2
+ activation. This design ensures that mid- and low-frequency components                                     2                                        0.8
+ receive larger weights while high-frequency responses gradually decay                                      3                                        0.1
+ toward zero.                                                                                               1                                        0.7
+                                                                                                            2                                        0.03
+ 3.4. CBAM                                                                                                  1                                        1.2
+                                                                                                            2                                        0.6
+             In style transfer steganography scenarios, although de-stylized im-                            1                                        1.2
+ ages recover most of the original features, style residuals and noise                                      2                                        0.5
+ interference may still persist. The introduction of CBAM can assist the ex-                                3                                        0.05
+                                                                                                                                                     0.01
+ traction network in identifying and localizing regions that truly contain                                  ,        , ,    learning rate 1          1 × 10−3
+ secret information, thereby improving extraction accuracy and stability.                                        learning rate 2                     1 × 10−4
+ Its architecture is depicted in Fig. 2(f).                                                                Batch size                                8
+                                         5
+
+Y. Luo, Z. Chen, B. Lu et al.                                                                                                                                                                                                                          Applied Soft Computing 188 (2026) 114440
+
+= 1                       + 2                               ,                                                                           (17)     Algorithm 1 The training process of the STIS-GAN.
+                                                                                                                                                 Require:
+where the content loss is defined as:                                                                                                            The cover image set                                                                  , secret image set        , style image set   .
+                 1        ∑    (                                 )                                                                               The initial learning rate                                     1 = 0.001 for                                ,    ,  ,  , while for   ,      2 =
+    =            2                            −                       ,                                                                 (18)     0.0001.
+                      ,                                                                                                                          The number of Generation and Discrimination Networks epochs 1 =
+Where                   and                                                          denote the feature representations of the -th filter at     100, Style Transfer Network epochs 2 = 200,
+the -th spatial location in the first layer for the hidden image and the                                                                         Style Removal and Extraction Networks epochs 3 = 100. Batch size
+stylized image, respectively. The style loss is defined as:                                                                                      = 8.
+                                                                                                                                                 Ensure:
+             =1 [                                                (                      ]                                                        Trained networks                              ,      ,                 ,       ,    .
+    =                     1                            ∑                       −  )     .                                               (19)     1: Phase 1: Generation and Discrimination Networks
+                      42                      2                                                                                                  2: Initialize               ,              ,      ,               ,            with Kaiming initialization.
+                                                                                                                                                 3: while        ,                have not converged do
+4.1.3. Style removal loss                                                                                                                             4:     Sample {        ()                      } =1 ∼        , Sample {                         ()    } =1 ∼  .
+The loss function of the style removal network                                                                         is used for iterative          5:     Compute              ()        =         (        (),           () ;            ).
+optimization of de-stylized images. The input                                                                        outputs the de-stylized          6:      ← ∇                 (         ),                  ← ∇                 (          ).
+image        . The style removal network loss                                                                  is calculated as follows:              7:     Update                   ←               + 1 ⋅ Adam(,                                              ),  Update  ←             + 1 ⋅
+                                                                                                                                                             Adam(,                         ).
+= 1              + 2                              ,                                                                                     (20)     8: end while
+                                                                                                                                                 9: Phase 2: Style Transfer Network
+where            and                                   can be respectively calculated by                                                         10: Fix    ,      . Set                                    .eval(),         .eval().
+                                                            (              (     )      (                                                        11: while    , have not converged do
+=                                                                                                    2                                                                            ()                                ()                                          ()
+             ∼     (  ),∼           (         )        ‖                                −            2    ‖,                            (21)     12:         Sample {                   } =1 ∼                  , {                           } =1 ∼        , {     }  =1 ∼        .
+                                                                                                                                                 13:         Compute              ()        =         (        (),           () ;            ).
+            =                                                         (        (        )       2                                                14:         Compute              ()        =         (        (),           ()         ;      ).
+                                                                     ‖                  ‖       2                                                16: end while
+                      ∼ (     )     ,∼                 (    )                           −            ,                                  (22)     15:         Update               ← + 1 ⋅ Adam(                                                ,            ).
+
+where (            ) and                 (                                                ) denote the distributions of the real stego image     17: Phase 3: Style Removal and Extraction Networks
+and the stylized image, respectively, and                                                                      represents the proposed style     18: Fix    ,      ,                  . Set                  .eval(),    .eval(),                               .eval().
+removal network.                                                                                                                                 19: while       ,                                     have not converged do
+                                                                                                                                                 20:         Sample {                 ()} =1 ∼                  , { ()                        } =1 ∼        , {  () }  =1 ∼        .
+4.1.4. Extraction loss                                                                                                                           21:         Compute              ()        =         (        (),           () ;            ).
+The loss function of the extraction network                                                                        is used for iterative op-
+timization of image extraction. The input                                                                         outputs the restored image     22:         Compute              ()        =         (        (),           ()         ;      ).
+. The extraction network loss                                                           is calculated as follows:                                23:         Compute              ()        =         (        ();              ).
+                                                                                                                                                 24:         Compute              ()        =         (        ();              ).
+= 11 + 22 + 33,                                                                                                                         (23)     25:                  ← ∇ (                 ),                  ← ∇                 (        )
+                                                                                                                                                 26:         Update               ← +2 ⋅Adam(,                                                     ),           ← +2 ⋅Adam(            ,     ).
+where            1      and         2    , and                        3    can be respectively expressed as                                      27: end while
+                          (              )                                 1                               2                                     28: return             ,              ,        ,              ,             .
+1 =                       ,                   =                  ×             ×        ‖     −      ‖     2    ,                       (24)
+2 = 1 −                             (         ,             )    ,                                                                      (25)     First, the generator                           and discriminator                                                are jointly optimized with the
+                          (         )                                 (             2                                                            reconstruction loss and adversarial loss to achieve high-fidelity stegano-
+3 =     ‖                                −                                     ‖    2    .                                              (26)     graphic embedding. Second, with                                                                   and                fixed, the style transfer
+                                                                                                                                                 network       is optimized using the style loss                                                                and content loss
+4.1.5. Adversarial loss                                                                                                                          to enhance style transfer capability. Finally, the de-stylization network
+It is crucial that                                          and                                    have similar distributions. Therefore, we     and extractor                              are trained with the losses                                         and             , respectively,
+use adversarial training with adversarial loss                                                                        to enhance the ability     to accomplish effective style removal and content recovery. By pro-
+to resist steganography analysis:                                                                                                                gressively decoupling and integrating different functional modules, this
+                                                                                                                                                 staged strategy balances steganographic embedding performance and
+    =                    ((     )) +                        (1 −               (( ,     ))).                                            (27)     style transfer quality, while maintaining stable convergence throughout
+                                                                                                                                                 the training process. convergence and optimal performance.
+Based on the above adversarial loss, the subnetwork can generate
+high-quality steganographic images for confusing the discriminator                                                                               4.3. Convergence analysis
+subnetwork.                                                                                                                                                                                                                As shown in Fig. 3, the three-stage training process of STIS-GAN ex-
+4.2. Algorithm implementation                                                                                                                    hibits favorable convergence. In the first stage,                                                              and                in Fig. 3(a)
+                                                                                                                                                 decrease rapidly and then stabilize, indicating that the generator and dis-
+                                                                         Algorithm 1 illustrates the complete training procedure of the pro-     criminator reach equilibrium; meanwhile, the steady increase of SSIM
+posed STIS-GAN model, which consists of a generator , an extractor                                                                         ,     and PSNR in Fig. 3(d) confirms the effectiveness of the initial stegano-
+a style transfer network                                              , a de-stylization network                           , and a discrimi-     graphic embedding. In the second stage,                                                                        and                in Fig. 3(b)
+nator                                                                       . The training is performed in a three-stage progressive manner.     converge smoothly, and the FID curves in Fig. 3(e) remain stable,
+
+                                                                                                               6
+
+Y. Luo, Z. Chen, B. Lu et al.    Applied Soft Computing 188 (2026) 114440
+
+
+
+
+
+
+
+
+
+
+    Fig. 3. Convergence of three-phase training: loss functions and quality metrics.
+
+suggesting that the style transfer module enhances style fidelity while             compared methods. Specifically, the model achieves an average PSNR of
+preserving content consistency. In the third stage,  and           in Fig. 3(c)     44.09 dB, SSIM of 0.9887, and RMSE of 1.71 across the three datasets.
+converge rapidly, while the significant improvement and subsequent sta-             On the LFW and ImageNet datasets, STIS-GAN surpasses the second-best
+bilization of SSIM and PSNR in Fig. 3(f) demonstrate the accuracy and               TRPSteg by 0.49 dB and 1.64 dB in PSNR, respectively, with correspond-
+robustness of the decoding and recovery process.                                    ing improvements in SSIM. On the Pascal VOC dataset, STIS-GAN attains
+                                                                                    slightly lower PSNR and SSIM values than iSCMIS, StegFormer, and
+5. Experimental results and analysis                                                TRPSteg, primarily because those models were trained directly on Pascal
+5.1. Experimental setting                                                           VOC, while STIS-GAN was trained on ImageNet, leading to a certain
+                                                                                    degree of domain bias. Nevertheless, considering the overall averages
+5.1.1. Datasets and settings                                                        across all datasets, STIS-GAN still outperforms iSCMIS, StegFormer, and
+           In this study, model training was conducted using the PyTorch frame-     TRPSteg. These results demonstrate that STIS-GAN is capable of stably
+work (version 1.10.1) on a server equipped with an NVIDIA GeForce RTX               and imperceptibly generating high-quality stego images across diverse
+4090 GPU and CUDA 11.4. A total of 10,000 and 4000 RGB images were                  datasets.
+randomly sampled from the LFW, ImageNet, and Pascal VOC datasets,                   As shown in Table 4, in the image extraction task STIS-GAN achieves
+respectively. Additionally, 4000 images were randomly selected from                 an average PSNR of 35.52 dB, SSIM of 0.9621, and RMSE of 3.94 across
+the remaining data to construct 2000 image pairs for the test set. All              three benchmark datasets. The overall performance remains at a mod-
+images were resized to 256 × 256, and the same payload configuration                erate level, outperforming methods such as LSB, HiDDeN, and ISGAN,
+was adopted for every method. The Adam optimizer was used during                    while being slightly inferior to advanced Transformer-based models
+training.                                                                           including iSCMIS, StegFormer, and TRPSteg. This discrepancy primar-
+                                                                                    ily stems from the inherent challenges of the style transfer scenario,
+5.1.2. Benchmarks and evaluation metrics                                            where STIS-GAN must recover secret information from steganographic
+                 We compared the proposed STIS-GAN model with several represen-     images that have undergone stylization. Such processing inevitably in-
+tative baselines, including the traditional steganographic scheme LSB               troduces perturbations, leading to results that are marginally lower than
+[12], deep learning-based approaches such as HiDDeN [23], Baluja                    those achieved in conventional steganographic tasks. Nevertheless, the
+[24], ISGAN [25], and DeepMIH [26], as well as Transformer-based                    experimental results demonstrate that STIS-GAN still maintains high
+models including iSCMIS [38], StegFormer [39], and TRPSteg [40]. To                 recovery accuracy and robustness even under significant distortions
+ensure a fair evaluation, these models were retrained using the same                caused by style transfer. To provide a fairer evaluation of recovery per-
+training datasets and experimental settings. For approaches lacking pub-            formance, additional experiments were conducted on the COCO dataset,
+licly available source code, we adopted the results directly from their             which is widely used in style transfer research, with comparisons to
+original publications. We evaluate the model performance from three                 steganographic models specifically designed for stylization scenarios.
+perspectives: quality analysis, security analysis, and ablation study. Peak         As shown in Table 5, the average PSNR and SSIM values over 1000
+signal-to-noise ratio (PSNR), structural similarity index measure (SSIM),           test images indicate that the proposed STIS-GAN achieves higher re-
+and root mean square error (RMSE) are employed for image quality                    construction quality than both the coverless HCCS scheme and the
+assessment. Steganalyzers are utilized to evaluate security performance.            carrier-generation-based ECIH method. Furthermore, Fig. 4 presents the
+                                                                                    empirical payload–distortion curves before and after stylization. As the
+5.2. Quality analysis                                                               payload increases, STIS-GAN exhibits markedly slower PSNR and SSIM
+                    Tables 3 and 4 present a comparative evaluation of STIS-GAN     degradation than the non-FDAM configuration, confirming that the pro-
+and other methods on single-image steganography across the LFW,                     posed frequency mask effectively suppresses style-induced perturbations
+ImageNet, and Pascal VOC datasets. As shown in Table 3, in the image                and preserves stable steganographic quality. These findings confirm
+generation task the proposed STIS-GAN generally outperforms most                    that our approach not only sustains stable reconstruction performance
+    7
+
+    Y. Luo, Z. Chen, B. Lu et al.                                                                                                  Applied Soft Computing 188 (2026) 114440
+
+Table 3
+Comparison of stego image x, quality across different datasets. Metrics marked with ↑ indicate that higher values represent better performance, while ↓ denotes that
+lower values are preferable.
+
+    Methods  ∕              Image pair (24 bpp)
+
+                        LFW                                   ImageNet                              Pascal VOC                 Average
+
+                        PSNR (dB) ↑     SSIM ↑     RMSE ↓     PSNR (dB) ↑     SSIM ↑     RMSE ↓     PSNR (dB) ↑     SSIM ↑     RMSE ↓     PSNR (dB) ↑     SSIM ↑     RMSE ↓
+
+    LSB [12]            32.15           0.9205     6.33       32.11           0.9164     6.37       32.24           0.9373     6.26       32.16           0.9247     6.32
+    HidDeN [23]         37.13           0.9757     3.63       37.15           0.9729     3.64       36.22           0.9743     4.04       36.83           0.9743     3.77
+    Baluja [24]         39.85           0.9821     3.13       38.06           0.9624     3.42       38.28           0.9695     3.34       38.73           0.9713     3.29
+    ISGAN [25]          32.91           0.9600     6.12       34.28           0.9676     5.89       34.44           0.9635     5.68       33.87           0.9637     5.90
+    DeepMIH [26]        40.58           0.9803     2.21       40.66           0.9794     2.20       39.76           0.9796     2.44       40.33           0.9797     2.28
+    iSCMIS [38]         41.53           0.9818     3.78       41.46           0.9818     3.79       45.78           0.9924     2.42       42.98           0.9852     3.33
+    StegFormer [39]     42.45           0.9892     2.36       42.54           0.9876     2.42       46.19           0.9974     1.12       43.72           0.9914     1.96
+    TRPSteg [40]        44.18           0.9891     1.64       44.10           0.9878     1.67       42.94           0.9882     1.92       43.74           0.9883     1.74
+    STIS-GAN (Ours)     44.67           0.9887     1.84       45.74           0.9913     1.43       41.87           0.9863     1.88       44.09           0.9887     1.71
+
+
+
+    Table 4
+    Comparison of extracted imagex, quality across different datasets. Metrics marked with ↑ indicate that higher values represent better performance, while ↓ denotes
+    that lower values are preferable.
+
+    Methods  ∕              Image pair (24 bpp)
+
+                        LFW                                   ImageNet                              Pascal VOC                 Average
+
+                        PSNR (dB) ↑     SSIM ↑     RMSE ↓     PSNR (dB) ↑     SSIM ↑     RMSE ↓     PSNR (dB) ↑     SSIM ↑     RMSE ↓     PSNR (dB)     SSIM ↑       RMSE ↓
+
+    LSB [12]            29.23           0.9108     8.82       29.24           0.9081     8.83       29.51           0.9112     8.59       29.32         0.9184       8.74
+    HiDDeN [23]         27.97           0.8504     10.36      27.95           0.8438     10.43      26.61           0.8421     12.18      27.51         0.8454       10.99
+    Baluja [24]         37.45           0.9770     3.87       37.77           0.9612     3.25       37.62           0.9715     3.54       37.61         0.9699       3.55
+    ISGAN [25]          36.61           0.9600     4.31       36.05           0.9664     4.97       32.70           0.9518     6.74       35.12         0.9574       5.34
+    DeepMIH [26]        39.72           0.9822     2.75       39.54           0.9765     2.97       38.17           0.9702     3.13       39.14         0.9763       2.95
+    iSCMIS [38]         37.48           0.9664     5.48       37.69           0.9661     5.48       42.53           0.9836     3.04       39.23         0.9720       4.66
+    StegFormer [39]     41.81           0.9878     2.43       41.99           0.9862     2.46       47.73           0.9956     1.21       43.84         0.9898       2.03
+    TRPSteg [40]        43.54           0.9915     1.78       43.55           0.9909     1.80       41.59           0.9910     1.21       42.89         0.9911       1.94
+    STIS-GAN (Ours)     34.87           0.9624     4.05       35.74           0.9615     3.17       35.96           0.9624     4.62       35.52         0.9621       3.94
+
+
+
+    Table 5
+    The average PSNR and SSIM of the recovered images for different methods on the COCO dataset.
+
+    ∕  Image pair (24 bpp)
+
+                  STIS-GAN     Zhang [41]     ISINet [42]     UDH [43]     ECIH [44]     HCCS [45]     Mallika [46]
+
+    PSNR (dB)     36.42        35.9           30.5            34.3         20.9          26.3          35.37
+    SSIM          0.97         0.96           0.75            0.97         0.94          0.91          0.96
+
+
+
+
+  47s  a  Before  oss  poe
+  450  After style  (with  FDAM)  0.96
+  style  (w/o FDAM)
+  254  0.944  an.
+  >
+  3  400  mes  =  092
+  Bars  090  ane
+  350  <q  |  088  Se
+  32s  086  Before style  ~
+  pa  After  (with FDAM)
+  300  084  After  (w/o  F  Sy
+
+  7s  100  125  150  175  200-235  7s  100  125  180  175  200-225
+  Payload (bpp)  Payload (bpp)
+  (a) PayloadâDistortion  (PSNR)  (b) PayloadâDistortion  (SSIM)
+
+  Fig. 4. Payloadâvsâdistortion curve.
+
+
+
+    across different style datasets but also delivers superior robustness while         illustrate the steganographic embedding effects of different models. It
+    preserving high visual quality and imperceptibility.                                is clear that LSB performs least significant bit embedding across the
+                                                                                        entire image, resulting in noticeable color distortion. The proposed
+    5.3. Visual analysis                                                                STIS-GAN model achieves high PSNR/SSIM values of 40.27/0.9884 for
+                                                                                        the stego images, outperforming other deep learning models, including
+                      Fig. 5 shows the performance differences among various models     HiDDeN, DeepMIH, ISGAN, and Baluja. The residual map of STIS-GAN
+    based on a randomly selected set of image samples. The first two rows
+
+                                                                                  8
+
+Y. Luo, Z. Chen, B. Lu et al. Applied Soft Computing 188 (2026) 114440
+
+        GT LSB HiDDeN DeepMIH ISGAN Baluja STIS-GAN(Ours)
+        ELS
+
+
+
+
+
+
+                          (PSNR/SSIM)    28.75/0.8657  34.99/0.97316  37.89/     34.23/                       34.47/     40.27/
+                                ™                                              i =e                           =
+        ~        Crm                                                                                          i          fi
+                               Pg        ie        i                                                                     eet
+
+        a oe                                                                                                  ae         oe
+
+                          (PSNR/SSIM)                                                                         0.9761     _(35.78/ 0.9668
+        i     aoe                                                             ha
+    Fig. 5. Visual comparison of the hiding and extraction performance across different methods. Values in parentheses indicate the corresponding PSNR/SSIM scores.
+    The first column presents the ground truth (GT). The second row displays the residual maps between    x, and , magnified 10 times for better visibility. The third row
+    shows the extracted image x, from    , while the fourth row illustrates the residual maps between x,  and , also enhanced by a factor of 10.
+
+
+    Xe        xX    Xs                                                                                    Xe
+
+          ae
+
+    (a)    1                                                                                              |
+
+
+
+        m  A     rie     fh    soe                                                                        |              \
+    (b)          lie      Af   S
+                    wh    \                                                                                              It
+
+                     be                                                                                       |
+    (c)              =                                                                                        =
+
+
+
+    (d)  *      Sao    pny                                                                                al             |
+                 ee
+        Ss           et pe
+
+Fig. 6. Histogram Comparison. In (a) and (c), the images from left to right are the cover image , stego image , secret image , and extracted image , respectively.
+The corresponding histograms are shown in (b) and (d), also from left to right.
+
+
+
+    shows darker coloration, indicating minimal color deviation and con-               Fig. 6 shows histogram comparisons for the two sets of images ob-
+    firming the high fidelity of the stego images produced by our model. The     tained by STIS-GAN. The histograms of cover images and stego images
+    last two rows display the extraction performance of different models.        show negligible differences across individual RGB channels or all chan-
+    Unlike other models, STIS-GAN recovers secret images from stegano-           nels combined. Similarly, the histograms of secret images and extracted
+graphic images that have undergone style transfer. Even after style __ images remain substantially unchanged. These results demonstrate
+    transfer, STIS-GAN maintains the ability to recover secret images with       that STIS-GAN achieves exceptional image fidelity and concealment
+    quality comparable to other models, achieving PSNR/SSIM values of            capability in steganographic tasks, while maintaining reliable secret
+    35.78/0.9668.                                                                information extraction even after complex style transfer operations.
+
+                                                                                9
+
+Y. Luo, Z. Chen, B. Lu et al.    Applied Soft Computing 188 (2026) 114440
+
+
+
+
+
+
+
+
+
+
+Fig. 7. Performance of STIS-GAN across different artistic styles.
+
+
+
+
+
+
+
+
+
+
+(a)        (b)        (c)                                                          (d)        (e)
+
+Fig. 8. Quality analysis of style transfer before and after embedding secret images. (a) Stylized image embedded with secret image. (b) Stylized image without
+emdedding. (c) Residual image. (d) Histogram of stylized images with embedded secret images. (e) Histogram of stylized image without emdedding.
+
+5.4. Reliability of the model under different styles                               5.5. Security analysis
+
+To further verify the reliability of the proposed model under differ-                   Style transfer effectively enhances the security of the steganographic
+ent style conditions, we conducted experiments across multiple artistic            system. The fundamental objective of image steganography is to securely
+styles, with visual comparisons presented in Fig. 7. The results show              transmit secret information while concealing the embedding process.
+that regardless of the complexity of the style, the stego images af-               As illustrated in Fig. 8, linear transformation analysis between stylized
+ter style transfer maintain high visual consistency without noticeable             images containing embedded secret data and images subjected to iden-
+embedding artifacts. In addition, the residual maps demonstrate that               tical style transfer without embedded content yields residual images
+the secret images recovered after de-stylization and decoding remain               with extremely low brightness values. This demonstrates that following
+stable across different styles, with consistent visual quality. These find-        style transfer processing, pixel-level differences between the two image
+ings confirm that the proposed model maintains strong robustness and               types are remarkably subtle, rendering the detection of secret informa-
+reliability in multi-style scenarios. Different artistic styles inherently in-     tion transmission traces virtually impossible through visual inspection or
+troduce frequency-domain perturbations of varying magnitudes. Given                conventional surveillance methods. Furthermore, the RGB channel-wise
+this property, the empirical robustness observed across diverse styles             and full-channel histogram distributions of both image types exhibit
+in this section also provides practical implications for deployment.               high similarity and are nearly indistinguishable, providing additional
+Therefore, the strength of stylization may be selected according to                statistical evidence that embedded information is effectively masked by
+specific application requirements to achieve an appropriate balance be-            the stylization process.
+tween robustness and imperceptibility. For instance, stronger stylization                     To comprehensively evaluate the security of the proposed method,
+can be employed in social-media scenarios to enhance concealment,                  we employed both statistical feature-based steganalysis [47] and deep
+whereas lighter stylization is preferable in high-payload embedding                learning-based steganalysis approaches, namely SRNet [48] and ZhuNet
+tasks to improve extraction stability.                                             [49], to assess the performance of STIS-GAN. The RS steganalysis results
+
+    10
+
+    Y. Luo, Z. Chen, B. Lu et al.                          Applied Soft Computing 188 (2026) 114440
+
+                                     Table 7
+                                     Performance comparison with and without frequency
+                                     domain attention on ImageNet.
+
+                                     FDAM  ∕ -Image-pair  ∕       -Image pair
+
+                                            PSNR(dB)   SSIM       PSNR(dB)   SSIM
+
+                                     w/o    40.28      0.9695     33.45      0.9216
+                                     w/     41.34      0.9864     35.52      0.9677
+
+
+
+                                                                                     Table 8
+                                                                                     Ablation study on FDAM frequency mask radius and number of FFT
+                                                                                     branches.
+
+                                                                                             Group      Variant        FFT Branches    PSNR ( )   PSNR ( )
+
+                                                                                             Radius     R1       0.2   2               40.28      34.89
+                                                                                                        R2       0.5   2               42.75      35.89
+                                                                                                        R3       0.7   2               40.75      35.18
+                                                                                             Branches   B1       0.5   0               40.12      33.45
+                                                                                                        B2       0.5   1               41.83      34.21
+                                                                                                        B3       0.5   2               42.75      35.89
+    Fig. 9. RS steganography analysis results,     and − represent the results of
+    regular groups under different inversion functions;       and − represent the
+    results of singular groups.
+                                                                                      More importantly, FDAM substantially improves the quality of secret in-
+                                                                                      formation extraction, boosting the PSNR of the recovered images from
+    based on statistical features are shown in Fig. 9. Specifically,          and     33.45 dB to 35.52 dB and the SSIM from 0.9216 to 0.9677. In addi-
+    −              represent the measurements of the regular groups under differ-     tion, further ablations on the frequency-mask radius and the number of
+    ent inversion functions, while      and −          correspond to the singular     FFT branches Table 8 show that a moderate bandwidth configuration
+    groups. When         ≈ − and             ≈ − , it indicates that the stegano-         = 0.5, together with a dual-branch FFT structure, yields the highest
+    graphic method effectively resists RS analysis. As illustrated in the             frequency-domain stability and significantly enhances recovery quality.
+    figure, the curves of    and        − , as well as those of           and − ,     These findings indicate that the performance gain of FDAM primarily
+    closely overlap, which clearly demonstrates that the proposed STIS-GAN            stems from its effective frequency-domain modeling capability.
+    model can robustly withstand RS steganalysis.                                              We further verified the effectiveness of FDAM through FFT spec-
+                The deep learning-based steganalysis results using SRNet [48] and     trum heatmaps and radial power spectra. As shown in Fig. 10, the first
+    ZhuNet [49] are presented in Table 6. In the experiments, color cover             row presents the images at different processing stages, while the second
+    images of size 256 × 256 were used to conceal secret images of the                row illustrates their corresponding spectral heatmaps. The cover and
+    same size, resulting in an embedding rate of 24 bpp. Under SRNet and              stego images exhibit highly consistent spectral distributions, showing
+    ZhuNet steganalysis, the detection rates for stego images generated by            only slight deviations in the mid-frequency transition band and nearly
+    our method are 49.23 % and 53.22 %, respectively, indicating that                 identical components in the high-frequency region. Moreover, the ra-
+    our model provides strong steganographic security. Compared with tra-             dial power spectra in the third row (Fig. 10a–c) demonstrate that the
+    ditional steganographic models such as LSB and deep learning-based                curves of the cover and stego images almost overlap; the stylized and
+    methods such as HiDDeN, our model exhibits higher undetectability.                de-stylized images remain closely aligned in the low- and mid-frequency
+    This advantage primarily arises because, in STIS-GAN, the style trans-            ranges; and the secret and recovered images show strong spectral con-
+    fer process significantly reconstructs high-frequency textures and global         sistency. These results indicate that FDAM effectively avoids embedding
+    correlations of the images, thereby masking embedding traces with com-            in high-frequency–sensitive regions, thereby reducing visual distortion
+    plex stylistic patterns and substantially enhancing resistance against            and improving frequency-domain stability. Furthermore, FDAM substan-
+    both statistical feature-based and deep learning-based steganalyzers.             tially enhances the spectral consistency between the secret and recov-
+                                                                                      ered images—especially in the low- and mid-frequency bands—while
+    5.6. Ablation analysis                                                            partially restoring high-frequency details. Overall, the FDAM enables
+                                                                                      more robust detail preservation through precise frequency-component
+    5.6.1. The effectiveness of FDAM                                                  selection for information embedding.
+              To validate the effectiveness of the key components in STIS-GAN, we
+    conducted comprehensive ablation experiments on the LFW dataset. As               5.6.2. The effectiveness of style removal network
+    shown in Table 7, FDAM plays a critical role in enhancing overall per-                 As presented in Table 9, the style removal network serves a pivotal
+    formance. For the stego-image quality, introducing FDAM increases the             role within the entire STIS-GAN system. Although the introduction of
+    PSNR from 40.28 dB to 41.34 dB and the SSIM from 0.9695 to 0.9864.                the style removal network yields a relatively modest improvement in
+
+
+    Table 6
+Detection accuracy of SRNet and ZhuNet.
+
+    Steganalyzer     Methods              Accuracy (%)     Steganalyzer     Methods                              Accuracy (%)
+
+    SRNet            LSB [12]             99.96 %                           LSB [12]                             96.91 %
+                     HiDDeN [23]          74.49 %                           HiDDeN [23]                          78.36 %
+                     Weng et al. [50]     75.03 %                           Weng et al. [50]                     79.92 %
+                     Baluja [24]          99.67 %          ZhuNet           Baluja [24]                          99.31 %
+                     ISGAN [25]           55.82 %                           ISGAN [25]                           56.36 %
+                     DeepMIH [26]         50.78 %                           DeepMIH [26]                         53.78 %
+                     STIS-GAN (Ours)      51.42 %                           STIS-GAN (Ours)                      54.32 %
+
+                                              11
+
+    Y. Luo, Z. Chen, B. Lu et al.    Applied Soft Computing 188 (2026) 114440
+
+
+
+
+
+
+
+
+
+
+    (a)    (b)    (c)
+
+    Fig. 10. Frequency-domain visualization of FDAM effectiveness.
+
+
+
+    Table 9                                                                    style transfer steganographic systems. Comparative analysis of the two
+    Performance comparison with and without de-stylization net-                components reveals that the style removal network’s improvement in
+    works on ImageNet.                                                         information extraction quality (5.89 dB) substantially exceeds that of
+    Style removal    ∕       -Image-pair               ∕ -Image pair           FDAM (2.07 dB), indicating that removing style interference to restore
+                         PSNR (dB)         SSIM      PSNR (dB)     SSIM        original image characteristics constitutes a prerequisite for successful
+                                                                               secret information extraction in style transfer steganographic scenarios,
+    w/o                  38.45             0.9520    29.43         0.8564      establishing the style removal network as an indispensable component
+    w/                   39.82             0.9675    35.32         0.9621      of STIS-GAN.
+
+    Table 10                                                                   5.7. Computational complexity and limitations
+            Comparison of computational complexity and running
+    time.                                                                      In this section, we evaluate the computational complexity of the pro-
+          Methods                 Parameters (M)     Running time (s)          posed method, as summarized in Table 10. As can be observed, both
+          HiDDeN [23]             0.43               0.17                      HiDDeN and Weng et al. have fewer than 1 M parameters; however, their
+          Baluja [24]             2.77               0.24                      performance in terms of image quality and robustness remains unsatis-
+          DeepMIH [26]            5.40               0.30                      factory, indicating that lightweight architectures alone are insufficient
+          iSCMIS [38]             5.48               0.34                      to achieve both high fidelity and robustness. Compared with invertible-
+          StegFormer [39]         34.96              0.21                      network-based approaches such as ISN, HiNet, and DeepMIH, the pro-
+          Weng et al. [50]        0.74               0.29                      posed STIS-GAN contains more parameters (approximately 8.80 M). This
+          ISN [51]                2.99               0.46
+          Ours (STIS-GAN)         8.80               0.31                      increase is mainly attributed to the style transfer and de-stylization
+                                                                               subnetworks, which are specifically designed to enhance embedding sta-
+                                                                               bility and recovery under stylization scenarios. Nevertheless, it is worth
+   stego image quality, with PSNR increasing from 38.45 dB to 39.82 dB,        noting that the total number of parameters in the generation and ex-
+its contribution to secret information extraction quality is critical, el-     traction networks is only about 2.35 M, which is significantly smaller
+      evating the extracted image PSNR from 29.43 dB to 35.32 dB and           than those of ISN and DeepMIH. Moreover, to more intuitively charac-
+     significantly improving the SSIM from 0.8564 to 0.9621. These re-         terize the relationship between computational cost and reconstruction
+ sults confirm the irreplaceable function of the style removal process in      quality, Fig. 11 presents a Pareto-style scatter plot, where the horizon-
+                                                                               tal axis denotes the per-image runtime and the vertical axis denotes the
+
+
+
+
+
+
+
+
+
+
+Fig. 11. Pareto scatter plot of runtime versus PSNR/SSIM for different steganographic models.
+
+                                             12
+
+Y. Luo, Z. Chen, B. Lu et al.                                                        Applied Soft Computing 188 (2026) 114440
+
+PSNR/SSIM of the extracted images. The proposed STIS-GAN lies closer            Data availability
+to the Pareto front, demonstrating its compactness and effectiveness.           No data was used for the research described in the article.
+In terms of hardware execution, the FFT/IFFT branches in FDAM
+and the DWT/IWT transforms in the generation and extraction networks
+can directly benefit from NVIDIA’s cuFFT library, which provides highly         References
+optimized CUDA kernels for complex-valued FFT operations. In addi-
+tion, most convolution layers in STIS-GAN can be efficiently mapped                       [1] M. Hassaballah, M.A. Hameed, A.I. Awad, K. Muhammad, A novel image steganog-
+                                                                                 raphy method for industrial internet of things security, IEEE Trans. Ind. Informat.
+to TensorRT’s fused convolution kernels, thereby further reducing infer-         17 (11) (2021) 7743–7751.
+ence latency.                                                                         [2] X. Zhu, Z. Lai, Y. Liang, J. Xiong, J. Wu, Generative high-capacity image hiding
+Regarding runtime, STIS-GAN achieves an average inference time of                based on residual CNN in wavelet domain, Appl. Soft Comput. 115 (2022) 108170.
+                                                                                     [3] Y.M. Younis, R.J. Mstafa, A.-D. Shamal, Attenhidenet: a novel deep learning-based
+approximately 0.31 s per image under full FP32 execution, comparable             image steganography method using a lightweight u-net with soft attention, Appl.
+to HiNet (0.36 s) and DeepMIH (0.30 s), while being noticeably faster            Soft Comput. (2025) 113583.
+than ISN (0.46 s) and large-scale Transformer-based models such as                      [4] B. Zhang, L. Liu, Chaos-based image encryption: review, application, and chal-
+StegFormer. When mixed-precision FP16 is enabled, cuFFT, convolution             lenges, Mathematics 11 (11) (2023) 2585.
+                                                                                     [5] S. Kumar, D. Sharma, A chaotic based image encryption scheme using elliptic curve
+kernels, and attention layers all benefit from additional acceleration, fur-     cryptography and genetic algorithm, Artif. Intell. Rev. 57 (4) (2024) 87.
+ther reducing the overall inference time. This efficiency primarily stems                [6] S. Benaissi, N. Chikouche, R. Hamza, A novel image encryption algorithm based
+from the combination of frequency-domain attention and a lightweight             on hybrid chaotic maps using a key image, Optik 272 (2023) 170316.
+                                                                                        [7] Z. Lai, X. Zhu, J. Wu, Generative focused feedback residual networks for image
+U-Net backbone, as well as the staged training strategy and modular              steganalysis and hidden information reconstruction, Appl. Soft Comput. 129 (2022)
+decoupling, which effectively avoid redundant iterations and repeated            109550.
+convolution operations.                                                                   [8] Y. Ma, X. Yu, X. Luo, D. Liu, Y. Zhang, Adaptive feature selection for image
+                                                                                 steganalysis based on classification metrics, Inf. Sci. 644 (2023) 118973.
+                                                                                         [9] L. Gatys, A.S. Ecker, M. Bethge, Texture synthesis using convolutional neural
+6. Conclusions                                                                   networks, Adv. Neural Inf. Process. Syst. 28 (2015).
+                                                                                         [10] Q. Li, X. Wang, B. Ma, X. Wang, C. Wang, Z. Xia, Y. Shi, Image steganography
+This paper addresses the problem of image steganographic vulnera-                based on style transfer and quaternion exponent moments, Appl. Soft Comput. 110
+bility and recovery degradation in style transfer scenarios. We propose          (2021) 107618.
+the STIS-GAN model, an image steganography framework designed                         [11] R. Shi, Z. Wang, Y. Hao, X. Zhang, Steganography in style transfer, IEEE Trans.
+                                                                                 Artif. Intell. 5 (12) (2024) 6054–6065.
+for style-transferred images, which consists of three main modules: a                [12] S.A. Jebur, A.K. Nawar, L.E. Kadhim, M.M. Jahefer, Hiding information in digital
+frequency-domain attention-based generative network, which embeds                images using LSB steganography technique, Int. J. Interact. Mob. Technol. 17 (7)
+secret information into stable frequency components; an autoencoder-             (2023).
+based de-stylization network, which recovers hidden information by                      [13] Y. Huang, Z. Liu, Q. Wu, X. Liu, Robust image steganography against JPEG com-
+                                                                                 pression based on DCT residual modulation, Signal Process. 219 (2024) 109431.
+mapping stylized images back to the stego domain; and a multi-loss op-               [14] A. Durafe, V. Patidar, Development and analysis of iwt-svd and dwt-svd steganog-
+timization strategy, which jointly optimizes embedding, style transfer,          raphy using fractal cover, J. King Saud Univ. Comput. Inf. Sci. 34 (7) (2022)
+                                                                                 4483–4498.
+and recovery processes. Through experiments on LFW, ImageNet, and                     [15] F. Li, Z. Yu, C. Qin, Gan-based spatial image steganography with cross feedback
+Pascal VOC datasets, results indicate that the proposed approach not             mechanism, Signal Process. 190 (2022) 108341.
+only achieves superior performance in secret image recovery but also en-            [16] D. Wang, G. Yang, J. Chen, X. Ding, Gan-based adaptive cost learning for enhanced
+                                                                                 image steganography security, Expert Syst. Appl. 249 (2024) 123471.
+sures robust steganographic security, as evidenced by detection rates of                    [17] X. Luo, X. Song, X. Li, W. Zhang, J. Lu, C. Yang, F. Liu, Steganalysis of
+49.23 % and 53.22 % against advanced steganalyzers such as SRNet and             Hugo steganography based on parameter recognition of syndrome-trellis-codes,
+ZhuNet, approaching the theoretical security lower bound. Such findings          Multimed. Tools Appl. 75 (2016) 13557–13583.
+validate that STIS-GAN effectively enhances steganographic security             [18] V. Holub, J. Fridrich, Designing steganographic distortion using directional filters,
+                                                                                 in: 2012 IEEE International Workshop on Information Forensics and Security, 2012,
+while maintaining high accuracy and robustness in secret information             pp. 234–239.
+recovery. STIS-GAN thus holds promising potential for deployment in                [19] V. Holub, J. Fridrich, Digital image steganography using universal distortion, in:
+secure visual communication, ranging from social media and NFTs to               Proceedings of the First ACM Workshop on Information Hiding and Multimedia
+                                                                                 Security, 2013, pp. 59–68.
+sensitive data sharing in healthcare and government records. In future                  [20] D. Volkhonskiy, I. Nazarov, E. Burnaev, Steganographic generative adversarial
+work, we plan to integrate diffusion models with frequency-domain at-            networks, in: Twelfth International Conference on Machine Vision, 2020, pp.
+tention into the style-transfer steganographic framework, together with          991–1005.
+                                                                                       [21] W. Fang, F. Zhang, V.S. Sheng, Y. Ding, A method for improving Cnn-based image
+dynamic adversarial perturbation strategies driven by multiple stegana-          recognition using Dcgan, Comput. Mater. Continua 57 (1) (2018).
+lyzers (e.g., PGD and FGSM), in order to further enhance robustness and              [22] J. Hayes, G. Danezis, Generating steganographic images via adversarial training,
+visual quality under complex real-world conditions. In addition, we will         Adv. Neural Inf. Process. Syst. 30 (2017).
+                                                                                      [23] J. Xu, X. Mao, X. Jin, A. Jaffer, S. Lu, L. Li, M. Toyoura, Hidden message in a
+explore policy-based reinforcement learning to dynamically adjust the            deformation-based texture, The Visual Computer 31 (2015) 1653–1669.
+parameters of the FDAM according to content and stylization character-                  [24] S. Baluja, Hiding images in plain sight: deep steganography, Adv. Neural Inf.
+istics, thereby enabling a more flexible trade-off between extractability        Process. Syst. 30 (2017).
+and imperceptibility.                                                                   [25] R. Zhang, S. Dong, J. Liu, Invisible steganography via generative adversarial
+                                                                                 networks, Multimed. Tools Appl. 78 (7) (2019) 8559–8575.
+                                                                                [26] Z. Guan, J. Jing, X. Deng, M. Xu, L. Jiang, Z. Zhang, Y. Li, Deepmih: deep invertible
+CRediT authorship contribution statement                                         network for multiple image hiding, IEEE Trans. Pattern Anal. Mach. Intell. 45 (1)
+                                                                                 (2022) 372–390.
+Yuling Luo: Writing – original draft, Validation, Formal analysis,                  [27] K. Simonyan, A. Zisserman, Very deep convolutional networks for large-scale image
+Conceptualization. Zhaohui Chen: Writing – review & editing, Writing –           recognition, arXiv preprint arXiv:1409.1556, 2014.
+                                                                                       [28] M. Garg, J.S. Ubhi, A.K. Aggarwal, Neural style transfer for image steganogra-
+original draft, Software, Methodology, Conceptualization. Baoshan Lu:            phy and destylization with supervised image to image translation, Multimed. Tools
+Writing – review & editing, Validation. Yiting Huang: Writing – review           Appl. 82 (4) (2023) 6271–6288.
+& editing, Validation. Qiang Fu: Writing – review & editing, Validation.              [29] G. Liang, U. KinTak, H. Yin, J. Liu, H. Luo, Multi-scale hybrid attention graph
+                                                                                 convolution neural network for remote sensing images super-resolution, Signal
+Sheng Qin: Writing – review & editing, Validation. Junxiu Liu: Writing           Process. 207 (2023) 108954.
+– review & editing, Validation.                                                  [30] T. Chen, Q. Chen, Q. Zheng, Z. Li, Z. Zhang, L. Xie, H. Su, Adaptive multi-scale tf-
+                                                                                 net for high-resolution time–frequency representations, Signal Process. 214 (2024)
+Declaration of competing interest                                                109247.
+                                                                                 [31] J. Hu, L. Shen, G. Sun, Squeeze-and-excitation networks, in: Proceedings of the IEEE
+The authors declare that they have no known competing financial                  Conference on Computer Vision and Pattern Recognition, 2018, pp. 7132–7141.
+                                                                                    [32] Z. Qin, P. Zhang, F. Wu, X. Li, FCANet: frequency channel attention networks, in:
+interests or personal relationships that could have appeared to influence        Proceedings of the IEEE/CVF International Conference on Computer Vision, 2021,
+the work reported in this paper.                                                 pp. 783–792.
+
+    13
+
+    Y. Luo, Z. Chen, B. Lu et al.                                                                 Applied Soft Computing 188 (2026) 114440
+
+   [33] Y. Yao, J. Wang, Q. Chang, Y. Ren, W. Meng, High invisibility image steganography      [43] C. Zhang, P. Benz, A. Karjauv, G. Sun, I.S. Kweon, Udh: universal deep hiding for
+    with wavelet transform and generative adversarial network, Expert Syst. Appl. 249         steganography, watermarking, and light field messaging, Adv. Neural Inf. Process.
+    (2024) 123540.                                                                            Syst. 33 (2020) 10223–10234.
+   [34] A. Soria-Lorente, S. Berres, A secure steganographic algorithm based on frequency                [44] Q. Li, X. Wang, X. Wang, B. Ma, C. Wang, Y. Shi, An encrypted coverless
+    domain for the transmission of hidden information, Secur. Commun. Netw. 2017              information hiding method based on generative models, Inf. Sci. 553 (2021)
+    (1) (2017) 5397082.                                                                       19–30.
+     [35] M. Suganuma, M. Ozay, T. Okatani, Exploiting the potential of standard convolu-          [45] G. Li, B. Feng, M. He, J. Weng, W. Lu, High-capacity coverless image stegano-
+    tional autoencoders for image restoration by evolutionary search, in: International       graphic scheme based on image synthesis, Signal Process. Image Commun. 111
+    Conference on Machine Learning, PMLR, 2018, pp. 4771–4780.                                (2023) 116894.
+[36] F. Shiri, F. Porikli, R. Hartley, P. Koniusz, Identity-preserving face recovery from    [46] J.S. Ubhi, A.K. Aggarwal, et al., Neural style transfer for image within images and
+    portraits, in: 2018 IEEE Winter Conference on Applications of Computer Vision             conditional gans for destylization, J. Vis. Commun. Image Represent. 85 (2022)
+    (WACV), IEEE, 2018, pp. 102–111.                                                          103483.
+  [37] G. Xu, H.-Z. Wu, Y.-Q. Shi, Structural design of convolutional neural networks for        [47] J. Fridrich, M. Goljan, R. Du, Reliable detection of LSB steganography in color
+    steganalysis, IEEE Signal Process. Lett. 23 (2016) 708–712.                               and grayscale images, in: Proceedings of the 2001 Workshop on Multimedia and
+ [38] F. Li, Y. Sheng, X. Zhang, C. Qin, ISCMIS: spatial-channel attention based deep in-     Security: New Challenges, 2001, pp. 27–30.
+    vertible network for multi-image steganography, IEEE Trans. Multimedia 26 (2023)               [48] M. Boroumand, M. Chen, J. Fridrich, Deep residual network for steganalysis of
+    3137–3152.                                                                                digital images, IEEE Trans. Inf. Forensics Secur. 14 (5) (2018) 1181–1193.
+         [39] X. Ke, H. Wu, W. Guo, Stegformer: rebuilding the glory of autoencoder-based    [49] R. Zhang, F. Zhu, J. Liu, G. Liu, Depth-wise separable convolutions and multi-level
+    steganography, in: Proceedings of the AAAI Conference on Artificial Intelligence,         pooling for an efficient spatial cnn-based steganalysis, IEEE Trans. Inf. Forensics
+    vol. 38, 2024, pp. 2723–2731.                                                             Secur. 15 (2019) 1138–1150.
+     [40] Z. Wang, M. Zhou, B. Liu, T. Li, Deep image steganography using transformer and         [50] X. Weng, Y. Li, L. Chi, Y. Mu, High-capacity convolutional video steganography
+    recursive permutation, Entropy 24 (7) (2022) 878.                                         with temporal residual modeling, in: Proceedings of the 2019 on International
+        [41] F. Zhang, B. Feng, Z. Xia, J. Weng, W. Lu, B. Chen, Conditional image hiding     Conference on Multimedia Retrieval, 2019, pp. 87–95.
+    network based on style transfer, Information Sci. 662 (2024) 120225.                       [51] S.-P. Lu, R. Wang, T. Zhong, P.L. Rosin, Large-capacity image steganography based
+  [42] X. Bi, X. Yang, C. Wang, J. Liu, High-capacity image steganography algorithm based     on invertible neural networks, in: Proceedings of the IEEE/CVF Conference on
+    on image style transfer, Sec. Commun. Netw. 2021 (1) (2021) 4179340.                      Computer Vision and Pattern Recognition, 2021, pp. 10816–10825.
+
+
+
+
+
+
+
+
+
+
+    14

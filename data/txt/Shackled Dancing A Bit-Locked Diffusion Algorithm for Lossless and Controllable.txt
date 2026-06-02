@@ -1,0 +1,1016 @@
+arXiv:2505.10950v1 [cs.LG] 16 May 2025
+
+
+
+
+
+
+
+
+
+
+Shackled Dancing: A Bit-Locked Diffusion Algorithm
+ for Lossless and Controllable Image Steganography
+
+
+
+
+       Tianshuo Zhang                       GaoJia
+Harbin Engineering University    Harbin Engineering University
+    Harbin, 150001, China            Harbin, 150001, China
+   zhang.tianhshuo@163.com           gj944468183@gmail.com
+
+         Wenzhe Zhai                       Rui Yann
+Harbin Engineering University    Harbin Engineering University
+    Harbin, 150001, China            Harbin, 150001, China
+     wenzhezhai@163.com               Shu1l0n9@gmail.com
+
+       Xianglei Xing∗
+Harbin Engineering University
+    Harbin, 150001, China
+     xingxl@hrbeu.edu.cn
+
+
+        Abstract
+
+Data steganography aims to conceal information within visual content, yet ex-
+isting spatial- and frequency-domain approaches suffer from trade-offs between
+security, capacity, and perceptual quality. Recent advances in generative models,
+particularly diffusion models, offer new avenues for adaptive image synthesis, but
+integrating precise information embedding into the generative process remains
+challenging. We introduce Shackled Dancing Diffusion, or SD2, a plug-and-play
+generative steganography method that combines bit-position locking with diffu-
+sion sampling injection to enable controllable information embedding within the
+generative trajectory. SD2 leverages the expressive power of diffusion models to
+synthesize diverse carrier images while maintaining full message recovery with
+100% accuracy. Our method achieves a favorable balance between randomness
+and constraint, enhancing robustness against steganalysis without compromising
+image fidelity. Extensive experiments show that SD2 substantially outperforms
+prior methods in security, embedding capacity, and stability. This algorithm offers
+new insights into controllable generation and opens promising directions for secure
+visual communication.
+
+
+1 Introduction
+
+As digital systems become increasingly pervasive, protecting sensitive data has become a critical
+challenge. While conventional cryptographic approaches [7, 5, 46] provide robust security guar-
+antees, their explicit use often signals the presence of valuable information, inadvertently inviting
+adversarial attention. This has led to growing interest in data steganography [40], which enables
+covert communication by embedding hidden payloads within innocuous carriers, such as images, to
+evade detection altogether.
+
+  ∗Corresponding author.
+
+
+    Preprint. Under review.
+
+Traditional image steganography methods fall into two main categories: spatial-domain and frequency-
+domain techniques. Spatial-domain approaches—such as Least Significant Bit (LSB) substitution [1,
+28, 6, 17, 14]—offer high payload capacity but are vulnerable to statistical steganalysis due to fixed
+embedding patterns [28]. On the other hand, frequency-domain methods improve robustness by
+embedding information in transformed representations [22, 11, 18], often leveraging wavelet or
+Fourier transforms. However, these techniques suffer from reduced payload capacity and potential
+distortion due to irreversible transformations.
+Recent advances in deep learning, particularly in computer vision [32, 4, 43], have brought new mo-
+mentum to steganography. Generative models—especially diffusion-based algorithms [10, 21]—offer
+powerful tools for high-fidelity, distribution-aligned data generation. Early diffusion-based steganog-
+raphy approaches [25, 42, 39] have demonstrated promising results, yet face notable limitations:
+either constrained payloads, model dependence, or excessive architectural complexity.
+In this work, we propose a novel steganographic algorithm that bridges the strengths of traditional
+and generative paradigms, , as illustrated in Figure 1. By integrating bit-level manipulation from
+LSB methods, permutation-based encryption, and the generative flexibility of diffusion models, our
+approach enables high-capacity, secure, and imperceptible data hiding across multiple modalities.
+The proposed algorithm is named Shackled Dancing Diffusion (SD2) to reflect its core intuition:
+although constraints are imposed during the diffusion process by embedding hidden information, the
+model still generates diverse and meaningful images. Much like "dancing in shackles," the diffusion
+process remains expressive and controllable under carefully designed limitations, achieving a balance
+between generative freedom and steganographic precision. The contributions of this paper can be
+summarized as follows:
+
+
+    Diffusion sampling process
+               −|                    ′               −|
+         ···                                         ···
+                                  −
+    Steganographic information injection process     Encryption of steganographic information process
+         Subtract
+           ∼ 0, I                  RGB                                          Chaotic
+                              layering                                          system
+
+                                                         Hidden image           Scrambling
+
+   RGB                                               Injection                  Image xor
+    ′        ′                 merging                   Binary Encrypted image diffusion
+
+             Figure 1: Process framework diagram of SD2    .
+
+    1) We propose SD2    , a plug-and-play module that integrates bit-position locking with diffusion
+    sampling injection to enable precise and robust message embedding in generative image synthesis.
+
+    2) We achieve 100% message recovery, ensuring lossless decoding under a wide range of conditions,
+    while preserving high perceptual quality in the generated images.
+
+    3) We empirically demonstrate significant improvements over state-of-the-art methods in terms of
+    embedding capacity, security, and robustness to perturbation.
+
+    4) We provide a new perspective on controllable generation with constrained randomness, bridging
+    generative modeling and secure communication.
+
+                                  2
+
+The remainder of the paper is organized as follows. Section 2 reviews related work. Section 3 details
+the proposed approach. Section 4 presents experimental results and analysis. Section 5 concludes
+with a discussion of limitations and future directions.
+
+2 Related Works
+
+Deep Learning for Image Steganography. Recent years have witnessed a growing interest in
+leveraging deep neural networks for image steganography, significantly advancing both embedding
+capacity and imperceptibility. Early approaches employed convolutional autoencoders [48, 45] to
+jointly optimize the encoder-decoder pipeline, enabling end-to-end hiding and extraction of secret
+data. More sophisticated methods, such as HiDDeN [48], adopted adversarial training to resist
+statistical and steganalytic attacks, while architectures like SteganoGAN [45] further improved
+visual quality and payload robustness through GAN-based frameworks. With the rise of attention
+mechanisms, transformer-based steganography [36] has emerged to exploit global context in both
+cover and secret domains. Recently, generative models have opened up new directions for covert
+communication. Meanwhile, diffusion models have introduced an alternative paradigm where secret
+messages can be seamlessly integrated into the denoising process [38, 42], offering high-capacity,
+high-invisibility solutions. For example, CRoSS [42] leverages pre-trained models such as Stable
+Diffusion to enable a controllable, robust, and secure steganographic framework without requiring
+additional training. However, most existing steganographic methods tend to optimize for a single
+objective—such as capacity, imperceptibility, or robustness—making it challenging to achieve a
+well-balanced performance across all criteria.
+
+Denoising Diffusion Probabilistic Model.
+Diffusion models have emerged as a dominant
+paradigm for high-quality image synthesis, out-
+performing GAN-based methods in both fidelity
+and diversity [10, 29, 3]. As shown in Fig-
+ure 2, these models generate images from pure        ···            ···
+noise by learning to reverse a Markov noise
+process. DDPMs [10] first demonstrated the        −        −
+potential of diffusion in image generation, in-        ···        −|
+spiring subsequent variants such as improved                        ···
+DDPMs and classifier-free guidance [9, 41],
+which introduced more effective sampling and
+conditional generation. Latent Diffusion Models            Figure 2: Schematic diagram of diffusion model.
+(LDMs) [29] significantly reduce computational
+cost by operating in a compressed latent space,
+while maintaining high generation quality, becoming the foundation for models like Stable Diffusion.
+Recent works have leveraged pre-trained diffusion backbones for controllable generation via text
+prompts [29], sketches [16], or depth maps [15], enabling broad applications across visual domains.
+Additionally, Score Distillation Sampling (SDS) [26] introduces a loss formulation that allows opti-
+mizing input structures, such as 3D representations or scene layouts, by aligning diffusion scores
+with generated outputs, catalyzing its use in inverse graphics and 3D generation pipelines [31, 49].
+The emergence of diffusion models has opened up new directions for image steganography, offering
+more flexible and high-fidelity frameworks for concealing information within generative processes.
+
+3 Method
+
+Diffusion models inherently exhibit a one-to-many mapping from a Gaussian prior to a diverse set
+of semantically coherent outputs. Introducing stochastic processes into diffusion models leads to a
+key insight: among the vast number of potential outputs that conform to the empirical distribution
+of complex images, there exists a subset that can satisfy specific constraints. These constraints are
+characterized by fixed bit values at designated pixel locations. As illustrated in Figure 9, our analysis
+reveals a compelling conclusion: within the range of meaningful images generated by diffusion
+models, certain outputs may subtly embed additional information. This hidden data is seamlessly
+integrated into the image’s structure, becoming an intrinsic part of it, such that no noticeable anomalies
+can be detected upon superficial examination of the generated image.
+
+    3
+
+    Leveraging this property, we propose SD2       , a diffusion-based steganographic algorithm illustrated in
+    Figure 1. The method encodes a secret message into a pseudo-random binary stream using a chaotic
+    mapping, and embeds bits during specific denoising steps by fixing selected bit positions within the
+    8-bit binary representation of chosen pixels.
+    As formalized in Algorithm 1, embedding occurs at timesteps t ∈ TI by manipulating the least
+    significant bits of xt, the latent at time t, using the denoising model ϵθ and diffusion parameters αt,
+    αt, and σt.
+    The mathematical proofs provided in the appendix B, along with the empirical results in Section 4,
+    collectively validate the feasibility of our proposed approach. To better illustrate the complete pipeline
+    of SD2, we present a detailed walkthrough using the task of hiding a grayscale image of size m × n
+    as a representative example. The main procedure can be summarized as follows:
+
+    Algorithm 1 Steganographic Information Embedding during Diffusion Sampling
+    1: xT ∼ N (0, I)                                                   ▷ Initialize latent with Gaussian noise
+    2: for t = T to 1 do
+         3:    if t > 1 then
+         4:    z ∼ N (0, I)
+         5:    else
+         6:    z = 0
+         7:    end if             
+               xt−1 ← √1     xt − √1−αt ϵθ(xt, t)
+         8:        αt      1−αt      + σtz                                                 ▷ Reverse denoising
+         9:    if t ∈ TI then
+    10:        b ← Next bit from message stream
+    11:        Select channel c ∈ {R, G, B} and pixel (i, j)
+    12:        v ← x    (c)t [i, j]                                                        ▷ Locked pixel bits
+    13:        vbin ← To8BitBinary(v)
+    14:        Choose index k ∈ {4, 5, 6, 7}
+    15:        vbin[k] ← b
+    16:        x   (c)t  [i, j] ← From8BitBinary(vbin)
+    17:        end if
+    18: end for
+    19: return x0
+
+
+Steganography Image Encryption Process. Assume that the image I, which is concealed, is a
+grayscale image of dimensions m × n, with a total of m × n pixels. To achieve effective information
+hiding, a one-dimensional chaotic sequence Xchaos, of the same length m × n, is generated based on
+the chaotic system [23] defined by Eq. (1). Each element of this chaotic sequence corresponds to a
+pixel in the image I, providing high randomness and unpredictability for subsequent operations.
+
+        xn+1 = F(µ, xn, k) = Fchaos(µ, xn) × G(k) − floor(Fchaos(µ, xn) × G(k)) . (1)
+where xn is the sequence generated by the chaotic map, n represents the number of iterations,
+Fchaos(µ, xn) denotes the traditional one-dimensional chaotic map, while d refers to the extended
+chaotic map. Under the conditions of k ∈ [8, 20] and µ ∈ [0, 10], the extended chaotic system
+demonstrates superior chaotic performance compared to the original map.
+Next, Xchaos is sorted in ascending order, and the positions of each original element in the sorted
+sequence are recorded, resulting in an index sequence O (Ordered sequence). The image I is then
+converted into a one-dimensional vector Ivec (with a length of m × n), and this vector is rearranged
+according to the index sequence O, producing a scrambled image I2. This scrambling step disrupts
+the spatial arrangement of pixels, significantly enhancing the system’s resistance to cropping attacks.
+Even if parts of the image are damaged, the integrity of the concealed information is largely preserved,
+thereby improving the robustness of the system.
+To adapt the chaotic sequence Xchaos to the pixel value range of grayscale images, it is mapped to the
+interval [0, 255], resulting in a mapped random sequence M, referred to as the "mapped sequence."
+Subsequently, each pixel value of the scrambled image I2 is subjected to an XOR operation with the
+
+        4
+
+corresponding element of the M sequence, generating the encrypted image I3. This XOR process
+not only ensures that the original information is embedded into seemingly random values, thereby
+strengthening the security of information hiding, but also guarantees the reversibility of the process,
+facilitating decryption and information recovery.
+By combining the randomness of the chaotic sequence with the efficiency of pixel scrambling and
+XOR operations, the proposed method significantly enhances the security of information hiding while
+improving the system’s robustness against complex attacks.
+
+
+    Steganographic Information Embedding Process in Carrier Image Generation. To generate
+    an m × n RGB color image that matches the dimensions of the target hidden image, a pretrained
+    diffusion model and its parameters are utilized. The diffusion model follows a stepwise denoising
+    process modeled as a Markov chain, progressively transitioning from a highly noisy state xt to the
+    original noise-free image state x0. At each step, the trained parameters predict the noise present in
+    the current state xt and update the latent variables accordingly.
+    As shown in Figure 3, at specific predefined
+    timesteps t, a custom operation referred to as
+    bit locking is introduced to securely embed the
+    encrypted grayscale image I3 into the evolv-
+    ing RGB image. Specifically, for each pixel          ···
+    in the m × n encrypted grayscale image, its
+    value is converted into an 8-bit binary repre-
+    sentation. These 8 bits are then partitioned into    ···        ···
+    three groups: the first three bits, the middle three
+    bits, and the final two bits. These bit groups are   Sampling    Sampling with steganographic
+    fixed into the least significant bits of the RGB         information injection
+    channels at the state xt, as follows: the first three
+    bits are embedded into the LSBs of the red (R)        Figure 3: Schematic diagram of the steganography
+    channel, the middle three bits are embedded into     information injection process.
+    the LSBs of the green (G) channel, and the final
+    two bits are embedded into the LSBs of the blue
+    (B) channel.
+    Given the human visual system’s heightened sensitivity to changes in the blue channel, only minimal
+    modifications are made to the blue channel to preserve the imperceptibility of the embedding process
+    while ensuring the integrity of the hidden information. After the bit locking operation, the modified
+    state xt is reintroduced into the subsequent denoising steps of the diffusion process for further
+    evolution. The timesteps where bit locking is applied are collectively referred to as Ti (Intervention
+    timesteps). This approach ensures the secure embedding of secret information while maintaining the
+    overall quality of the RGB image.
+    By incorporating this method, we effectively encode secret information into RGB images while
+    preserving their visual consistency and quality, thereby achieving an efficient and imperceptible
+    steganographic process.
+
+
+3.1 Experimental Setup
+
+Implementation Details. The hyperparameters are set as follows: µ = 3.9, r = 0.6, k = 14. The
+extended chaotic system used in the experiment is Chebyshev chaos [23]. All experiments were
+conducted using the PyTorch framework on NVIDIA RTX 4090 GPU. In the experimental setup,
+we select every 100 time steps after TI reaches 1000 for steganographic injection, with additional
+injections during the final 5 time steps. Specifically, starting from step 1000, we perform bit locking
+every 100 steps, i.e., at TI = 1000, 1100, 1200, . . .. Furthermore, in the final stage, we specifically
+conduct steganographic injections during the last 5 consecutive time steps. This sampling strategy
+not only effectively reduces computational burden but also avoids excessive interference with the
+diffusion process, which could otherwise prevent the generation of meaningful images. The evaluation
+metrics used in our experiments are detailed in Appendix A.
+
+        5
+
+    Datasets. We adopt the 128 × 128 facial images from the FFHQ-CelebA-HQ dataset [13], as
+    discussed in Literature [30], as the baseline for generating diffusion models. During the sampling
+    process, we apply the method proposed in [30].
+
+    3.2 Experimental results
+
+    4 Experiments and Results
+
+
+    aN    ee
+
+                                        =
+        i
+
+    (a)    (b)    (c)    (d)    (e)    (f)
+
+
+
+
+
+
+
+
+    (g)    (h)    (i)    (j)    (k)    (l)
+
+
+
+
+
+
+
+
+    (m)    (n)    (o)    (p)    (q)    (r)
+        =
+
+
+    “=
+
+    iv                           “
+
+    (s)    (t)    (u)    (v)     (w)        (x)
+
+    Figure 4: Partial steganographic embedding results. (a–e): carriers, (f): hidden image; (g–k): carriers,
+    (l): hidden image; (m–q): carriers, (r): hidden image; (s–w): carriers, (x): hidden image.
+
+
+Steganography Results. As shown in Figure 4, the carrier images remain visually natural and
+artifact-free after steganographic injection. Notably, the generated face images show no perceptible
+correlation with the hidden content, demonstrating strong imperceptibility and security. These results
+confirm that our method effectively embeds information while preserving visual quality and resisting
+detection.
+
+Embedding Capacity and Extraction Accuracy. To assess the upper limits of embedding capacity,
+we progressively increased the payload from 1 to 4 bpp by applying varying bit-locking strategies
+during sampling.
+As shown in Figure 5, the diffusion model consistently produces high-quality, semantically coherent
+images, even at 4 bpp, demonstrating strong error correction capabilities under extreme constraints.
+Table 1 presents a comparison of embedding capacity between our approach and representative
+steganographic methods from recent years.
+For clarity, we categorize methods into three groups based on payload capacity: low (≤ 2 bpp),
+medium (2–3 bpp), and high (> 3 bpp). SD2 achieves a competitive payload capacity, placing it
+
+        6
+
+    Table 1: Comparison of payload capacity (in bits per pixel, bpp) across different steganographic
+    methods.
+    Method             Payload Level                          Payload (bpp)↑
+    Li et al.[19], Chenet al.[2], Liet al.[20], Tanget al.[35],    0.50
+    Zhanget al.[44]
+    Pramaniket al.[27]      Low                                    0.75
+    Lanet al.[18]                                                  1.00
+    Chaiet al.[1], Rahmanet al.[28], Geethaet al.[6],              2.00
+    Laimecheet al.[17], kauret al.[14]
+
+    Pramaniket al.[24]    Middle                                   3.12
+    Yinet al.[40]                                                  3.50
+
+    [37], [33]                                                     4.00
+    Tanet al.[34]          High                                    5.00
+    SD2        (Ours)                                              4.00
+
+
+
+
+
+
+
+
+
+
+    (a)       (b)                  (c)     (d)     (e)     (f)
+
+        ie                                 :
+                                                           z
+        q
+
+    (g)       (h)                  (i)     (j)     (k)     (l)
+    Figure 5: Steganographic images under varying embedding capacities. (a)–(c): 1 bpp; (d)–(f): 2 bpp;
+    (g)–(i): 3 bpp; (j)–(l): 4 bpp.
+
+
+
+
+firmly within the high-capacity category. While it does not attain the absolute maximum capacity
+reported, it offers a substantial advantage over other high-capacity methods [34, 37, 33]. As shown in
+Table 3, the carrier images are generated jointly with the hidden content, and thus inherently represent
+the embedded results; they can therefore be considered equivalent to the post-embedding images.
+As shown in Table 2, existing approaches with high capacity [34, 37, 33] fail to achieve reliable
+information recovery, often resulting in non-zero bit error rates. In contrast, SD2 enables perfect
+message extraction, demonstrating a superior balance between capacity and reliability. Taken together,
+these results highlight the effectiveness of SD2 in achieving both high embedding performance and
+robust recoverability.
+
+
+
+Robustness. To assess robustness, we apply cropping operations of varying sizes and positions
+to the carrier images and evaluate the recoverability of hidden content. As shown in Figure 6, our
+method retains the main structure of the stego image and recovers substantial information even when
+up to 50% of the image is removed. These results demonstrate strong resilience to cropping attacks
+and confirm the method’s ability to preserve functionality under partial image loss.
+
+        7
+
+                                                          Table 3: Comparison of different methods in
+    Table 2: Accuracy (%) comparison of different         terms of PSNR, SSIM, BER, and robustness.
+    methods on 128 × 128 images at varying capaci-         Method          PSNR↑ SSIM↑ BER↓
+    ties.                                                  [48]         36.61    0.922    24.72
+      ACC (%)     [34]     [37]     [33]    SD2 (Ours)     [8]          35.54    0.914    26.29
+       @1 bpp    98.14    97.53    97.75        100.00     [45]         40.47    0.971    1.43
+       @2 bpp    94.92    81.61    97.41        100.00     [45]         42.38    0.988    1.95
+       @4 bpp    89.12    70.14    94.25        100.00     [12]         47.43    0.993    0.47
+                                                           [18]         48.41    0.996    0.00
+                                                           SD2     (Ours) -      1.000    0.00
+
+
+
+
+
+ Carrier
+  image
+                 aa                aa                                aa   aa              aa
+             (a)                   (b)                           (c)      (d)      (e)
+                     Seek                                        ge      ee ere
+               a     i                                    ee.                 ee.  pe     oa
+Extracted            De                ee
+  image        2
+
+             (f)                   (g)                           (h)      (i)      (j)
+    Figure 6: Robustness Test of Steganographic Extraction Under Cropping: Each pair of rows shows:
+    (top) the carrier image, and (bottom) the corresponding extracted hidden image.
+
+
+Key Sensitivity and Key Space Analysis. To evaluate the security of our method, we conduct a key
+sensitivity test, as shown in Figure 7. When using the correct key, the hidden image is successfully
+recovered. However, even minute perturbations in parameters µ and r (on the order of 10−15 and
+10−14) result in complete extraction failure, revealing no meaningful information. This confirms the
+method’s strong key dependency and resistance to unauthorized access. Moreover, the key space,
+determined by the parameters µ ∈ [0, 10], r ∈ [0, 1], and k ∈ [8, 20] with a precision of 10−14,
+exceeds 2139, providing substantial defense against brute-force attacks [1].
+
+        wt
+        >
+
+
+
+
+        (a) (b) (c) (d) (e)
+Figure 7: Key Sensitivity in Steganographic Extraction Results: (a) shows the result with the correct
+key; (b) with µ + 10−15; (c) with r + 10−14; (d) with µ − 10−15; (e) with r − 10−14.
+
+
+Comparative Results with SOTA Methods. As illustrated in Figure 8, we compare our proposed
+method against two representative steganographic approaches: CRoSS [42], which is also diffusion-
+based, and the color transformation method by Li et al. [19]. For a fair comparison, all methods
+encode the same secret image content.
+CRoSS produces container images that are visually similar to the original secret image, which
+significantly increases the risk of information leakage. Furthermore, its decoding process is key-
+dependent and limited to reconstructing semantic content associated with the key, thereby restricting
+
+        8
+
+    Table 4: Comparison of different methods in terms of whether the carrier image is generated and
+    embedded, whether the embedded data is fully reversible, and robustness.
+    Method   Source  Generative  Capacity  Fully Reversible  Robustness
+    [34]    TNSE 2021     ✗        High            ✗        Steganalyzers
+    [18]    AAAI 2023     ✗         Low            ✓      JPEG compression
+    [20]    TMM 2023      ✗         Low            ✓              -
+    [44]    TDSC 2023     ✓         Low            ✗        Steganalyzers
+    [19]   TCSVT 2024     ✗         Low            ✗    Steganalyzers / noise
+    [35]    TIFS 2024     ✗         Low            ✗        Steganalyzers
+    [42]  NeurIPS 2024    ✓         Low            ✗            Noise
+    [33]    AAAI 2024     ✗        High            ✗  JPEG compression / noise
+    [47]   TCSVT 2025     ✓         Low            ✗              -
+    SD2     Our paper     ✓        High            ✓          Cropping
+
+
+
+its expressive capacity. In contrast, our method generates visually independent container images,
+enhancing concealment and supporting more flexible representations of secret information.
+Compared to Li et al., our method allows for enlarging the hidden image content by up to 64× and
+4×, respectively. While their method relies on a 256 × 256 container, ours operates effectively with
+only a 128 × 128 container and achieves higher reconstruction fidelity.
+These results collectively demonstrate the advantages of our approach in terms of security, embedding
+capacity, and adaptability. A comprehensive evaluation across four key dimensions—container
+quality, embedding capacity, recoverability, and robustness—is summarized in Table 4. Full journal
+names of related works are listed in Table 5 in Appendix A.
+
+
+
+
+Li et al.                 a         Rod        ‘J    ;   a
+  [19]              \
+                          P
+
+        (a)           (b)      (c)   (d)       (e)       (f)
+
+     WwwWwwww                              ie      rom:
+   SD2                                                      ht
+This work
+             ww WW        lw ww WWW
+        (g)           (h)      (i)   (j)       (k)       (l)
+
+         &            a        &
+  CRoSS               =        =
+  [42]
+
+        (m)           (n)      (o)   (p)       (q)       (r)
+         2                              Ni     by     Ni
+   SD2  iam
+This work
+
+                (s)   (t)      (u)   (v)       (w)       (x)
+    Figure 8: Comparison with [42] and [19]. Columns 1-3: Secret image, embedded cover image,
+    extracted info; Columns 4-6: Another set of secret image, embedded cover image, and extracted info.
+
+
+                                 9
+
+5 Conclusion
+
+We introduce SD2    , a diffusion-based steganographic algorithm that embeds information directly into
+    the generative process via a stochastic bit-position locking mechanism. By harnessing the inherent
+denoising and redundancy-capturing properties of diffusion models, SD2         achieves high-capacity,
+     carrier-free, and precisely decodable message embedding. It outperforms conventional spatial- and
+      frequency-domain techniques in both payload and flexibility, while also surpassing existing deep
+       learning approaches with guaranteed 100% lossless extraction. Unlike prior methods that rely on
+natural carrier images, SD2 synthesizes visually plausible stego images from scratch, supporting high-
+  fidelity generation even at 4 bpp and demonstrating robustness under severe perturbations, including
+ up to 50% image cropping. Its generality further extends to multimodal inputs such as text and audio,
+mapped into binary form for unified embedding. Despite these strengths, SD2         currently requires
+  careful bit-position selection and timestep scheduling, which may limit scalability in unconstrained
+    environments. Additionally, while the method ensures high perceptual quality, fine-grained control
+        over semantics remains limited. Future work will explore more structured conditioning, tighter
+information-theoretic guarantees, and deployment in real-world steganographic scenarios.
+
+Acknowledgments and Disclosure of Funding
+
+       This work was supported in part by the National Natural Science Foundation of China under Grant
+       62076078 and in part by the Chinese Association for Artificial Intelligence (CAAI)-Huawei Mind-
+Spore Open Fund under Grant CAAIXSJLJJ-2020-033A.
+
+References
+                 [1] Xiuli Chai, Haiyang Wu, Zhihua Gan, Yushu Zhang, Yiran Chen, and Kent W Nixon. An
+            efficient visually meaningful image compression and encryption scheme based on compressive
+sensing and dynamic lsb embedding. Optics and Lasers in Engineering, 124:105837, 2020.
+
+       [2] Yijing Chen, Hongxia Wang, Wanjie Li, and Jie Luo. Cost reassignment for improving security
+          of adaptive steganography using an artificial immune system. IEEE Signal Processing Letters,
+29:1564–1568, 2022.
+
+            [3] Prafulla Dhariwal and Alexander Nichol. Diffusion models beat gans on image synthesis.
+Advances in neural information processing systems, 34:8780–8794, 2021.
+
+           [4] Xuefeng Fan, Dahao Fu, Hangyu Gui, and Xiaoyi Zhou. Pcpt and acpt: Copyright protection
+         and traceability scheme for dnn models. Journal of Information Security and Applications, 89:
+103980, 2025.
+
+                [5] Xinyu Gao, Jun Mou, Santo Banerjee, and Yushu Zhang. Color-gray multi-image hybrid
+           compression–encryption scheme based on bp neural network and knight tour. IEEE Transactions
+on Cybernetics, 53(8):5037–5047, 2023.
+
+         [6] R Geetha and S Geetha. A multi-layered “plus-minus one” reversible data embedding scheme.
+Multimedia Tools and Applications, 80:14123–14136, 2021.
+
+          [7] Wentao Hao, Tianshuo Zhang, Xianyi Chen, and Xiaoyi Zhou. A hybrid neqr image encryption
+               cryptosystem using two-dimensional quantum walks and quantum coding. Signal Processing,
+205:108890, 2023.
+
+        [8] Jamie Hayes and George Danezis. Generating steganographic images via adversarial training.
+Advances in neural information processing systems, 30, 2017.
+
+[9] Jonathan Ho and Tim Salimans. Classifier-free diffusion guidance.                   arXiv preprint
+arXiv:2207.12598, 2022.
+
+    [10] Jonathan Ho, Ajay Jain, and Pieter Abbeel. Denoising diffusion probabilistic models. Advances
+in neural information processing systems, 33:6840–6851, 2020.
+
+    10
+
+[11] Petar Branislav Jelušic, Ante Polji ´cak, Davor Donevski, and Tomislav Cigula. Low-frequencyˇ
+     data embedding for dft-based image steganography. International Journal of Software Science
+     and Computational Intelligence (IJSSCI), 14(1):1–11, 2022.
+
+[12] Junpeng Jing, Xin Deng, Mai Xu, Jianyi Wang, and Zhenyu Guan. Hinet: Deep image hiding
+     by invertible network. In Proceedings of the IEEE/CVF international conference on computer
+     vision, pages 4733–4742, 2021.
+
+[13] Tero Karras, Timo Aila, Samuli Laine, and Jaakko Lehtinen. Progressive growing of gans for im-
+     proved quality, stability, and variation. In International Conference on Learning Representations
+     (ICLR), 2018.
+
+[14] Gurjinder Kaur, Samayveer Singh, and Rajneesh Rani. Pvo based reversible data hiding
+     technique for roughly textured images. Multidimensional Systems and Signal Processing, 32(2):
+     533–558, 2021.
+
+[15] Gyeongnyeon Kim, Wooseok Jang, Gyuseong Lee, Susung Hong, Junyoung Seo, and Seungry-
+     ong Kim. Dag: Depth-aware guidance with denoising diffusion probabilistic models. arXiv
+     preprint arXiv:2212.08861, 2022.
+
+[16] Gihyun Kwon and Jong Chul Ye. Diffusion-based image translation using disentangled style
+     and content representation. arXiv preprint arXiv:2209.15264, 2022.
+
+[17] Lakhdar Laimeche, Abdallah Meraoumia, and Hakim Bendjenna. Enhancing lsb embedding
+     schemes using chaotic maps systems. Neural Computing and Applications, 32(21):16605–
+     16623, 2020.
+
+[18] Yuhang Lan, Fei Shang, Jianhua Yang, Xiangui Kang, and Enping Li. Robust image steganog-
+     raphy: hiding messages in frequency coefficients. In Proceedings of the Thirty-Seventh AAAI
+     Conference on Artificial Intelligence and Thirty-Fifth Conference on Innovative Applications
+     of Artificial Intelligence and Thirteenth Symposium on Educational Advances in Artificial
+     Intelligence, pages 14955–14963, 2023.
+
+[19] Qi Li, Bin Ma, Xianping Fu, Xiaoyu Wang, Chunpeng Wang, and Xiaolong Li. Robust image
+     steganography via color conversion. IEEE Transactions on Circuits and Systems for Video
+     Technology, 2024.
+
+[20] Wanjie Li, Hongxia Wang, Yijing Chen, Sani M Abdullahi, and Jie Luo. Constructing immu-
+     nized stego-image for secure steganography via artificial immune system. IEEE Transactions
+     on Multimedia, 25:8320–8333, 2023.
+
+[21] Fangfu Liu, Hanyang Wang, Shunyu Yao, Shengjun Zhang, Jie Zhou, and Yueqi Duan.
+     Physics3d: Learning physical properties of 3d gaussians via video diffusion. arXiv preprint
+     arXiv:2406.04338, 2024.
+
+[22] Aref Miri and Karim Faez. Adaptive image steganography based on transform domain via
+     genetic algorithm. Optik, 145:158–168, 2017.
+
+[23] Chanil Pak and Lilian Huang. A new color image encryption using combination of the 1d
+     chaotic map. Signal Processing, 138:129–137, 2017.
+
+[24] Biswajit Patwari, Utpal Nandi, and Sudipta Kr Ghosal. Image steganography based on difference
+     of gaussians edge detection. Multimedia Tools and Applications, 82(28):43759–43779, 2023.
+
+[25] Yinyin Peng, Yaofei Wang, Donghui Hu, Kejiang Chen, Xianjin Rong, and Weiming Zhang.
+     Ldstega: Practical and robust generative image steganography based on latent diffusion models.
+     In Proceedings of the 32nd ACM International Conference on Multimedia, pages 3001–3009,
+     2024.
+
+[26] Ben Poole, Ajay Jain, Jonathan T Barron, and Ben Mildenhall. Dreamfusion: Text-to-3d using
+     2d diffusion. arXiv preprint arXiv:2209.14988, 2022.
+
+[27] Sabyasachi Pramanik. An adaptive image steganography approach depending on integer wavelet
+     transform and genetic algorithm. Multimedia Tools and Applications, 82(22):34287–34319,
+     2023.
+
+        11
+
+[28] Shahid Rahman, Jamal Uddin, Hameed Hussain, Aftab Ahmed, Ayaz Ali Khan, Muhammad
+     Zakarya, Afzal Rahman, and Muhammad Haleem. A huffman code lsb based image steganogra-
+     phy technique using multi-level encryption and achromatic component of an image. Scientific
+     Reports, 13(1):14183, 2023.
+
+[29] Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and Björn Ommer. High-
+     resolution image synthesis with latent diffusion models. In Proceedings of the IEEE/CVF
+     conference on computer vision and pattern recognition, pages 10684–10695, 2022.
+
+[30] Chitwan Saharia, Jonathan Ho, William Chan, Tim Salimans, David J Fleet, and Mohammad
+     Norouzi. Image super-resolution via iterative refinement. IEEE transactions on pattern analysis
+     and machine intelligence, 45(4):4713–4726, 2022.
+
+[31] Junyoung Seo, Wooseok Jang, Min-Seop Kwak, Hyeonsu Kim, Jaehoon Ko, Junho Kim, Jin-
+     Hwa Kim, Jiyoung Lee, and Seungryong Kim. Let 2d diffusion model know 3d-consistency for
+     robust text-to-3d generation. arXiv preprint arXiv:2303.07937, 2023.
+
+[32] Jian Shi, Baoli Sun, Xinchen Ye, Zhihui Wang, Xiaolong Luo, Jin Liu, Heli Gao, and Haojie Li.
+     Semantic decomposition network with contrastive and structural constraints for dental plaque
+     segmentation. IEEE Transactions on Medical Imaging, 42(4):935–946, 2022.
+
+[33] Wenkang Su, Jiangqun Ni, and Yiyan Sun. Stegastylegan: towards generic and practical
+     generative image steganography. In Proceedings of the Thirty-Eighth AAAI Conference on
+     Artificial Intelligence and Thirty-Sixth Conference on Innovative Applications of Artificial
+     Intelligence and Fourteenth Symposium on Educational Advances in Artificial Intelligence,
+     pages 240–248, 2024.
+
+[34] Jingxuan Tan, Xin Liao, Jiate Liu, Yun Cao, and Hongbo Jiang. Channel attention image
+     steganography with generative adversarial networks. IEEE Transactions on Network Science
+     and Engineering, 9(2):888–903, 2021.
+
+[35] Weixuan Tang, Zhili Zhou, Bin Li, Kim-Kwang Raymond Choo, and Jiwu Huang. Joint cost
+     learning and payload allocation with image-wise attention for batch steganography. IEEE
+     Transactions on Information Forensics and Security, 19:2826–2839, 2024.
+
+[36] Zhiyi Wang, Mingcheng Zhou, Boji Liu, and Taiyong Li. Deep image steganography using
+     transformer and recursive permutation. Entropy, 24(7):878, 2022.
+
+[37] Ping Wei, Sheng Li, Xinpeng Zhang, Ge Luo, Zhenxing Qian, and Qing Zhou. Generative
+     steganography network. In Proceedings of the 30th ACM International Conference on Multime-
+     dia, pages 1621–1629, 2022.
+
+[38] Ping Wei, Qing Zhou, Zichi Wang, Zhenxing Qian, Xinpeng Zhang, and Sheng Li. Generative
+     steganography diffusion. arXiv preprint arXiv:2305.03472, 2023.
+
+[39] Enzhi Xu, Yang Cao, Le Hu, and Chenxing Wang. A image steganography technique based on
+     denoising diffusion probabilistic models. In 2024 39th Youth Academic Annual Conference of
+     Chinese Association of Automation (YAC), pages 1200–1204. IEEE, 2024.
+
+[40] Zhaoxia Yin, Xiaomeng She, Jin Tang, and Bin Luo. Reversible data hiding in encrypted images
+     based on pixel prediction and multi-msb planes rearrangement. Signal Processing, 187:108146,
+     2021.
+
+[41] Jiahui Yu, Yuanzhong Xu, Jing Yu Koh, Thang Luong, Gunjan Baid, Zirui Wang, Vijay
+     Vasudevan, Alexander Ku, Yinfei Yang, Burcu Karagol Ayan, et al. Scaling autoregressive
+     models for content-rich text-to-image generation. arXiv preprint arXiv:2206.10789, 2(3):5,
+     2022.
+
+[42] Jiwen Yu, Xuanyu Zhang, Youmin Xu, and Jian Zhang. Cross: Diffusion model makes con-
+     trollable, robust and secure image steganography. Advances in Neural Information Processing
+     Systems, 36, 2024.
+
+        12
+
+ [43] Wenzhe Zhai, Xianglei Xing, Mingliang Gao, and Qilei Li. Zero-shot object counting with
+vision-language prior guidance network. IEEE Transactions on Circuits and Systems for Video
+Technology, 2024.
+
+ [44] Jiansong Zhang, Kejiang Chen, Weixiang Li, Weiming Zhang, and Nenghai Yu. Steganography
+with generated images: Leveraging volatility to enhance security. IEEE Transactions on
+Dependable and Secure Computing, 21(4):3994–4005, 2023.
+
+[45] Kevin Alex Zhang, Alfredo Cuesta-Infante, Lei Xu, and Kalyan Veeramachaneni. Steganogan:
+High capacity image steganography with gans. arXiv preprint arXiv:1901.03892, 2019.
+
+         [46] Nan-Run Zhou, Long-Long Hu, Zhi-Wen Huang, Meng-Meng Wang, and Guang-Sheng Luo.
+Novel multiple color images encryption and decryption scheme based on a bit-level extension
+algorithm. Expert Systems with Applications, 238:122052, 2024.
+
+    [47] Qing Zhou, Ping Wei, Zhenxing Qian, Xinpeng Zhang, and Sheng Li. Improved generative
+steganography based on diffusion model. IEEE Transactions on Circuits and Systems for Video
+Technology, 2025.
+
+[48] J Zhu. Hidden: hiding data with deep networks. arXiv preprint arXiv:1807.09937, 2018.
+
+       [49] Zi-Xin Zou, Zhipeng Yu, Yuan-Chen Guo, Yangguang Li, Ding Liang, Yan-Pei Cao, and
+Song-Hai Zhang. Triplane meets gaussian splatting: Fast and generalizable single-view 3d
+reconstruction with transformers. In Proceedings of the IEEE/CVF conference on computer
+vision and pattern recognition, pages 10324–10335, 2024.
+
+
+
+
+
+
+
+
+
+
+13
+
+ A Metric Definitions
+
+ This section provides definitions and interpretations of the quantitative metrics used in our evaluation,
+ including both steganographic and image quality criteria.
+ Bits Per Pixel (bpp):
+
+                                                 |M|
+     bpp =                                            H × W                                  (2)
+
+ Here, |M| is the length (in bits) of the embedded message, and H × W is the resolution of the
+ generated image. This metric reflects the information density per pixel.
+ Accuracy (acc):
+
+ 1                                           |M|
+     acc =                                   X    1{mˆi = mi}                                (3)
+|M|                                          i=1
+
+ This measures the bitwise recovery rate of the embedded message. A higher value indicates more
+ accurate retrieval from the generated image.
+ Peak Signal-to-Noise Ratio (PSNR):
+
+     PSNR = 10 · log10 MSE
+     L                    2    1                                 H     W
+     with                                        MSE =           X X    (xij − xˆij )2       (4)
+                              HW                                 i=1 j=1
+
+ L denotes the maximum pixel intensity (typically 255). PSNR quantifies image distortion; higher
+ values imply better fidelity.
+ Structural Similarity Index Measure (SSIM):
+
+     SSIM(x, xˆ) =     (2µxµxˆ + C1)(2σxxˆ + C2)                                             (5)
+     (µ2x + µ                                2
+                                             xˆ + C1)(σx + σ2    xˆ + C2)2
+
+ µ, σ2, and σxxˆ are the mean, variance, and covariance, respectively. SSIM evaluates perceptual
+ similarity considering luminance, contrast, and structure.
+ Bit Retrieval Error (BRE):
+
+                                              BRE = 1 − acc                                  (6)
+
+ BRE complements accuracy by indicating the proportion of message bits that were incorrectly
+ retrieved. Lower BRE implies stronger robustness.
+
+
+     Table 5: Full names of publication sources used in Table 4.
+ Abbreviation                      Full Name
+ TNSE        IEEE Transactions on Network Science and Engineering
+ AAAI             AAAI Conference on Artificial Intelligence
+ TMM                    IEEE Transactions on Multimedia
+ TDSC        IEEE Transactions on Dependable and Secure Computing
+ TCSVT  IEEE Transactions on Circuits and Systems for Video Technology
+ TIFS       IEEE Transactions on Information Forensics and Security
+ NeurIPS      Conference on Neural Information Processing Systems
+
+
+
+                                             14
+
+    B Motivation and Mathematical Proof
+
+
+                                          ···                      ···
+
+                                          ···                      ···
+
+                                          ···                      ···       Additional
+                                                                             Information
+                                          ···                      ···
+                                              −|        −|
+                                          ···                      ···
+
+Figure 9: Potential Steganographic Targets in Diffusion Model Generation.
+
+    It is important to emphasize that the image generation process in diffusion models exhibits a one-to-
+    many mapping, wherein a single Gaussian distribution can give rise to multiple target images (the
+    final meaningful outputs). This characteristic underscores the model’s ability to produce a diverse
+    range of semantically coherent results from a single probabilistic input, highlighting its capacity to
+    capture variability and represent the complexity of image distributions.
+    The integration of stochastic processes within diffusion models yields a crucial insight: among the
+    vast array of potential outputs that conform to the empirical distribution of complex images, there
+    exists a subset that adheres to specific constraints. These constraints are such that the bit values at
+    designated pixel locations remain fixed. As illustrated in Fig. 9, our analysis leads to a compelling
+    conclusion: within the spectrum of meaningful images generated by diffusion models, certain outputs
+    may subtly embed additional information. This hidden data is seamlessly integrated into the image’s
+    structure, becoming an intrinsic part of it, such that no overt anomalies are detectable upon superficial
+    inspection of the generated image
+    We formalize the feasibility of embedding binary information into the lower bits of pixels during se-
+    lected denoising steps of DDPM sampling, without compromising the quality or semantic consistency
+    of the generated image.
+
+    Preliminaries.     Let {xT , xT −1, . . . , x0} denote the reverse process of a Denoising Diffusion Prob-
+    abilistic Model (DDPM), where the initial sample xT ∼ N (0, I) is gradually denoised to yield
+    x0 ∼ pθ(x0). The reverse sampling step is defined as:
+
+        1                     1 − αt         
+        xt−1 = √    αt         xt − √     1 − α¯    t     · ϵθ(xt, t) + σtz, z ∼ N (0, I)                 (7)
+
+    Bitwise Embedding as Perturbation.                    Let m ∈ {0, 1}K be the secret message to embed, and
+    Λ ⊂ [1, H] × [1, W] denote the set of spatial locations selected for embedding via a pseudo-random
+    map I : [1, K] → Λ. We assume sparse embedding: |Λ|/(H · W) < ρ for a small ρ (e.g., ρ < 0.05).
+    Let xk be the intermediate sample at timestep k, and define the perturbation:
+
+                           ′k = xk + ∆k,x     ∆k = Qm(xk) − xk                                            (8)
+
+    locations Λ with message bits. By construction, ∥∆k∥∞ ≤ 15 and ∥∆k∥2 ≤ 15√    K.
+    Stability of the Generative Process.      Let Φ (k→0)θ  : R           H×W → RH×W denote the deterministic
+    sampling trajectory from xk to x0 under the learned DDPM reverse process. Assume:
+
+                                              15
+
+    Assumption 1 (Lipschitz Continuity). There exists a constant L > 0 such that for any perturbed x                                                                     ′k :
+             ∥Φ                                                                                         (k→0)θ             (x′k) − Φ θ(k→0)  (xk)∥2 ≤ L · ∥∆k∥2           (9)
+    Hence, for sufficiently small ∆k (controlled via sparse and low-amplitude LSB embedding), the final′
+    sample x0     remains within an ϵ-neighborhood of the clean sample x0:
+                                                                                                                                        ≤ L · 15√
+                                                                                                                  ′0 − x0∥2∥x                  K = ϵ                     (10)
+
+    where ϵ is a visually imperceptible distortion bound.
+
+    Message Recoverability.                                                                                     Let D : RH×W → {0, 1}K be the LSB-4 decoder that extracts the
+    message from positions Λ in x                                                                       ′0    . Define the bitwise recovery accuracy as:
+
+                                                                                                                      )) = 1               K
+             Acc(m, D(x                                                                                               ′    0               X    1{mi = D(x    ′ )[i]}    (11)
+                                                                                                                                       K   i=1      0
+
+    We aim for:
+
+                                                                                                            P[Acc(m, D(x                ′  )) ≥ α] ≥ 1 − δ               (12)
+                                                                                                                                        0
+    for some high α ∈ [0.95, 1] and small δ ≪ 1, indicating reliable information recovery.
+
+    Conclusion.     Given:
+
+         • Perturbation ∥∆k∥∞ ≤ 15 and sparse embedding ρ ≪ 1,
+         • Lipschitz continuity of Φ(k→0)                                                                   θ         ,
+         • Spatial diffusion of embedding positions via a chaotic pseudo-random map,
+
+    then:
+
+                                                                                                            Φ    θ(k→0)      (x′k    ) ∈ Mϵ(x0) ∩ Sm                     (13)
+    where Mϵ(x0) is the set of perceptually similar images, and Sm denotes the set of images embedding
+    message m at designated LSB positions. Therefore, low-bit embedding during DDPM sampling is
+    theoretically feasible under controlled conditions.
+
+    C More Experimental Details and Further Analysis
+
+    As shown in the Figure 10, we present a comparison of the stego image before and after information
+    extraction, including the original image, histograms, and 3D visualization results. From these
+    comparisons, it is clear that the target image extracted from the carrier image remains highly
+    consistent with the original image in terms of visual appearance. Furthermore, histogram and 3D
+    visualization analyses further confirm that both images exhibit identical statistical characteristics.
+
+
+
+
+
+
+
+     (a) (b) (c) (d) (e) (f)
+Figure 10: Pre- and Post-Steganographic Embedding and Extraction Comparison. (a) shows the
+image to be steganographed, (b) is the 3D visualization of (a), (c) presents the pixel histogram of (a),
+(d) represents the extracted image, (e) is the 3D visualization of (d), and (f) shows the pixel histogram
+of (d).
+
+
+                                                                                                                                     16
+
+This series of evidence strongly demonstrates that the proposed method ensures the integrity and
+accuracy of the hidden data, achieving the intended goal of complete recoverability. This characteristic
+is crucial for ensuring the reliability of steganographic applications.
+
+
+
+
+
+
+
+
+    (a)  (b)  (c)  (d)  (e)
+
+
+
+
+
+
+
+    (f)      (g)  (h)      (i)  (j)
+    Figure 11: The figures showcase our method’s effectiveness on multi-modal steganography. (a)-(e)
+    display images generated with embedded text, maintaining visual quality. (f)-(j) show similar results
+    but with embedded audio.
+
+
+By converting audio information or image information into binary data and then transforming it
+into a uniform binary distribution as described in Section 3, this method enables the embedding
+of steganographic information in various forms. Figure 11 illustrates the embedding results of
+multimodal steganographic information under 4bpp conditions. Taking text information as an
+example, when English letters or numbers are represented using ASCII encoding, each character
+occupies 8 bits. Therefore, under the premise of maintaining the naturalness and meaningfulness of
+the carrier image, a 128 × 128 resolution image can carry up to 24,576 English letters or numbers.
+This finding indicates that the method is not only applicable to image steganography but also capable
+of effectively embedding textual and audio information, showcasing its broad application potential
+and adaptability across different scenarios. Thus, this method demonstrates significant advantages in
+multimodal data steganography, achieving efficient information hiding while maintaining high visual
+quality, suitable for a variety of application contexts.
+
+D Social Impact
+
+Social Impact
+
+Positive Impacts. SD2 introduces a novel, carrier-free approach to steganography that significantly
+enhances secure communication. By embedding information directly into the generative process of
+diffusion models, it enables high-capacity and lossless message encoding without relying on natural
+cover media. This feature is particularly beneficial in contexts requiring privacy and anti-censorship
+measures, such as for journalists, human rights defenders, and at-risk communities. Furthermore,
+SD2 represents a substantial advancement in data hiding technology. Its use of the denoising and
+redundancy-exploiting properties of diffusion models leads to improved flexibility and reliability
+over traditional spatial- and frequency-domain methods. Notably, the algorithm exhibits strong
+robustness, allowing perfect message extraction even under severe perturbations such as up to 50%
+image cropping. Its ability to support multimodal data—text, audio, and more—by mapping them into
+a unified binary representation also broadens its applicability across education, cultural preservation,
+and creative industries, where secure, high-fidelity content generation is valuable.
+Negative Impacts. Despite its technical merits, SD2 raises significant concerns about misuse. Its
+capability to generate visually realistic images containing covert information from scratch could
+be exploited for unlawful communication, presenting challenges for national security and public
+safety. Because it avoids using natural carriers, the approach evades detection by conventional
+steganalysis tools, thereby complicating digital forensic investigations and making illicit use harder
+
+        17
+
+to trace. Additionally, the complexity of bit-position selection and timestep scheduling currently
+required for optimal performance may hinder scalability and operational robustness in uncontrolled
+environments. This complexity, if mishandled, can lead to decoding failures or system instability.
+Moreover, the lack of fine-grained semantic control limits interpretability and oversight, increasing
+the risk of unregulated deployment or unintended outcomes. These factors highlight the need for the
+development of ethical guidelines, detection mechanisms, and regulatory frameworks to ensure the
+responsible use of generative steganographic methods like SD2.
+
+
+
+
+
+
+
+
+
+
+    18

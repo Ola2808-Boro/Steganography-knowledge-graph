@@ -1,0 +1,990 @@
+    Knowledge-Based Systems 335 (2026) 115216
+
+    Contents lists available at ScienceDirect
+
+             Knowledge-Based Systems
+
+journal homepage: www.elsevier.com/locate/knosys
+
+
+
+
+    A plug-and-play steganography method via latent space manipulation for
+    multiple generation modes
+
+Zhuosheng Lin ∗, Jilong Zhang , Zaofeng Chen , Yue Feng
+School of Electronics and Information Engineering, Wuyi University, Jiangmen, 529020, China
+
+
+a r t i c l e i n f o a b s t r a c t
+
+Keywords: With the rapid development of artificial intelligence generated content, diffusion models (DMs) have been widely
+Steganography applied in the field of image generation. Information hiding techniques based on DMs have become one of the
+Latent diffusion model current research hotspots. However, the current DM-based information hiding methods still have some draw-
+Symmetric bi-interval truncated Gsaussian backs, such as the lack of diversity in the generation mode and insufficient resistance to attacks, and the need
+distribution sampling for retraining or fine-tuning of the DMs. Therefore, this paper proposes a plug-and-play steganography method
+Multiple generation modes
+Plug-and-play via latent space manipulation, which can be used in both text-to-image and image-to-image image generation
+        modes. In the information hiding stage, the proposed method combines stream cipher and the symmetric bi-
+        interval truncated Gaussian sampling strategy to encode the secret information, which is then embedded into
+        the initial noise latent space of the original image. Finally, the stego-image is generated through reverse denois-
+        ing based on the preset prompt. In the information recovery stage, the secret information is reconstructed in the
+        latent space and then recovered using the voting mechanism. The impacts of embedding ratio, sampling interval,
+        and information embedding capacity on the performance of the proposed method are discussed in detail through
+        experiments. Experimental results show that when the embedding capacity is 1024 bits, the proposed method
+        can achieve an information recovery accuracy of 0.9931 while ensuring the visual quality of the stego-image. In
+        addition, compared with existing methods, the proposed method can be plug-and-play on pre-trained diffusion
+        models and shows better performance in resisting geometric attacks.
+
+
+    1. Introduction                                                                Particularly in scenarios with high information embedding capacity, it
+                                                                                   often leads to a deterioration in image quality and an increased risk
+    Image steganography is an information hiding technology that em-               of being identified by steganalysis tools. In contrast, coverless image
+    beds secret information while ensuring the visual concealment of the           steganography methods accomplish the process of information hiding
+    image [1]. By designing perceptually invisible embedded perturba-              by constructing the relationship between secret information and cover
+    tions and combining cryptographic mechanisms to construct informa-             images, which significantly enhances the security level [10].
+    tion camouflage, it achieves strong security against statistical detection.    In deep learning-based coverless steganography methods, the gen-
+    At present, image steganography has been widely used in military secret        erative adversarial network (GAN) has been widely adopted. In 2018,
+    transmission, medical privacy protection, digital copyright and indus-         Duan et al. [11] first proposed a coverless information hiding scheme
+    trial Internet of Things, and has become the core technology to support        based on GAN. However, they only enabled the concealment of secret
+    the active defense security architecture. Traditional image steganogra-        images without embedding any specific information. Later, mapping
+    phy methods usually modified the spatial or frequency domain of the            mechanisms between noise and secret information were constructed to
+    cover image to embed secret information [2–4]. Least Significant Bit [5],      achieve an effective information embedding [12,13]. Among them, the
+    Highly Undetectable Stego [6], and pixel value subtraction method [7]          method in [13] demonstrated a certain level of robustness but was lim-
+    were the typical spatial domain methods. The frequency domain meth-            ited by the size of image. Thereafter, mounts of GAN-based coverless
+    ods mainly adopted discrete cosine transform (DCT) [8] and discrete            steganography methods were proposed. For example, Volkhonskiy et
+    wavelet transform (DWT) [9]. Although traditional image steganogra-            al. [14] proposed the steganographic GAN (SGAN) to improve the anti-
+    phy methods can achieve information hiding, the redundant content of           detection capability of stego-images. Shi et al. [15] proposed the secure
+    the image are being modified, which inevitably leaves detectable traces.       steganography GAN (SSGAN), which further optimized SGAN. However,
+
+
+    ∗ Corresponding author.
+    E-mail addresses: zhuoshenglin@163.com (Z. Lin), yugong190608@gmail.com (J. Zhang), chenjojo254@gmail.com (Z. Chen), J002443@wyu.edu.cn (Y. Feng).
+
+    https://doi.org/10.1016/j.knosys.2025.115216
+    Received 27 October 2025; Received in revised form 6 December 2025; Accepted 22 December 2025
+    Available online 25 December 2025
+    0950-7051/© 2025 Elsevier B.V. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+Z. Lin et al.                                                                      Knowledge-Based Systems 335 (2026) 115216
+
+both these two methods suffered from the problem of low-quality of the         [29], reversible transformations for secret image and container image
+generated images. Apart from GAN, auto-encoders, Glow models and               were implemented. Instead of embedding secret information into the
+invertible neural networks (INNs) also demonstrated potential. For ex-         container image, the secret image was hidden within the container im-
+ample, Zhou et al. [16] leveraged Glow model to achieve high-capacity          age. These limitations motivated us to explore how to achieve a robust,
+embedding. Liu et al. [17] improved image quality and diversity using a        secure, and multi-scenario applicable DM-based steganography, while
+disentanglement autoencoder, but the robustness still needed to be en-         minimizing visual degradation in the stego-image.
+hanced. In addition, Tan et al. [18] proposed a pose estimation network                   In this paper, we propose a plug-and-play steganography method
+model and devised a coverless image steganography algorithm based              via latent space manipulation for multiple generation modes. There is
+on pose estimation to conceal secret information by mapping it onto            no need to retrain or fine-tuning of the pre-trained diffusion model. Our
+human pose information. By introducing a novel masking-based hid-              main contributions are summarized as follows.
+ing paradigm, an INN-based NiNet was crafted to enhance stego-image
+quality and make secret image recovery more faithful [19]. By regard-                ∙ By combining the stream cipher and the designed symmetric double-
+ing image steganography as an image super-resolution task, Wang et al.              interval truncated Gaussian distribution sampling strategy, a secret
+[20] proposed a lossless image steganography framework based on INN,                    information hiding mechanism is proposed to guarantee the secure
+and designed a bijective secret projection module, achieving the secure        and effective hiding of secret information.
+hiding and lossless extraction of secret images.                                     ∙ The proposed steganography method has the characteristic of plug-
+The diffusion model (DM), due to its powerful generation capabili-                       and-play and can flexibly empower two types of image generation
+ties, has sparked researchers’ interest in using it for information hiding.         modes (i.e. image-to-image (I2I) and text-to-image (T2I)), making it
+Currently, most existing DM-based information hiding methods were              highly adaptable to various application scenarios.
+focused on watermarking applications. Early DM-based watermarking                     ∙ Extensive experiments are conducted to verify the performance of
+methods usually adopted post-embedding strategy [3,4]. By embedding                     the proposed steganography method in terms of information recov-
+fixed secret information into the images of training set, the training set          ery accuracy, stego-image quality, and robustness. In particular, it
+containing the secret information was constructed to be used for re-                  significantly outperforms existing information hiding methods when
+training the diffusion model. The re-trained diffusion model implicitly        suffering to geometric attacks.
+embedded the fixed secret information consistent with the images of
+training set when generating images. The recovery of secret informa-               The rest of this paper are organized as follows. Section 2 introduces
+tion was then realized by the watermark extractor of post-embedding            the related works on image steganography. Section 3 provides a detailed
+strategy. However, such methods could only embed fixed secret infor-           description of the proposed steganography method. Experimental results
+mation, thus lacking flexibility. When the secret information needs to be      and comparative analysis are presented in Section 4. The final section
+changed, the training set must be reconstructed and the diffusion model        concludes the paper.
+needed to be retrained, resulting in expensive training cost. In addition,
+once the attacker obtained the parameters of the DM, the secret informa-       2. Related works
+tion in the image could be removed through retraining, thereby posing
+a security risk.                                                                     This section presents a brief review of coverless image steganogra-
+Later, a class of information hiding methods based on fine-tuning DM           phy and coverless image steganography based on DMs. Meanwhile, the
+have been proposed [21–23]. These methods synchronously embedded               latent diffusion model is basic recalled.
+secret information during the image generation process and extracted
+the secret information from the generated images through the trained           2.1. Coverless image steganography
+decoders. For example, Stable Signature [21] fine-tuned the decoder of
+latent diffusion model using a pre-trained secret information extractor,               The concept of coverless image steganography was proposed in 2015
+enabling the generated images to contain secret information, which can         [32]. The researches of coverless image steganography can be divided
+be restored by the extractor. In order to enhance the flexible and ver-        into two categories: one is to realize the embedding and extraction of
+ifiability of the information embedding mechanism, an end-to-end wa-           information by constructing the mapping relationship between the car-
+termarking method based on the encoder-decoder and message-matrix              rier and the secret information, the other one is to transform the se-
+was proposed [22], where the matrix was embedded into the image de-            cret information into a steganographic image by using the generative
+coder to generate watermarked images. StegaDDPM [24], one of the               model.
+DM-based steganographies, achieved a high information recovery ac-                    The first coverless image steganography scheme based on generative
+curacy under ideal experimental conditions. However, when changing             models [10] generated the independent image by inputting the secret
+the secret information, such methods still require fine-tuning or even         image into the generative model. The image that is close to the original
+retraining of the DM or the secret information embedding/extraction            secret image was generated based on the same generative model. On
+modules. This not only introduced high computational costs but also            this basis, DCGAN [12] mapped the secret information into the noise
+limited the flexibility. In addition, the secret information embedding         vector and then generated the stego-image. According to the mapping
+capacity of these methods is usually only a few dozen bits. To address         rule, DCCGAN used the trained extractor to extract the noise vector and
+the limitations in flexibility, computational overhead, and embedding          recovered the secret information. This method possessed a certain resis-
+capacity, researchers proposed the latent space-based watermark meth-          tance to steganalysis and handled the relationship between generated
+ods [25,26]. In the initial stage of DM’s image generation, these meth-        images and steganographic information relatively well. Peng et al. [13]
+ods injected secret information into the initial noise variable in the la-     proposed a generative coverless image steganography method based on
+tent space. In the extraction stage, the same diffusion model is used to       GAN and gradient descent, which showed strong robustness under low-
+extract the secret information in the latent space. Meanwhile, the DM-         embedding-capacity condition, especially exhibiting good defense ca-
+based methods for steganography applications involved embedding in-            pability against non-geometric attacks. In this method, the secret infor-
+formation in the latent space, and achieved the hiding and recovery of         mation was mapped into the noise vector and then inputted into the
+secret information by leveraging the reversibility of DDIM inversion.          generator to generate stego-image. In the extraction phase, the noise
+For example, in LDStega [27], the implementation of steganography              vector was updated according to the gradient descent algorithm, and
+was preliminarily demonstrated. To our knowledge, most existing DM-            the shared generator was used to generate an image similar to the stego-
+based steganography methods were focused on text-to-image genera-              image to extract the secret information. Volkhonskiy et al. [14] pro-
+tion mode, inevitably leading to limit application scenarios. In [28] and      posed the SGAN based on DCGAN, which enhanced the anti-detection
+    2
+
+Z. Lin et al. Knowledge-Based Systems 335 (2026) 115216
+
+                 Table 1
+                 Comparison with some existing related schemes.
+                                   Applicable to       Plug and play, no need to   Flexible image   Resist geometric and
+                 Method            various scenarios   retrain or fine-tune        steganography    non-geometric attacks
+                 [14,15,17]        ✗                   ✗                           ✗                ✓
+                 [21–23,30,31]     ✗                   ✗                           ✓                ✓
+                 [24,27]           ✗                   ✓                           ✓                ✗
+                 [25,28,29]        ✗                   ✓                           ✓                ✓
+                 the Proposed      ✓                   ✓                           ✓                ✓
+
+
+
+
+capability of stego-image by combining the adversarial training of the        2.3. Latent diffusion model
+steganalysis network. Based on SGAN, Shi et al. [15] proposed SSGAN,
+which improved the quality of the generated stego-image, and further                                 As an important branch of generative models, latent diffusion mod-
+enhanced the resistance to steganalysis. However, both SGAN and SS-           els (LDMs) significantly reduce the computational complexity of tradi-
+GAN had the drawback of generating low-quality images. Zhou et al.            tional diffusion models by shifting the diffusion process from the original
+[16] proposed a coverless image steganography method based on the             pixel space to a lower-dimensional latent space. Currently, LDMs have
+Glow model, which achieved an embedding rate of 2 bits per pixel and          made breakthrough progress in areas such as high-resolution image syn-
+obtained 100% information recovery accuracy. The IDEAS [17] sepa-             thesis (e.g., Stable Diffusion) and temporally coherent video generation
+rated the image into two features: structure and texture. By leveraging       (e.g., Sora). LDMs mainly consist of the variational autoencoder (VAE)
+the stability of the structural feature, IDEAS enhanced the information       and the latent diffusion process, where the denoising diffusion proba-
+recovery accuracy. Meanwhile, by randomly sampling the texture fea-           bilistic model (DDPM) or denoising diffusion implicit model (DDIM) is
+tures, it improved the diversity of the generation, thereby enhancing         employed. In this framework the encoder  of the VAE is used to down-
+the security of steganography. However, its robustness under attack or        sample the RGB color image ∈ ℝ× ×3 into latent variable                            ∈ ℝℎ××
+noise interference remained insufficient.                                     in the low-dimensional latent space ℤ , i.e.,                      =(). Correspondingly,
+                                                                              the decoder  is used to reconstruct the image ̃ ∈ ℝ× ×3 in the origi-
+2.2. Coverless image steganography based on DMs                               nal pixel space from the latent variable , i.e., ̃ = (). The latent diffu-
+                                                                              sion process consists of two stages: forward noising process (from 0 to
+These DM-based coverless image steganography methods leverage                     ) and backward denoising process (from                        to 0). Since DDIM aban-
+the characteristics of DMs to perform information hiding in the la-           dons the constraint of DDPM on Markovian process, the reverse denois-
+tent space, enabling coverless steganography without retraining or fine-      ing process of DDIM allows skipping parts of the diffusion trajectory via
+tuning DM. For example, StegaDDPM [24] utilized the probability dis-          subsampling without affecting the marginal distribution (                     |0). There-
+tribution between the intermediate state and generated image in the re-       fore, this study adopts DDIM as the latent diffusion process. According
+verse process of the diffusion model and hid secret information into in       to DDIM [33], the mathematical formulation of the forward noising pro-
+the generated image through message sampling, achieving high embed-           cess can be expressed as
+                                                                                      √         √
+ding capacity. However, StegaDDPM is insufficient in its ability to resist    =             0 +  1 −  ,      ∼ (0, I),                                             (1)
+common attacks. In contrast, LDStega [27] employed latent diffusion           where           denotes the noisy latent variable in the -th step, and                  =
+model for steganography, which embedded the secret information into
+the noise vector and generated the stego-image using the shared ran-          1, 2, ⋯ ,     .  0 denotes the initial latent variable,              is the noise control
+dom seed and prompt. During the extraction process, LDStega obtained          parameter, and      denotes the randomly sampled Gaussian noise.
+the probability distribution of the corresponding latent space through            The distribution of      is a mixture of the original distribution (0               )
+the position matrix, thereby achieving the recovery of the secret infor-      and a Gaussian distribution, given by (             ) = ∫            (0)(     ;√ 0, (1 −
+mation. Although LDStega improved its robustness to some extent, it                                   ))0, where denotes the identity matrix. Although the distribution
+can only resist low-intensity attacks. While Gaussian Shading [26] be-        of                        is not conformed to a standard Gaussian distribution, Ref. [33]
+longs to image watermarking methods, its mechanism has strong sim-            has experimentally verified that even with a small number of sampling
+ilarities to steganography. It conducted numerous experiments on the          steps T , the distribution is sufficiently close to a standard Gaussian dis-
+accuracy and robustness of secret information extraction. Gaussian            tribution, making the reverse denoising process effectively. The back-
+Shading achieved the embedding of watermark information by mapping            ward denoising process of DDIM is deterministic, and its mathematical
+and sampling to obtain the latent space that conforms to the Gaussian         expression is given by
+distribution, and used DDIM inversion to obtain the initial noise latent                    (    √      )                        √
+                                                                                      √         −     1 −    ( , )
+space to recover the watermark information. CRoSS [28] and I2IStega               =                     √        +               1 −    ( ,            ) ,          (2)
+[29] achieved the transmission of secret images by transmitting con-                                                                 ⏟⏞⏞⏞⏞⏞⏞⏞⏞⏟⏞⏞⏞⏞⏞⏞⏞⏞⏟
+tainer images and using prompt as both public and private keys, but                         ⏟⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏟⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏟  “direction pointing to  ”
+they didn’t embed any secret information.                                                       “predicted 0”
+In summary, coverless image steganography methods based on GANs               where         represents the latent vector in the                 -th denoising step, and
+and flow models have not yet achieved a good balance among stego-            < ,            and   are noise control parameters,      (    , ) is         the noise pre-
+image quality, robustness, and embedding capacity. Meanwhile, there           dicted by the noise prediction model in the t-th step. In Eq. (2), the first
+are still some deficiencies in the research on robustness and applica-        term represents the prediction of the initial latent variable 0, while the
+ble scenarios of DMs-based coverless image steganography methods. To          second term represents the predicted noise direction.
+address the aforementioned issues, this paper proposes a plug-and-play                             The most crucial consideration for steganography in the latent space
+steganography method via latent space manipulation for multiple gener-        of this study is whether the transformation process is reversible or
+ation modes. The proposed scheme not only enables robust embedding            not. DDIM inversion can achieve precise image reconstruction and con-
+of secret information, but also apply to a variety of image generation        trollable manipulating of the latent space, providing the theoretical
+modes. A qualitative comparison with existing related schemes is shown        foundation. Specifically, the forward process provides a mathematical
+in Table 1.                                                                   framework for DDIM inversion, while DDIM inversion utilizes the noise
+
+                                                           3
+
+    Z. Lin et al.                                                                                                         Knowledge-Based Systems 335 (2026) 115216
+
+                                                                                      with the initial noise latent variable      corresponding to the original im-
+                                                                                      age to obtain the stego-latent variable ()      . Finally, under the guidance
+                                                                                      of the preset prompt, reverse denoising and decoding are performed on
+                                                                                      () to generate the stego-image             . In the information recovery pro-
+                                                                                      cess, based on the received stego-image ̂ and the initial noise latent
+                                                                                      variable         corresponding to the original image , the stego-latent vari-
+                                                                                      able ̂        is extracted. After reverse sampling and reshaping, the cipher-
+                                                                                      text ̂        is obtained. Finally, by employing the stream cipher and voting
+                                                                                      mechanism, the secret information ̂ can be recovered. The informa-
+                                                                                      tion hiding side embeds the secret information into the latent space of
+                                                                                      the diffusion model using the original image, and then generates the
+Fig. 1. The schematic diagram of the proposed steganography method.                   stego-image            based on the preset prompt. The information extractors
+                                                                                      locate the corresponding image generated without steganography from
+                                                                                      the “codebook” according to the received stego-image ̂        , and then uses
+    prediction model of the backward process to achieve precise reconstruc-           the matching original image to extract the secret information from the
+    tion. In practical applications, since the backward denoising process of          latent space of the diffusion model.
+    DDIM can be regarded as an approximate solution of the discretized in-
+    tegration of an ordinary differential equation (ODE), an ODE solver can
+    be used to implement it. The mathematical expression can be specifi-              3.1. Information hiding process
+    cally as                                                                                    In this subsection, the information hiding process is elaborated in
+    ̃0=        (      ;   ,    BW, , 0),                                      (3)     detail, including secret information encryption and reshaping, as well as
+    where                   BW refers to the embedding condition for the backward     information embedding. For the low-dimensional latent space ℤ, the size
+    process, which is obtained by inputting the prompt into the conditional           of the latent variable  is ℎ ×  × , where ℎ and          represent height and
+    encoder Γ. ̃0 denotes the latent variable obtained through the backward           width, respectively, and         represent the number of channels. This study
+    denoising process.                                                                embeds different secret information into each channel separately, and
+                   Accordingly, the forward noising process of DDIM can be imple-     the embedding capacity is defined as the product of the 1∕          length of
+    mented using the same ODE solver, which mathematical expression can               both ℎ and     . Therefore, the embedding capacity is    = (ℎ ×  × )∕ 2
+    be specifically as                                                                bits.
+    =      (0;      ,        FW, 0, ),                                        (4)     3.1.1. Information encryption and reshaping
+    where               FW refers to the embedding condition for the forward pro-                To further enhance the security of the method, the secret informa-
+    cess, which is obtained by inputting the prompt into the conditional              tion is encrypted before being embedded. First, the secret message         is
+    encoder Γ.                                                                        divided into   segments of binary data streams      (      = 1, 2, ⋯ , ) with
+                                                                                      the length of ℎ∕       2 . Then, a stream cipher algorithm is used to encrypt
+    3. Method                                                                            (   = 1, 2, ⋯ , ), resulting in the ciphertext  (   = 1, 2, ⋯ , ) having a
+                                                                                      uniform distribution. Without loss of generality, the used stream cipher
+                     This paper proposes a plug-and-play steganography method via     algorithm of the proposed method is ChaCha20 [34].
+    latent space manipulation for multiple application scenarios. In this                       In order to embed the secret information into the latent variables,
+    method, both the process of information hiding and information re-                the size of the secret information is needed to be consistent with that
+    covery are carried out in the latent space of the diffusion model. The            of the latent variable. To achieve this, the ciphertext  (      = 1, 2, ⋯ , )
+    schematic diagram is shown in Fig. 1. At the sending end, the secret              is reshaped to the size of ℎ∕      × ∕ , and then replicate      2     items,
+    information and the prompt are input into the proposed steganogra-                forming the two-dimensional data with size of ℎ ×         . Finally, the two-
+    phy method, combined with the codebook, to generate the stego-image,              dimensional data from all channels are combined to obtain the secret
+    thereby achieving the hiding of the secret information. At the receiving          information          , which matches the size of the latent variable. Accord-
+    end, the received stego-image is input into the proposed steganography            ing to the above process,      also follows a uniform distribution.
+    method and combined with the codebook to extract the secret infor-
+    mation. The so-called codebook refers to the information shared by all
+    parties involved in the secret communication.                                     3.1.2. Information embedding
+                As can be seen from Fig. 1, the corresponding codebook is differ-               For the backward denoising process of DDIM, the probability distri-
+    ent for different image generation modes. For I2I generation mode, the            bution of the noise latent variable needs to be as closely as possible to
+    codebook contains a set of one-to-one image pairs. That is, the original          the standard Gaussian distribution. Otherwise, the generated image in
+    image and the image generated without steganography. Moreover, the                the pixel space exhibits quality issues such as artifacts, and distortion. To
+    prompt at the sending end is related to the original image. In contrast,          address this problem, this study proposes a symmetric bi-interval trun-
+    the codebook for T2I generation mode is relatively simple, only contain-          cated Gaussian sampling strategy, whose schematic diagram is shown
+    ing random seeds. That is, the sending end and the receiving end share            in Fig. 3. The mathematical expression can be expressed as
+    random seeds. Below, we will take the more complex T2I generation    =                ([−,−], [, ],  , 0, 1),                                               (5)
+    mode as an example to describe the proposed steganography method in
+    detail.                                                                           where               denotes the stego-latent variable. [−,−] and [, ] are two
+                    The framework of the proposed steganography method via latent     symmetric closed intervals, and    <    . When an element in          takes a
+    space manipulation for I2I generation mode shown in Fig. 2. In which,             value of ’0’, we sample from the interval [−,−] of the standard Gaus-
+    both the process of information hiding and information recovery are               sian distribution; conversely, when it takes a value of ’1’, we sample
+    carried out in the latent space of DM. In the information hiding process,         from the interval [, ].
+    stream cipher is introduced, and combined with a symmetric bi-interval                     Next, a detailed analysis is conducted on the nature of the proposed
+    truncated Gaussian distribution sampling strategy, the secret informa-            symmetric bi-interval truncated Gaussian sampling strategy. The prob-
+    tion      is encoded into the latent variable  . Subsequently,       is fused     ability density function (PDF) of the symmetric bi-interval truncated
+
+        4
+
+    Z. Lin et al.    Knowledge-Based Systems 335 (2026) 115216
+
+
+
+Se | ee be
+(vi = 7
+
+        ink
+
+
+
+
+
+    -
+
+
+
+
+
+          = ome    ba
+    = a        +“
+    :
+
+         ca &      ‘
+
+
+
+                                              Fig. 2. Framework of the latent space manipulation-based steganography method for I2I generation mode.
+
+           o4                                                         Sid   Noval                              Since the distribution of ‘0’ and ‘1’ in P, is uniform, and according
+                                                                      im                              to Eqs. (6) to (8), the data sampled by Eq. (5) follows the distribution
+                                                                                                      of (0, Var())
+                                                                                                        According to Eq. (8), Var() < 1 holds if and only if         () −    ()    <
+                                                                                                                                                                     () −    ()
+    a                                                                                                 0.
+
+    3                                                                                                 Theorem 1. When <     ≤ 1, Var() < 1 always holds.
+                                                                                                      Theorem 2. When < 1 < , Var() < 1 holds partially.
+                                                                                                      Theorem 3. When 1 <   a     < , Var() > 1 always holds.
+           oo                         _|                                                              Proof. Define the function () =          (). Its properties of on the interval
+                                                          0      a                                    [0,+∞) are as follows:
+                                                          x
+                                                                                                     • Derivative: ′() = (1 −       2)().
+    Fig. 3. Illustration of symmetric bi-interval truncated Gaussian sampling.                       • Critical point: Occurs when (1 −   2) = 0, that is, at x     = 1.
+                                                                                                     • Monotonicity behavior:
+                                                                                                        For 0 ≤  x < 1,   ′() > 0; thus   () is monotonically increasing     .
+    Gaussian sampling is:                                                                               For x > 1, ′() < 0; thus    () is monotonically decreasing      .
+    () = {                      ()                                                                   • Maximum value: Attained at       x = 1.
+                      2(()−()) ,if            ∈ [−,−] ∪ [, ]    ,                             (6)
+                      0,                  otherwise                                                   On one hand, for 0 ≤ x < 1, the function          () is monotonically increas-
+                                          √                                                           ing. On the other hand, since 0 <   a < , the inequalities     () −     () > 0
+    where () =                  − 2∕2 ∕       2     is the PDF of the standard Gaussian distribu-     and () <   ()always hold. Thus, the inequality        () −        ()   < 0 al-
+                                              √
+    tion,  () = ∫                     − 2∕2      ∕     2  is the cumulative distribution function                                                           () −        ()
+                          −∞                                                                          ways holds. According to Eq. (8), we conclude Var() < 1.
+    (CDF) of the standard Gaussian distribution.                                                        The proof of Theorem 1 is completed.
+    Since the standard Gaussian distribution is symmetric about           x                  = 0,       For 0 ≤    < 1,   the function    ()is         monotonically increasing. For
+    and the two truncation intervals are symmetric as well, the mean of the                             > 1, the function             ()is monotonically decreasing. The function ()
+    truncated distribution can be expressed as                                                        achieves its maximum value at = 1. Consider < 1 < , if < ∗ (where
+                   [] = ∫  −                        ∫                                                ∗ satisfies ( ∗) = () and      ∗ > 1), the inequality () <       () holds. Con-
+                      −               ()      +      ()      = 0.                             (7)     sequently, the inequality     () −    ()      < 0 holds. According to Eq. (8),
+                                                                                                                                    () −    ()
+                                                                                                      we deriveVar() < 1. Consider      < 1 < , if          > ∗, the inequality () >
+    The corresponding variance can be expressed as                                                   () holds. Consequently, the inequality        () −     ()        > 0 holds. Ac-
+    Var() = [                   2 ] − ([])2                                                           cording to Eq. (8), we derive Var() > 1.     () −    ()
+                         = [    2]                                                                      The proof of Theorem 2 is completed.
+                      ∫    −                  ∫                                                         On one hand, for x   > 1, the function          () is monotonically decreas-
+                 =                    2()           +     2()                                         ing. On the other hand, since 1 <   a < , the inequalities     () −     () > 0
+                           −          () −         ()                                                 and () >   () always hold. Thus, the inequality       () −        ()   > 0 al-
+                 = 1 +                              .                                         (8)                                                           () −        ()
+                                      () −     ()                                                     ways holds. According to Eq. (8), we conclude Var() > 1.
+                                                                          5
+
+Z. Lin et al.                                                                                                                                  Knowledge-Based Systems 335 (2026) 115216
+
+      The proof of Theorem 3 is completed.                                                             where = 1, 2, ⋯ , ℎ,   = 1, 2, ⋯ ,     ,  = 1, 2, ⋯ , .
+                                 The information embedding of the proposed information hiding pro-         In step 6, for each channel ̂      ( = 1, 2, ⋯ , ) in ̂ , it is first divided
+                                                                                                       into segments with size of ℎ∕                 × ∕ , and then unfolded into binary
+cess is performed in the latent space. The complete process is as follows.                             data streams ̂   ( = 1, 2, ⋯ , ) with length of ℎ∕          2 , resulting a total
+In step 1, the original image                                is fed into the VAE encoder to obtain     of  2    items. For each ̂ (         = 1, 2, ⋯ , ), all items are decrypted using
+the corresponding initial latent variable 0, i.e.,                           0=(). In step 2, ac-     the stream cipher algorithm, and a voting mechanism is employed to
+cording to Eq. (4), the noise latent variable                              can be obtained through     recover the secret information ̂           . Specifically, by counting the number
+DDIM forward noising process. In step 3, by introducing embedding ra-                                  of values of 1 at the same position in all items, if the number is greater
+tio coefficient , the stego-latent variable                             sampled from the symmetric
+bi-interval truncated Gaussian distribution is embedded into the noise                                 than or equal to half, the value of ̂     (     = 1, 2, ⋯ , ) at that position is
+latent variable, which can be expressed as                                                             set to 1, otherwise set to 0. Finally, the binary data streams ̂       (        =
+                                                                                                       1, 2, ⋯ , ) are concatenated to reconstruct the secret information  ̂  .
+  ()  =      +                .                                                                (9)         For the T2I generation mode, the noise latent variable                 is de-
+                                                                         ()                            rived from the noise randomly sampled from the random seed. It can
+      In step 4, according to Eq. (3), the latent variable ̃                       can be obtained     be expressed as    =      (                          , (0,)). The other process-
+through DDIM backward denoising process. In step 5, ̃        ()                    is fed into the     ing steps are exactly the same as I2I generation mode.
+VAE decoder to obtain the corresponding pixel-space image     , i.e.,                            =
+(̃   () ),                           where x is the stego-image, which can be transmitted through     4. Experiment and analysis
+social media or other public network platforms.
+                          It is worth noting that, in step 3, the distribution of the stego-latent                       This section first analyzes the impact of embedding ratio, sam-
+variable      is independent of that of the noise latent variable                          . More-     pling interval, and information embedding capacity on the proposed
+over, the distribution of                          is sufficiently close to standard Gaussian dis-     steganography method. Based on the experimental results, the suitable
+tribution. Assumed that                          follow a distribution with a mean of  (         )     parameters are determined. Subsequently, comprehensive evaluations
+and a variance of VAR(                           ). Then,     the mean ( ()     ) and the variance
+          ()                                                 ()                                        are conducted on the robustness, anti-steganalysis capability, and gener-
+VAR(      ) of the stego-latent variable                          respectively satisfy the follow-     alization performance of the proposed method. Meanwhile, comparative
+ing expressions, as                                                                                    analysis is also performed against existing methods. The experimental
+   (  () ) =        (         ) + (         ) =    (     ),                                   (10)     results in this section, unless otherwise specified, are all the results of
+                                                                                                       I2I generation mode.
+VAR(      ()               ) = VAR(     ) + VAR(         )
+                             = VAR(     ) +   2VAR(      ).                                   (11)     4.1. Implementation details
+      According to Eq. (11) , the second term                2VAR(               ) can be adjusted                    Experimental Setup. All experiments in this paper are conducted on
+by changing the values of                                and the sampling interval parameter a and     an RTX 6000 GPU. The used pre-trained diffusion model is Stable Diffu-
+b. This further enables the improvement of the secret information em-                                  sion v1.5 1 (SD v1.5) [35]. The number of channels in the latent space is
+bedding performance of the proposed information hiding process while                                   4 (i.e.        =4). The classifier-free guidance (CFG) scale of SD v1.5 is set to
+maintaining the distribution of                           ()and    as consistent as possible. That     1.0. In the experiments, the number of steps for both the forward noising
+is, the effectiveness of the DDIM backward denoising process can be                                    process addition and the backward denoising processes are set as 100.
+guaranteed.                                                                                            The sizes of the original pixel space variable and latent space variable
+                                                                                                       are 512 × 512 × 3 , and 64 × 64 × 4 , respectively. As shown in Fig. 2, pre-
+3.2. Information recovery process                                                                      set prompt is only used during the backward denoising process, while
+                                                                                                       empty prompt is during the forward process.
+3.2.1. Information extraction                                                                                             Dataset. The dataset used in this study is Stego260 from [28],
+                               Corresponding to information hiding process, the information recov-     which includes images of various entity types such as animals, land-
+ery process of the proposed method is also performed in the latent space.                              scapes, food, and human faces. All images are color images with size of
+The complete process is as follows. In step 1, the stego-image                              trans-     512 × 512 × 3. There are Prompt1 and Prompt2 in Stego260. For [28],
+mitted through social media and other public channels may be subject                                   Prompt1 acted as the public key to restore the container image back to
+to “pollution” such as noise interference and malicious modification, re-                              the secret image, while Prompt2 acted as the private key to transform
+sulting in data changes, which is defined as ̂               . In step 2, ̂            is fed into     the secret image into a container image. For the proposed steganography
+the VAE encoder to obtain the corresponding initial stego-latent vari-                                 method, only Prompt2 is used as preset prompt.
+able ̂    (), i.e., ̂         ()
+           0                            0 =(̂ ). In step 3, according to Eq. (4), the stego-noise         Evaluation Metric. The                    is used to evaluate the information
+variable ̂     ()                            can be obtained through DDIM forward noising process.     recovery accuracy of the proposed steganography method, which is de-
+In step 4, by using the one-to-one image pairs in the “codebook”, the                                  fined as:
+original image corresponding to the stego-image ̂                              can be found. Then,         =      ,                                                                 (14)
+according to encoder of VAE, the noise latent variable                                of the orig-
+inal image can be obtained. In step 5, according to Eq. (12), by using                                 where             cor rect represents the correct number of bits in the recovered
+the noise latent variable                                of the original image and the stego-noise     secret information, and                 represents the embedding capacity. As de-
+variable ̂    ()    , the stego-latent variable ̂            can be extracted.                         scribed in Section 3,  = ℎ ×      × ∕ 2.
+̂    = ̂  ()    −        .                                                                    (12)                     In addition, a no-reference image quality assessment method, nat-
+                                                                                                       ural image quality evaluator (NIQE) [36], is employed to evaluate the
+3.2.2. Information decryption and reconstruction                                                       visual quality of the stego-images.                 calculates the quality of the
+                               According to the sign of each element in ̂ , the secret information     evaluated image by the distance between the natural scene statistic fea-
+̂                           can be reconstructed bit by bit. The specific reverse sampling process     tures and the multivariate Gaussian (MVG) model extracted from the
+can be expressed as                                                                                    features of the evaluated image, which is defined as
+̂    (,  ,  ) = {             0,      if ̂ (, ,    ) ≤ 0  ,                                   (13)     1 Stable  Diffusion      v1-5      Model    Card:         https://huggingface.co/
+                              1,      otherwise                                                        stable-diffusion-v1-5/stable-diffusion-v1-5.
+                                                             6
+
+Z. Lin et al. Knowledge-Based Systems 335 (2026) 115216
+
+                 Table 2
+                 The performance of the proposed steganography method with different , , and .
+
+                 Case                              Var(   )        The average value of   The average value of
+
+                         0.01                                0.1   0.7169                 3.967
+                 1       ( ∗ ≈ 3.4181)             0.5566    0.3   0.9452                 4.133
+                                                             0.5   0.9886                 5.331
+
+                         0.5                                 0.1   0.7999                 3.962
+                 2       ( ∗ ≈ 1.6085)             0.9247    0.3   0.9872                 4.524
+                                             1.5             0.5   0.9967                 6.701
+
+                         0.8                                 0.1   0.8429                 3.960
+                 3       ( ∗ ≈ 1.2143)             1.2584    0.3   0.9937                 4.968
+                                                             0.5   0.9981                 7.562
+
+                         0.5                                 0.1   0.8792                 3.944
+                 4       ( ∗ does no exist)        1.6588    0.3   0.9957                 5.468
+                                                             0.5   0.9993                 7.864
+
+                                                             0.1   0.7493                 3.975
+                 5                           1.0   0.5601    0.3   0.9720                 4.110
+                                                             0.5   0.9953                 5.336
+
+                         0.5                                 0.1   0.7911                 3.968
+                 6       ( ∗ ≈ 1.6085)       1.4   0.8529    0.3   0.9856                 4.418
+                                                             0.5   0.9966                 6.445
+
+                                                             0.1   0.8200                 3.966
+                 7                           1.8   1.1240    0.3   0.9906                 4.791
+                                                             0.5   0.9972                 7.256
+
+                         0.8                                 0.1   0.8340                 3.959
+                 8       ( ∗ ≈ 1.2143)       1.4   1.1693    0.3   0.9931                 4.853
+                                                             0.5   0.9979                 7.345
+
+
+
+
+    √      (         )−1                                                              and 0.5, the corresponding maximums of the average value of            are
+    (      )   Σ1 + Σ2       (      )                                                 0.8792, 0.9957, and 0.999, respectively. Obviously, when       = 0.1 , the
+          =    1 − 2  2    1 − 2     ,                                       (15)     average value of         is relatively low, which cannot meet the require-
+                                                                                      ments of the steganography application. When        is set as 0.3 and 0.5,
+where 1,               2 denote the mean vectors of the natural MVG model and the     the corresponding minimums of the average value of              across the
+MVG model of the evaluated image respectively, while Σ1, Σ2 represents                eight different sampling intervals are 4.110 and 5.331. Compared with
+their corresponding covariance matrices. A smaller                 indicates that     the average value of             of the original images in the dataset and
+the evaluated image is closer to natural image in terms of statistical                the generated images without steganography (that are 3.827 and 3.985,
+characteristics. Therefore, in this method, we believe that the smaller               respectively), the obtained        is better when      = 0.3. In addition,
+implies better visual quality of the stego-image      .                               as shown in Fig. 4 the visual qualities of the generated stego-images
+                                                                                      are worse when     = 0.5 compared to that when       = 0.3. Therefore, the
+4.2. The impact of parameters on the proposed steganography method                    embedding ratio coefficient is set as 0.3.
+                                                                                              Next, the impact of the sampling interval determined by parameters
+4.2.1. The impact of parameters embedding ratio and sampling interval                     and         on the performance of the proposed steganography method is
+                 In the proposed steganography method, the variance of the latent     discussed. For Case 1 to Case 4 in Table 2, the value of is fixed as 1.5,
+space variable ()   is affected by the embedding ratio coefficient            and     while the values of are 0.01, 0.5, 0.8, and 1.1 respectively. For Case 1
+the sampling interval parameters ,               . Through experiments, this sub-     and Case 2, since   < ∗ , Var( ) < 0. For Case 3, since  > ∗ , Var(      )
+section explores the impact of    ,  , and              on the performance of the     > 0. For Case 4, since 1 <     < , Var(     ) > 0. As shown in Table 2, in
+proposed method. In this experiment, the embedding capacity                is set     these four cases with   = 0.3 , the value of Var(   ) increases gradually.
+as 1024 bits (i.e., 256 bits of secret information is embedded into each              With the increase of Var(      ]), both the values of the mean of      and
+channel of the latent space variable).                                                    are increased. For Case 5 to Case 7 in Table 2, the value of
+                 The performance of the proposed steganography method under eight     is fixed as 0.5 and the values of      are 1.0, 1.4, and 1.8 respectively.
+different sampling intervals and the embedding ratio coefficients              of     For Case 5 and Case 6, since , Var(     ) < 0. For Case 7, since   > ∗   ,
+0.1, 0.3, and 0.5 are shown in Table 2. According to Eq. (9), when                    Var(     )> 0. As shown in Table 2, in these three cases with  = 0.3 , the
+the sampling interval is fixed and only the embedding ratio coefficient               value of Var(  ) increases gradually. With the increase of Var(    ), both
+           is increased, the proportion of secret information in the stego-latent     the average values of      and          are increased. It can be seen from
+variables     ()       can be increased. In theory, this can enhance the strength     Fig. 4 that the examples of the stego-image without steganography. Ac-
+of the secret information in the sego-image, which is conducive to im-                cording to Table 2, the corresponding values of Var(   ) are all less than
+proving the information recovery accuracy                 . However, according to     1. However, their corresponding average values of           are relatively
+Eq. (11), keeping the sampling interval unchanged while only increasing               low, less than 0.99. Although the stego-images under Case 3 and Case
+will lead to a larger variance in the stego-latent variables ()        (i.e., the     7 are slightly different from the generated images without steganogra-
+distributional difference between ()     and           is aggravated). Therefore,     phy, the average value of            are exceeded 0.99. The average values
+the distribution of the stego-latent space deviates from the Gaussian nor-            of       are below 5, while the range of Var(         ) is between 1.1 and
+mal distribution, which affects the quality of the stego-image. It can be             1.3. For the stego-image under Case 4, its visual quality is the poorest,
+seen from Table 2 that regardless of sampling interval, both the average              and the average value of            is greater than 5. However, the corre-
+values of      and                  are increased with the increase of the embed-     sponding average value of          is the highest (i.e., 0.9957). In order
+ding ratio coefficient . Specifically, when the values of is set as 0.1, 0.3,         to improve the information recovery accuracy while ensuring the visual
+                                                                       7
+
+Z. Lin et al.    Knowledge-Based Systems 335 (2026) 115216
+
+
+
+
+
+
+
+
+
+
+Fig. 4. The example images of the proposed steganography method. (a) The example of the original image and the generated image without steganography. (b) The
+stego-images under different cases.
+
+                                   Table 3
+                                   The average values of     of the proposed steganography method with
+                                   different embedding capacity.
+                                   /bits    64           256      512      1024     2048     4096
+
+                                   None     0.9992       0.9976   0.9968   0.9931   0.9748   0.9256
+                                   JPEG50   0.9983       0.9941   0.9861   0.9619   0.9065   0.8315
+
+
+
+                                                                                      512, and 1024 bits are respectively selected and embedded into each
+                                                                                      channel of the latent variable, resulting in the embedding capacities of
+                                                                                      64, 256, 512, 1024, 2048 and 4096 bits. Except for the cases of 128 bits
+                                                                                      and 512 bits per channel, the secret information of all other cases can be
+                                                                                      reshaped into the size of ℎ∕ × ∕   . For the case of 128 bits per channel,
+Fig. 5. Histogram comparison of latent variables with and without steganogra-         the secret information can be reshaped into two forms: 16 × 8 and 8 × 16.
+phy against the standard Gaussian distribution.                                       Similarly, for the case of 512 bits per channel, the secret information
+                                                                                      can be reshaped into two forms: 32 × 16 and 16 × 32. The information
+quality of the stego-image, the interval parameters            and are set as 0.8     recovery accuracies for these two special cases are the average value of
+and 1.4 respectively, i.e., Case 8. As shown in Fig. 4, the visual qual-              the accuracy obtained by two different reshaping forms.
+ity of the stego-image under Case 8 is similar to that under Case 3 and                        The information recovery accuracies of the proposed steganography
+Case 7. According to Table 2, the value of Var(           ) is 1.1693 (within 1.1     method under different embedding capacities are shown in Table 3. In
+to 1.3), the average value of                  is 4.853 (less than 5, being 0.115     Table 3, “None” represents the experimental results obtained under ideal
+lower than Case 3 and 0.062 higher than Case 7), and the average value                conditions of the stego-images. It can be seen from Table 3 that with the
+of                  is 0.9931 (greater than 0.99, which is only 0.0006 lower than     increase of embedding capacity, the recovery rate decreases gradually.
+Case 3 and 0.0025 higher than Case 7).                                                When the embedded information per channel does not exceed 256 bits
+              When the embedding ratio coefficient is set as 0.3 and the sampling     (i.e.,  ≤ 1024 bits), the average values of          are higher than 0.99,
+interval parameters            and are set to 0.8 and 1.4, respectively, the his-     demonstrating high information recovery accuracies. When             =4096
+togram of the stego-latent variable is shown as the orange histogram in               bits (i.e., 1024 bits per channel), the average value of        is 0.9256,
+Fig. 5. Consist with the latent variable without steganography, all are               which still shows a relatively high information recovery accuracy.
+close to the standard Gaussian distribution. The corresponding stego-                          To improve the transmission speed, images transmitted over public
+images are shown in Fig. 6                . It can be seen that based on the same     channels such as social media is often compressed using compression al-
+original image, the generated stego-images are relatively close to the                gorithms like JPEG. Therefore, not only the impact of embedding capac-
+generated images without steganography in most cases. However, there                  ity on the information recovery accuracy under ideal condition (lossless
+are still certain differences in terms of texture details and colors, etc.            transmission) is evaluated, but also the performance under JPEG com-
+                                                                                      pression (with quality factor set to 50) is investigated. It can be seen
+                                                                                      from Table 3 that under JPEG compression (JPEG50) condition, when
+4.2.2. The impact of information embedding capacities                                 ≤ 1024 bits, the average values of              are higher than 0.95. When
+    In the analysis of the Section 4.2.1, the embedding capacity         is fixed     =1024 bits, the average value of            is approximately 0.06 and 0.13
+as 1024 bits. This subsection analyzes the impact of embedding capacity               higher than that of          =2048 bits and 4096 bits, respectively. Mean-
+on the information recovery accuracy of the proposed steganography                    while, it only decreases by less than 0.03 compared to that of        =512
+method. In the experiments, the secret information of 16, 64, 128, 256,               bits, while the amount of embedded information has increased by twice.
+
+    8
+
+Z. Lin et al.                                                                                                            Knowledge-Based Systems 335 (2026) 115216
+
+In addition, compared to the ideal condition, the average value of                    erage value of            drops to about 0.5. For salt-and-pepper noise with
+only decreases by 0.0312. Considering both the embedding capacity and                 a noise probability of 0.4, the average value of  still exceeds 0.6.
+the information recovery accuracy, the method ultimately chooses to                            As shown in Fig. 7(g) to Fig. 7(i), when subjected to geometric at-
+embed 256 bits per channel into the latent variable, resulting in an em-              tacks (including random crop, random drop, and resize and restore),
+bedding capacity of 1024 bits.                                                        the proposed steganography method also demonstrates strong robust-
+                                                                                      ness. Under normal attack intensities, such as when the ratio of random
+                                                                                      crop is 0.9 or 0.7, the average value of            can be maintained around
+4.3. Performance evaluation of the proposed steganography method                      0.88. Under the situations that the ratio of random drop is 0.1, 0.3, or
+                                                                                      0.5, or the resize ratio of resize and restore is 0.9, 0.7, 0.5, or 0.3, the
+4.3.1. Robustness                                                                     obtained            can be steadily maintained above 0.9, verifying that the
+                 In this subsection, the robustness of the proposed steganography     proposed method can effectively resist geometric attacks. As the inten-
+method is evaluated. Nine common and representative attacks during                    sity of geometric attacks increases, the proposed steganography method
+transmission are considered, including JPEG compression, brightness,                  still exhibits a certain degree of robustness. When the ratio of random
+median filter, Gaussian blur, Gaussian noise, salt and pepper noise, ran-             crop reaches as low as 0.1, meaning that 90% of the image content is
+dom crop, random drop, and resize and restore.                                        cropped, the average value of              can be still around 0.5. When the
+                 Fig. 7 shows the information recovery accuracies of the proposed     ratio of random drop reaches 0.9 and the resize ratio of resize and re-
+steganography method under different attack intensities of the afore-                 store drops to 0.1, the obtained          can still can be still higher than
+mentioned 9 types of attacks. As shown in Fig. 7(a) to Fig. 7(f),                     0.6. This indicates that even under high-intensity geometric attacks, the
+when subjected to non-geometric attacks (including JPEG compression,                  proposed method can still recover part of the secret information.
+brightness, median filter, Gaussian blur, Gaussian noise, salt and pepper                        Based on the above experimental results, it can be concluded that
+noise), the proposed method demonstrates high information recovery                    the proposed steganography method demonstrates outstanding robust-
+accuracy under common attack intensities. Specifically, under the situ-               ness against various types of attacks. While ensuring a high embedding
+ations that the quality factor of JPEG compression is 90, 70 or 50, the               capacity, the proposed method can effectively resist a wide range of
+factor of brightness is 2, and the kernel size of median filtering is 3 or 7,         common attacks, especially JPEG compression and brightness, show-
+the achieved average values of                  are higher than 0.9. For Gaussian     casing its practicality and reliability.
+blur, when the blur radius is 2, the average value of                can still be
+above 0.8. In terms of noise attacks, the achieved average values of                  4.3.2. Performance comparison
+is higher than 0.92 when the Gaussian noise intensity is  = 0,           = 0.005,              In this subsection, the proposed steganography method is first com-
+while higher than 0.83 when the salt-and-pepper noise probability is                  pared with five information hiding methods, including two traditional
+0.01. As the attack intensity increases, the                 gradually decreases.     method-based steganographies (DwtDct [37] and DwtDctSvd [37]), one
+Under strong attack intensities, such as JPEG compression with a qual-                GAN-based method (RivaGAN [38]) and two Stable DM-based water-
+ity factor of 10, the achieved average values of             are higher than 0.8,     mark methods (Stable Signature [21] and Gaussian Shading [26]). To
+indicating that the proposed method can still effectively transmit secret             ensure a fair comparison, the embedding capacity of the proposed
+information in highly compressed scenarios. When the factor of bright-                method is aligned with that of DwtDct, DwtDctSvd, and Gaussian Shad-
+ness reaches 16, the average value of                 can still be above 0.7. For     ing, i.e., 256 bits. For RivaGAN, the embedding capacity is set to its
+median filtering with kernel size of 18 and Gaussian blur with radius of              maximum value of 32 bits. Stable Signature uses an open-source model,
+10, the obtained average values of ACC are around 0.55, showing that                  with a default watermark capacity of 48 bits. The performance compar-
+only part of the secret information can be successfully recovered under               ison includes both under ideal condition and the under various attack
+the condition of strong Gaussian blur attack. In terms of strong noise                conditions shown in Fig. 8.
+attacks, the performance of the proposed method is slightly affected by                               Fig. 9 provides an intuitive comparison between the proposed
+Gaussian noise. When the Gaussian noise intensity   = 0,           = 0.4, the av-     steganography method and the five information hiding methods. From
+
+
+
+
+
+
+
+
+
+
+Fig. 6. Stego-images of the proposed steganography with                               = 0.3, = 0.8, = 1.4, = 1024.
+
+9
+
+Z. Lin et al.    Knowledge-Based Systems 335 (2026) 115216
+
+
+
+
+
+
+
+
+
+
+                                                                                         Fig. 9. Performance comparison between the proposed steganography method
+                                                                                         and five information hiding methods.
+Fig. 7. The information recovery accuracies of the proposed steganography
+method under different attack intensities of nine common and representative
+attacks. (a) JPEG compression. (b) Brightness. (c) Median filter. (d) Gaussian           remaining types of attacks, the performances of these two methods are
+blur. (e) Gaussian noise. (f) Salt and pepper noise. (g) Random crop. (h) Ran-           very close.
+dom drop. (i) Resize and restore.                                                             For the T2I generation mode, the guiding intensity is consistent with
+                                                                                         Gaussian Shading and is set as 7.5. The embedding intensity, truncation
+                                                                                         interval and embedding capacity are the same as those of the I2I genera-
+                                                                                         tion mode. The steps of both the forward noise addition process and the
+                                                                                         backward denoising process are set as 50. For the T2I generation mode,
+                                                                                         the obtain         reaches 0.9999 under ideal condition, which is the best
+                                                                                         among all the comparison methods. The obtained             s under attacks
+                                                                                         such as JPEG compression, Brightness, Gaussian noise, salt and pepper
+                                                                                         noise, and random drop are higher than that of the I2I generation mode.
+                                                                                         When facing median filter and random crop attacks, the obtained          s
+                                                                                         are about 2% lower than that of the I2I generation mode. When facing
+                                                                                         Gaussian blur, resize and restore attacks, the obtained       s of T2I and
+                                                                                         I2I generation modes are similar.
+                                                                                                     The proposed steganography method demonstrates higher security
+Fig. 8. Types of attacks and the corresponding intensities. (a) None. (b) JPEG           and practicality while maintaining similar robustness. Gaussian Shad-
+(Quality Factor = 25). (c) Brightness (Brightness Factor = 6). (d) Median Filter         ing directly performs inversion on the stego-image to recover the secret
+(Kernel Size = 7). (e) Gaussian Blur (Radius = 4). (f) Gaussian Noise (         = 0,     information, whereas the proposed method needs to simultaneously ob-
+          = 0.005). (g) Salt and Pepper Noise (Noise Probability = 0.05). (h) Random     tain the stego-image and deciphering the codebook to recover the secret
+Crop (Ratio = 0.6). (i) Random Drop (Random drop ratio = 0.8). (j) Resize and            information, thereby significantly enhancing security. In addition, Gaus-
+Restore (Resize ratio = 0.25).                                                           sian Shading utilized secret information to generate the initial variable
+                                                                                         of latent space, so it is only applicable to the T2I generation mode. In
+                                                                                         contract, the proposed method is applicable to I2I or T2I generation
+the “None” dimension shown in Fig. 9, it can be seen that under ideal                    modes, making it more widely applicable in practical scenarios.
+condition, the average values of                        of all methods except DwtDct                   In addition, the performance comparison between the proposed
+are close to 1. Under attack conditions, the proposed method con-                        steganography method and two DM-based steganography methods (Ste-
+sistently outperforms DwtDct and DwtDctSvd. The proposed method                          gaDDPM [24] and LDStega [27]) are shown in Table 4. The embedding
+also performs better performances than RivaGAN except for Gaussian                       capacities of StegaDDPM and LDStega are 4096 bits, while the embed-
+noise attack. For Gaussian noise attack, the obtained                    of the pro-     ding capacity of the proposed method is 1024 bits. It can be seen that
+posed method is 0.8324, slightly lower than that of RivaGAN (0.8404).                    StegaDDPM performs poorly when suffering to Gaussian noise and JPEG
+Compared with Stable Signature, the proposed method achieves bet-                        compression attacks. The performances of the proposed method in both
+ter performance when attacked by all types of attacks. Specifically, Sta-                I2I and T2I generation modes are close to LDStega when facing Salt
+ble Signature shows close performance to the proposed method only                        and Pepper noise and JPEG compression attacks. As the intensity of the
+under brightness, random crop, and random drop attacks. However,                         attack increases, the performance of these two methods gradually de-
+under other attack types, its                    is significantly lower than that of     clines.
+the proposed method. Compared with Gaussian Shading, the proposed                               Interestingly, it can be seen from Table 4 that the proposed method
+method shows better performance in resisting geometric attacks. Espe-                    can maintain or even slightly improve the information extraction When
+cially, when attacked by random crop and random drop, the obtained                       facing low-intensity Gaussian noise attack. We believe that the addition
+                      of the proposed method respectively reaches 0.9963 and 0.9933,     of weak Gaussian noise may not significantly change the distribution of
+slightly higher than that of Gaussian Shading (0.9676 and 0.9874). How-                  the reconstructed latent space, and may even make its distribution more
+ever, when attacked by Gaussian blur, Gaussian noise, and salt and pep-                  concentrated, resulting in a constant or slight improvement in the ex-
+per noise, the proposed method is inferior to Gaussian Shading. For the                  traction accuracy. With the intensity of Gaussian noise further increases,
+
+    10
+
+Z. Lin et al.                                                                                                 Knowledge-Based Systems 335 (2026) 115216
+
+                 Table 4
+                 Performance comparison between the proposed steganography method and two DM-based steganography
+                 methods.
+
+                 Attacks                   Intensity   StegaDDPM (0.9148)   LDStega (0.9854)   Our’s
+                                                                                               I2I (0.9931)   T2I (0.9902)
+
+                                           0.04%       0.9122               0.9534             0.9810         0.9742
+
+                 Salt and Pepper Noise     0.07%       0.9117               0.9345             0.9692         0.9614
+                                           0.10%       -                    -                  0.9574         0.9497
+
+                                           0.04%       0.9122               0.9534             0.9931         0.9905
+
+                                           0.05%       -                    -                  0.9931         0.9905
+
+                                           0.07%       0.6066               0.9237             0.9931         0.9905
+                 Gaussian Noise            0.10%       -                    -                  0.9929         0.9904
+
+                                           5.00%       -                    -                  0.7058         0.7424
+
+                                           10.00%      -                    -                  0.6200         0.6506
+
+                                           90          0.5444               0.9824             0.9844         0.9839
+
+                 JPEG compression          70          0.5190               0.9698             0.9777         0.9683
+                                           50          0.5118               0.9478             0.9619         0.9512
+
+
+
+
+
+Table 5                                                                              are almost unable to distinguish the cover image from the stego-image.
+The steganalysis results under different embedding coeffi-                           Their detection success rates range from the lowest of 0.4487 to the
+cients and sampling intervals.                                                       highest of 0.6218. The corresponding average values of          are about
+Case                                        Zhunet     Yenet      Srnet              0.8 (see Table 3). When increases to 0.2, the average detection success
+                                    0.1     0.5449     0.5064     0.5064             rates of these three networks increase to 0.7564, 0.7163, and 0.7276,
+1          0.01     1.5             0.2     0.6218     0.6154     0.6474             respectively. Through experimental testing, the corresponding average
+                                    0.3     0.8397     0.7564     0.8013             values of           of the proposed steganography method also increase to
+                                    0.1     0.5577     0.4744     0.5064             approximately 0.95. When is further increased to 0.3, the average val-
+2          0.5      1.5             0.2     0.7564     0.7244     0.7500             ues of           of the proposed method among these eight sampling inter-
+                                    0.3     0.9167     0.8910     0.9038             vals reach 0.9732, while the average detection success rates of Zhunet,
+                                    0.1     0.5705     0.5705     0.5513             Yenet, and Srnet increase to 0.9231, 0.8798, and 0.8934, respectively.
+3          0.8      1.5             0.2     0.8462     0.7885     0.7821             Therefore, on the premise of not extremely pursuing the information
+                                    0.3     0.9808     0.9359     0.9359             recovery accuracy, the embedding coefficient of the proposed method
+                                    0.1     0.6603     0.5449     0.5385             can be set as 0.2, which can reduce the detection success rate of these
+4          1.1      1.5             0.2     0.8654     0.8269     0.8397             three steganalysis networks. This means that the proposed steganog-
+                                    0.3     0.9936     0.9679     0.9679             raphy method can ensure a certain             while maintaining a certain
+                                    0.1     0.5513     0.4744     0.5192             extent anti-steganalysis ability.
+5          0.5      1.0             0.2     0.6218     0.6090     0.6090                     In addition, we also conducts the steganography analysis compari-
+                                    0.3     0.8269     0.7949     0.7564             son with CRoSS [28]. For the steganography analysis experiment, the
+                                    0.1     0.5513     0.5064     0.5128             secret images and the corresponding generated container images from
+6          0.5      1.4             0.2     0.7244     0.6859     0.6795             the CRoSS are treated as the cover and stego images, respectively. The
+                                    0.3     0.9103     0.8526     0.9103             detection success rates of Zhunet Yenet and Srnet for CRoSS are 0.5705,
+                                    0.1     0.5833     0.4487     0.5513             0.4551, and 0.5513, respectively. For the I2I generation mode of the pro-
+7          0.5      1.8             0.2     0.7821     0.7564     0.7564             posed steganography method , the detection success rates of steganogra-
+                                    0.3     0.9679     0.9295     0.9295             phy analysis networks are 0.6218, 0.5128, and 0.5449 respectively (see
+                                    0.1     0.6218     0.5128     0.5449             Case 8 in Table 5 when      is 0.1). In this case, the embedding capacity
+8          0.8      1.4             0.2     0.8333     0.7244     0.7564             is 1024 bits and the information extraction accuracy rate is 0.834. The
+                                    0.3     0.9487     0.9103     0.9423             average detection success rate of CRoSS is 0.5256, while our method is
+                                                                                     0.5598, with a difference of less than 4%. However, our method can ef-
+the performance of the proposed method experiences a significant de-                 fectively embed secret information in the image. For the T2I generation
+cline. For instance, when the standard deviation increases from 0.10%                mode, the average rate of steganography analysis networks is 0.5491,
+                                                                                     while the information extraction rate reaches 0.9402. This means that
+to 5.00% and then to 10.00%, the average accuracy drops from 0.99                    the proposed steganography method not only achieve a higher accuracy
+to around 0.7 and then to around 0.62, accordingly. This indicates that              rate in the T2I generation mode compared to the I2I generation mode,
+the proposed scheme has limited tolerance to Gaussian noise. Once the                but also possesses stronger resistance to steganalysis.
+threshold is exceeded, it will lead to a sharp decline in performance.
+                                                                                     4.3.4. Ablation study
+4.3.3. Anti-steganalysis ability                                                           In the previous experiments, the numbers of steps for both the for-
+            To evaluate the anti-steganalysis ability of the propose steganogra-     ward noising process and the backward denoising process are set as 100.
+phy method, Yenet [39], Srnet [40], and Zhunet [41] are employed as                  The corresponding experimental results of the proposed steganography
+steganalysis networks. Since the proposed steganography method is be-                method under different numbers of steps are shown in Table 6. It can
+long to coverless steganography. In the experiments, the generated im-               be seen from Table 6 that the average values of             improved with
+ages without steganography are treated as cover images. The dataset is               the increase of number of steps, while the average values of          re-
+split into training set and test set according to the division ratio of 7:3,         mains around 4.9. Specifically, the average values of         exceed 0.99
+and each network is trained and tested accordingly.                                  when the number of steps is greater than or equal to 50. The optimal
+             The steganalysis results under different embedding coefficients and     value is achieved when the number of steps is 100, which is 0.9931. In
+sampling intervals are shown in Table 5. It can be seen that when the                practical applications, in order to improve the efficiency of generating
+embedding ratio coefficient              is 0.1, the three steganalysis networks     images, the number of steps can be set as 50. For the average value of
+
+                                                                      11
+
+    Z. Lin et al.                                                                                                                      Knowledge-Based Systems 335 (2026) 115216
+
+            Table 6                                                                                      Table 8
+            The performance of the proposed steganography method with dif-                               The average values of      of the proposed steganography
+            ferent numbers of steps.                                                                     method on different datasets.
+
+            Number of steps                25        50         75          100                          Dataset                Stego1000               Stego260
+            The average                                                                                  Generation mode        I2I          T2I        I2I        T2I
+            value of                       0.9799    0.9902     0.9929      0.9931                       None                   0.9875       0.9860     0.9931     0.9999
+            The average                                                                                  JPEG50                 0.9571       0.9454     0.9619     0.9512
+            value of
+            (with steganography)            4.928     4.960     4.985       4.853
+            The average                                                                         images), architectures (200 images), cars (200 images), humans (100
+            value of                                                                            images), flowers (100 images), and padang food (100 images). On this
+            (without steganography)         4.231     4.061     3.980       3.985               basis, corresponding prompts are constructed. To ensure the accuracy
+                                                                                                and consistency of the descriptions of the prompts, we first employ large
+            Table 7                                                                             language models such as ChatGPT to generate the initial drafts of the
+            The average values of                         of the proposed steganography         semantic modification prompts in batches, and then carefully check and
+            method with different samplers.                                                     optimized each prompt one by one.
+                     Sampling                                                                   The average values of                       of the proposed steganography method
+                     Methods     DDIM       UniPC      PNDM     DEIS         DPM                on Stego1000 dataset are shown in Table 8. For both I2I and T2I image
+                     None        0.9931    0.9925    0.9931       0.9925     0.9925             generation modes, the average values of               are all over 0.98 and 0.94
+                     JPEG50      0.9619    0.9616    0.9598       0.9616     0.9616             when the proposed steganography method evaluated under “None” and
+                                                                                                “JPEG50” condition, respectively. In addition, for I2I image generation
+                                                                                                mode, the average                  values of the images generated with and with-
+                            , it reaches the optimal value when the number of steps is 100,     out steganography are 4.0821 and 5.2796, respectively. Compared with
+    which is 4.853. In addition, it can be seen from the last row of the table                  the results on Stego260 dataset, the performances only slightly decline,
+    that as the number of steps increases, when the secret information is                       indicating that the proposed method is also effective on larger datasets.
+    not embedded (i.e., without steganography), the corresponding average
+    value of                           shows a downward trend, which is consistent with the     4.4.3. Performance under different diffusion models
+    theory. However, when the secret information is embedded (i.e., with                                       In order to investigate the performance of the proposed steganog-
+    steganography), the corresponding average value of                            is almost     raphy method under different diffusion models, this subsection further
+    unchanged. This is because the proposed method is to post-process the                       conducts experiments under Stable Diffusion XL (SDXL) and Stable Dif-
+    generated noise latent space, which in turn affects the quality of the                      fusion v2.1 3 (SD v2.1). In which, SDXL adopts an independent Refiner
+    stego-images, so that the quality of the generated image is less affected                   model to enhance the quality of the image generated by the Base model.
+    by the number of steps.                                                                     Therefore, SDXL is consisted of two parts: the Base model 4 and the Re-
+                                                                                                finer model 5 The sizes of its generated image and the latent space are
+    4.4. Other performance of the proposed steganography method                                 1024 × 1024 × 3 and 128 × 128 × 4, respectively. Compared with SD v1.5,
+                                                                                                the sizes of the generated image and the corresponding latent space are
+    4.4.1. Performance under different samplers                                                 both increased by 4 times. During the experiment, the sizes of generated
+                          In the previous experiments, the adopted sampler is DDIM sampler.     image and latent space of SD v2.1 are set to be the same as those of SD
+    To verify the performance of the proposed steganography method under                        v1.5. The diffusion model setting of SD v2.1 and Base model of SDXL is
+    different samplers, this subsection further conducts experiments using                      same with SD v1.5. For Refiner model of SDXL, the CFG scale is set as
+    various samplers, including UniPC, PNDM, DEIS, and DPM. In the ex-                          1.0, the strength is set as 0.3, the number of denoising step is set as 20,
+    periment, same parameters with DDIM are kept consistent across all                          and the using prompt is Promopt2, too.
+    samplers, while sampler-specific parameters are set to their default val-                                 Since the Refiner model in SDXL refines the image generated by the
+    ues.                                                                                        Base model and the proposed steganography method is applied to the
+                             Table 7 presents the performance of the proposed steganography     Base model, we investigate the impact of Refiner model in SDXL on the
+    method with different samplers. It can be observed that different sam-                      performance of the proposed steganography method. When the Refiner
+    plers have minimal impact on the performance of the proposed method.                        model is disabled, the average value of                   in I2I generation mode
+    Under the ideal condition, the highest average value of                      is 0.9931,     is 0.9978. When the Refiner model is activated, the average value of
+    while the lowest is 0.9925, with a difference of only 0.0006. Under                                         is 0.7753, indicating a significant decline in performance. This
+    JPEG compression (with the quality factor set to 50) condition, the av-                     is because the refinement of the image generated by the Base model
+    erage value of                           of the proposed steganography method with DDIM     destroys the distribution of the Base model’s latent space, so that part
+    sampler is 0.9619, and the differences across all samplers are negligi-                     of the secret information embedded in the latent space cannot be re-
+    ble. Among the five samplers, the lowest average value of                           can     stored. Therefore, we suggest that when adopting the proposed method
+    be reached 0.9598. These results fully demonstrate that the proposed                        for steganography with the SDXL diffusion model, the Refiner model
+    steganography method can be applied to diffusion models with differ-                        should be disabled.
+    ent samplers.                                                                               Table 9 presents the average values of                           of the proposed
+                                                                                                steganography method under different diffusion models. It can be seen
+    4.4.2. Performance on stego1000 dataset                                                     from Table 9 that the performance differences among different diffusion
+                        To verify the performance of the proposed method on other datasets,     models are not significant. As shown in Table 9, the average values of
+    we collect a total of 1000 benchmark images and generate correspond-
+    ing prompt keys specifically tailored for the coverless image steganogra-                            3 Stable Diffusion v2-1-base Model Card: https://huggingface.co/Manojb/
+    phy, namely Stego1000 2. These images are all from publicly available                       stable-diffusion-2-1-base.
+    datasets [42–47] and can be classified into six categories: animals (300                    4 SD-XL  1.0-base      Model            Card:https://huggingface.co/stabilityai/
+                                                                                                stable-diffusion-xl-base-1.0.
+                                                                                                5 SD-XL  1.0-refiner     Model      Card:    https://huggingface.co/stabilityai/
+2 URL of Stego1000 dataset: https://github.com/ZhuoshengLin/Stego1000                           stable-diffusion-xl-refiner-1.0.
+
+                                                                                 12
+
+Z. Lin et al.                                                                                                  Knowledge-Based Systems 335 (2026) 115216
+
+                 Table 9
+                 The average values of  of the proposed steganography method under different diffusion mod-
+                 els.
+
+                 Diffusion model     SDXL                                     SD v2.1               SD v1.5
+
+                 Parameter size      Base model: 3.5 B Refiner model: 3.1 B   1.29 B                1.07 B
+                 Generation mode     I2I        T2I                           I2I        T2I        I2I        T2I
+                 None                0.9978     0.9935                        0.9954     0.9953     0.9931     0.9999
+                 JPEG50              0.9842     0.9484                        0.9743     0.9550     0.9619     0.9512
+
+
+              for I2I and T2I generation mode are all over 0.99 and 0.94 when                           based steganography methods, the information embedding capacity of
+being evaluated under “None” and “JPEG50” condition, respectively. In                              the proposed method relatively low. However, especially in terms of re-
+addition, as can be seen from the second row of Table 9, the parameter                                sisting weak Gaussian noise attack, the proposed method demonstrates
+size of SD v1.5 and v2.1 are significantly lower than that of SDXL. Over-                           excellent performance. Moreover, even if different samplers and diffu-
+all, the performance of the proposed method under SD v2.1 diffusion                              sion models are used, the proposed method is still effective, demonstrat-
+model is more stable, especially in the case of “JPEG50”. This indicates                         ing its versatility. To ensure anti-steganalysis capability, the proposed
+that the proposed steganography method is not affected by the parame-                              method needs to reduce the accuracy of information extraction to a cer-
+ter size of diffusion model. The above results indicate that the proposed        tain extent.
+scheme is steganography universally applicable under different diffu-                               In the future, we will further develop this method to study the secret
+sion models.                                                                                             information mapping strategy to enhance the information embedding
+                                                                                 capacity, and embedding scheme to strengthen the security.
+5. Discussion
+                                                                                 CRediT authorship contribution statement
+          This paper proposes a symmetric bi-interval truncated Gaussian sam-
+pling strategy for embedding secret information in the latent space of                                       Zhuosheng Lin: Writing – review & editing, Writing – original
+the diffusion model. This effectively avoids the need for retraining or                             draft, Validation, Supervision, Project administration, Investigation,
+fine-tuning of the diffusion model. Compared with StegaDDPM [24],                                   Funding acquisition, Formal analysis, Conceptualization; Jilong Zhang:
+the proposed method in this paper demonstrates stronger anti-attack                                Writing – review & editing, Writing – original draft, Validation, Soft-
+capabilities. Compared with existing DM-based steganography methods                                  ware, Methodology, Investigation, Formal analysis, Data curation; Za-
+such as StegaDDPM [24] and LDStega [27], the proposed steganogra-                                       ofeng Chen: Visualization, Validation, Methodology, Data curation;
+phy method has the characteristic of plug-and-play, and can flexibly             Yue Feng: Validation, Supervision, Investigation.
+empower two types of image generation modes, I2I and T2I, with excel-
+lent scene adaptability.                                                         Data availability
+                However, compared with the two DM-based watermarking methods,
+Stable Signature [21] and Gaussian Shading [26], the proposed method             No data was used for the research described in the article.
+still has a performance gap in resisting non-geometric attacks, especially
+Gaussian Noise and Gaussian Blur. Compared with StegaDDPM [24] and               Declaration of competing interest
+LDStega [27], the secret information embedding capacity of the pro-
+posed method is not large enough. For the generated images with a size                                     The authors declare that they have no known competing financial
+of 512 × 512 × 3, the embedding capacity is 1024 bits. Moreover, the                             interests or personal relationships that could have appeared to influence
+steganalysis results show that the proposed method needs to reduce the           the work reported in this paper.
+accuracy of information extraction to a certain extent while ensuring
+the anti-steganalysis capability.                                                Acknowledgements
+           To address the aforementioned issues, we will design secret infor-
+mation mapping strategy in future research to improve the secret infor-                                 This work was supported by the National Natural Science Foundation
+mation embedding capacity. Meanwhile, we will combine the diffusion              of China under Grant 61901304.
+model to embed the secret information in the transform domain, thereby           References
+enhancing the performance in resisting non-geometric attacks and the
+ability to resist steganalysis.                                                      [1] I.J. Kadhim, P. Premaratne, P.J. Vial, B. Halloran, Comprehensive survey of image
+                                                                                          steganography: techniques, evaluations, and trends in future research, Neurocom-
+6. Conclusions    puting 335 (2019) 299–326. https://doi.org/10.1016/j.neucom.2018.06.075
+                                                                                 [2] X. Liao, Y. Yu, B. Li, Z. Li, Z. Qin, A new payload partition strategy in color image
+                                                                                           steganography, IEEE Trans. Circuits Syst. Video Technol. 30 (3) (2020) 685–696.
+             This paper proposes a plug-and-play steganography method via la-    https://doi.org/10.1109/TCSVT.2019.2896270
+tent space manipulation for I2T and T2I image generation modes. While                   [3] W. Su, J. Ni, X. Hu, J. Fridrich, Image steganography with symmetric embedding
+maintaining high visual quality of the stego-image, high information re-               using gaussian markov random field model, IEEE Trans. Circuits Syst. Video Technol.
+covery accuracy can be achieved. Specifically, the secret information            31 (3) (2021) 1001–1015. https://doi.org/10.1109/TCSVT.2020.3001122
+                                                                                     [4] J. Tao, S. Li, X. Zhang, Z. Wang, Towards robust image steganography, IEEE Trans.
+process of symmetric bi-interval truncated Gaussian distribution sam-                        Circuits Syst. Video Technol. 29 (2) (2019) 594–600. https://doi.org/10.1109/
+pling makes the distribution of the stego-latent space remains close to          TCSVT.2018.2881118
+the standard Gaussian distribution, which effectively enhances the vi-                  [5] S. Gupta, A. Goyal, B. Bhushan, Information hiding using least significant bit
+                                                                                        steganography and cryptography, Int. J. Modern Edu. Comp. Sci. 4 (6) (2012) 27–34.
+sual quality of the stego-image. The information recovery process based             [6] T. Pevný, T. Filler, P. Bas, Using High-Dimensional Image Models to Perform Highly
+on the voting mechanism provides ability to improve the information                    Undetectable Steganography, Springer Berlin Heidelberg, Berlin, Heidelberg, Berlin,
+recovery accuracy. In addition, the dual security mechanism composed             Heidelberg, 2010.
+                                                                                         [7] M.A. Hameed, M. Hassaballah, S. Aly, A.I. Awad, An adaptive image steganogra-
+of stream cipher and a “codebook” effectively ensures the security of                      phy method based on histogram of oriented gradient and PVD-LSB techniques, IEEE
+the proposed method. Experimental results demonstrate that the pro-                             Access 7 (2019) 185189–185204. https://doi.org/10.1109/ACCESS.2019.2960254
+posed method exhibits excellent robustness, particularly outperforming                 [8] L. Perez-Freire, F. Perez-Gonzalez, Spread-Spectrum watermarking security, IEEE
+                                                                                          Trans. Inf. Forens. Secur. 4 (1) (2009) 2–24. https://doi.org/10.1109/TIFS.2008.
+existing methods under geometric attacks. Compared with exiting LDM-             2009603
+
+                                                    13
+
+ Z. Lin et al.    Knowledge-Based Systems 335 (2026) 115216
+
+
+ [9] P.-Y. Po-Yueh, H.-J. Lin, A DWT based approach for image steganography, Int. J.              [27] Y. Peng, Y. Wang, D. Hu, K. Chen, X. Rong, W. Zhang, LDStega: practical and robust
+ Appl. Sci. Eng. 4 (2006) 275–290. https://doi.org/10.6703/IJASE.2006.4(3).275                generative image steganography based on latent diffusion models, in: Proceedings
+      [10] L. Meng, X. Jiang, T. Sun, A review of coverless steganography, Neurocomputing     of the 32nd ACM International Conference on Multimedia, MM ’24, Association for
+ 566 (2024) 126945. https://doi.org/10.1016/j.neucom.2023.126945                              Computing Machinery, 2024, pp. 3001–3009. https://doi.org/10.1145/3664647.
+     [11] X. Duan, H. Song, Coverless information hiding based on Generative Model, 2018,     3681635
+ https://doi.org/10.48550/arXiv.1802.03528                                                       [28] J. Yu, X. Zhang, Y. Xu, J. Zhang, CRoSS: diffusion model makes controllable, robust
+       [12] D. Hu, L. Wang, W. Jiang, S. Zheng, B. Li, A novel image steganography method     and secure image steganography, in: Proceedings of the 37Th International Confer-
+ via deep convolutional generative adversarial networks, IEEE Access 6 (2018)                 ence on Neural Information Processing Systems, NIPS ’23, Curran Associates Inc.,
+ 38303–38314. https://doi.org/10.1109/ACCESS.2018.2852771                                     2023, pp. 80730–80743. https://github.com/yujiwen/CRoSS.
+     [13] F. Peng, G. Chen, M. Long, A robust coverless steganography based on generative              [29] J. Jiang, Z. Wang, X. Zhang, Image-to-image steganography based on multimodal
+ adversarial networks and gradient descent approximation, IEEE Trans. Circ. Syst.             generative model, Sign. Process. 238 (2026) 110106. https://doi.org/10.1016/j.
+ Video Technol. 32 (9) (2022) 5817–5829. https://doi.org/10.1109/TCSVT.2022.                  sigpro.2025.110106
+ 3161419                                                                                           [30] Y. Zhao, T. Pang, C. Du, X. Yang, N.-M. Cheung, M. Lin, A recipe for watermarking
+   [14] M.A. Wani, B. Sultan, S. Ali, M.A. Sofi, Generative Adversarial Networks in Image     diffusion models, 2023, https://doi.org/10.48550/arXiv.2303.10137
+ Steganography, Springer Nature Singapore, Singapore, 2025, pp. 61–74. https://                     [31] R. Min, S. Li, H. Chen, M. Cheng, A watermark-conditioned diffusion model for IP
+ doi.org/10.1007/978-981-96-3498-9_5                                                          protection, in: Computer Vision- ECCV 2024: 18th European Conference, Milan,
+   [15] H. Shi, J. Dong, W. Wang, Y. Qian, X. Zhang, SSGAN: Secure steganography based on     Italy, September 29-October 4, 2024, Proceedings, Part LXIX, Springer-Verlag, 2024,
+ generative adversarial networks, in: Advances in Multimedia Information Processing           pp. 104–120. https://doi.org/10.1007/978-3-031-72890-7_7
+ - PCM 2017, Springer International Publishing, 2018, pp. 534–544. https://doi.org/                [32] Z. Zhou, H. Sun, R. Harit, X. Chen, X. Sun, Coverless image steganography without
+ 10.1007/978-3-319-77380-3_51                                                                 embedding, in: Z. Huang, X. Sun, J. Luo, J. Wang (Eds.), Cloud Computing and
+  [16] Z. Zhou, Y. Su, J. Li, K. Yu, Q.M.J. Wu, Z. Fu, Y. Shi, Secret-to-Image reversible     Security, Springer International Publishing, 2015, pp. 123–132. https://doi.org/10.
+ transformation for generative steganography, IEEE Trans. Depend. Secure Comput.              1007/978-3-319-27051-7_11
+ 20 (5) (2023) 4118–4134. https://doi.org/10.1109/TDSC.2022.3217661                              [33] J. Song, C. Meng, S. Ermon, Denoising diffusion implicit models, 2020, https://doi.
+     [17] X. Liu, Z. Ma, J. Ma, J. Zhang, G. Schaefer, H. Fang, Image disentanglement au-     org/10.48550/arXiv.2010.02502
+ toencoder for steganography without embedding, in: Proceedings of the IEEE/CVF                  [34] D.J. Bernstein, Chacha, a variant of salsa20, in: Workshop Record of SASC, 8, 2008,
+ Conference on Computer Vision and Pattern Recognition, 2022, pp. 2303–2312.                  pp. 3–5.
+     [18] Y. Tan, X. Xiang, J. Qin, Y. Tan, Robust coverless image steganography based on               [35] R. Rombach, A. Blattmann, D. Lorenz, P. Esser, B. Ommer, High-Resolution Im-
+ human pose estimation, Knowl. Based Syst. 296 (2024) 111873. https://doi.org/                age Synthesis with Latent Diffusion Models, 2021, https://doi.org/10.48550/arXiv.
+ 10.1016/j.knosys.2024.111873                                                                 2112.10752
+   [19] Z. Ni, H. Cheng, J. Chen, Y. Xu, F. Chen, M. Wang, Ninet: a new invertible neural           [36] A. Mittal, R. Soundararajan, A.C. Bovik, Making a “completely blind” image qual-
+ network architecture more suitable for deep image hiding, Inform. Process. Manage.           ity analyzer, IEEE Sign. Process Lett. 20 (3) (2013) 209–212. https://github.com/
+ 62 (6) (2025) 104275. https://doi.org/10.1016/j.ipm.2025.104275                              utlive/niqe. https://doi.org/10.1109/LSP.2012.2227726
+         [20] T. Wang, H. Cheng, X. Liu, Y. Xu, F. Chen, M. Wang, J. Chen, Lossless image        [37] I.J. Cox, M.L. Miller, J.A. Bloom, J. Fridrich, T. Kalker, Digital Watermarking and
+ steganography: regard steganography as super-Resolution, Inform. Process. Manage.            Steganography, Morgan Kaufmann, Burlington, Burlington, 2008.
+ 61 (4) (2024) 103719. https://doi.org/10.1016/j.ipm.2024.103719                                     [38] K.A. Zhang, L. Xu, A. Cuesta-Infante, K. Veeramachaneni, Robust Invisible Video
+[21] P. Fernandez, G. Couairon, H. Jégou, M. Douze, T. Furon, The stable signature: root-     Watermarking with Attention, 2019, https://doi.org/10.48550/arXiv.1909.01285
+ ing watermarks in latent diffusion models, in: 2023IEEE/CVF International Confer-           [39] J. Ye, J. Ni, Y. Yi, Deep learning hierarchical representations for image steganalysis,
+ ence on Computer Vision (ICCV), IEEE, 2023, pp. 22409–22420. https://doi.org/                IEEE Trans. Inf. Forensics Secur. 12 (11) (2017) 2545–2557. https://doi.org/10.
+ 10.1109/ICCV51070.2023.02053                                                                 1109/TIFS.2017.2710946
+       [22] C. Xiong, C. Qin, G. Feng, X. Zhang, Flexible and secure watermarking for la-              [40] M. Boroumand, M. Chen, J. Fridrich, Deep residual network for steganalysis of
+ tent diffusion model, in: Proceedings of the 31st ACM International Conference on            digital images, IEEE Trans. Inf. Forens. Secur. 14 (5) (2019) 1181–1193. https:
+ Multimedia, MM ’23, Association for Computing Machinery, 2023, p. 1668-1676.                 //doi.org/10.1109/TIFS.2018.2871749
+ https://doi.org/10.1145/3581783.3612448                                                         [41] R. Zhang, F. Zhu, J. Liu, G. Liu, Depth-Wise separable convolutions and multi-Level
+    [23] Y. Liu, Z. Li, M. Backes, Y. Shen, Y. Zhang, Watermarking Diffusion Model, 2023,     pooling for an efficient spatial CNN-Based steganalysis, IEEE Trans. Inf. Forens. Se-
+ https://doi.org/10.48550/arXiv.2305.12502                                                    cur. 15 (2020) 1138–1150. https://doi.org/10.1109/TIFS.2019.2936913
+     [24] Y. Peng, D. Hu, Y. Wang, K. Chen, G. Pei, W. Zhang, StegaDDPM: generative image                              Image                                                        2022,    [42] S.  Banerjee,  Animal    Dataset  (90  Different  Animals),
+ steganography based on denoising diffusion probabilistic model, in: Proceedings              ([Online]).                              https://www.kaggle.com/datasets/iamsouravbanerjee/
+ of the 31st ACM International Conference on Multimedia, MM ’23, Association for              animal- image-dataset-90-different-animals.
+ Computing Machinery, 2023, pp. 7143–7151. https://doi.org/10.1145/3581783.                                                                                       https://www.kaggle.com/  [43] Dumitrux, Architectural Styles,  2020, ([Online]).
+ 3612514                                                                                      datasets/dumitrux/architectural-styles-dataset.
+ [25] Y. Wen, J. Kirchenbauer, J. Geiping, T. Goldstein, Tree-rings watermarks: invisible              [44] S. Gupta, Flowers Dataset, 2020, ([Online]). https://www.kaggle.com/datasets/
+ fingerprints for diffusion images, in: Proceedings of the 37th International Confer-         imsparsh/flowers-dataset.
+ ence on Neural Information Processing Systems, NIPS ’23, Curran Associates Inc.,                 [45] W. Xia, Y. Yang, J.-H. Xue, B. Wu, TediGAN: text-guided diverse face image genera-
+ 2023, pp. 58047–58063.                                                                       tion and manipulation, in: IEEE Conference on Computer Vision and Pattern Recog-
+                 [26] Z. Yang, K. Zeng, K. Chen, H. Fang, W. Zhang, N. Yu, Gaussian shad-     nition (CVPR), 2021.
+ ing: provable performance-Lossless image watermarking for diffusion mod-                          [46] F.F. Afrinanto, Padang Cuisine (Indonesian Food Image Dataset), 2022, ([Online]).
+ els,  in:  2024 IEEE/CVF Conference on Computer Vision and Pattern                           https://www.kaggle.com/datasets/faldoae/padangfood.
+ Recognition  (CVPR),      2024,  pp.   12162–12171.             https://doi.org/10.1109/         [47] E. Reis, Stanford Cars dataset, 2018, ([Online]). https://www.kaggle.com/datasets/
+ CVPR52733.2024.01156                                                                         eduardo4jesus/stanford-cars-dataset.
+
+
+
+
+
+
+
+
+
+
+ 14

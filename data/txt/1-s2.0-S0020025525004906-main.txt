@@ -1,587 +1,730 @@
-InformationSciences718(2025)122358
+ Information Sciences 718 (2025) 122358
+
 Contents lists available at ScienceDirect
-Information Sciences
-journal homepage: www.elsevier.com/locate/ins
-Diffusion-Stego: Training-free diffusion generative steganography
-via message projection
-Daegyu Kima, Chaehun Shina, Jooyoung Choia, Dahuin Jungb, ,∗,
-Sungroh
-Yoona,c,d, ,∗∗
-aData Science and AI Laboratory, Electrical and Computer Engineering, Seoul National University, Seoul 08826, Republic of Korea
-bSchool of Computer Science and Engineering, Soongsil University, Seoul 06978, Republic of Korea
-cInterdisciplinary Program in Artificial Intelligence, Seoul National University, Seoul 08826, Republic of Korea
-dAIIS, ASRI, INMC, and ISRC, Seoul National University, Seoul 08826, Republic of Korea
+         a                                                                                                                  INEORMATION
+    ee   Seles            Information     Sciences
+    _                     journal homepage: www.elsevier.com/locate/ins
+
+    Diffusion-Stego:      Training-free diffusion    generative                                                         steganography  Chest
+    via  message        projection
+    Daegyu Kim    a,  Chaehun Shina, Jooyoung Choia, Dahuin Jung    b,                                                  ,∗,
+    Sungroh Yoon      a,c,d, ,∗∗
+    a    Data Science and AI Laboratory, Electrical and Computer Engineering, Seoul National University, Seoul 08826, Republic of Korea
+    b    School of Computer Science and Engineering, Soongsil University, Seoul 06978, Republic of Korea
+    c    Interdisciplinary Program in Artificial Intelligence, Seoul National University, Seoul 08826, Republic of Korea
+    d    AIIS, ASRI, INMC, and ISRC, Seoul National University, Seoul 08826, Republic of Korea
+
+
+
 A R T I C L E I N F O A B S T R A C T
+
 Keywords: Generative steganography is the process of hiding secret messages in generated images instead
 Generative steganography of cover images. Existing studies on generative steganography use GAN or Flow models to obtain
 Generative models high hiding message capacity and anti-detection ability over cover images. However, they create
-Diffusionmodels
-relatively unrealistic stego images because of the inherent limitations of generative models. We
-propose Diffusion-Stego, a generative steganography approach based on diffusion models that
-outperform other generative models in image generation. Diffusion-Stego projects secret messages
-into the latent noise of diffusion models and generates stego images with an iterative denoising
-process. Since the naive hiding of secret messages into noise boosts visual degradation and
-decreases extracted message accuracy, we introduce message projection, which hides messages
-into noise space while addressing these issues. We suggest three options for message projection
-to adjust the trade-off between extracted message accuracy, anti-detection ability, and image
-quality. Diffusion-Stego is a training-free approach, so we can apply it to pre-trained diffusion
-models that generate high-quality images, or even large-scale text-to-image models, such as Stable
-diffusion. Diffusion-Stego achieved a high capacity of messages as well as high quality that makes
-it challenging to distinguish from real images in the PNG format.
+Diffusion models relatively unrealistic stego images because of the inherent limitations of generative models. We
+        propose Diffusion-Stego, a generative steganography approach based on diffusion models that
+        outperform other generative models in image generation. Diffusion-Stego projects secret messages
+        into the latent noise of diffusion models and generates stego images with an iterative denoising
+        process. Since the naive hiding of secret messages into noise boosts visual degradation and
+        decreases extracted message accuracy, we introduce message projection, which hides messages
+        into noise space while addressing these issues. We suggest three options for message projection
+        to adjust the trade-off between extracted message accuracy, anti-detection ability, and image
+        quality. Diffusion-Stego is a training-free approach, so we can apply it to pre-trained diffusion
+        models that generate high-quality images, or even large-scale text-to-image models, such as Stable
+        diffusion. Diffusion-Stego achieved a high capacity of messages as well as high quality that makes
+        it challenging to distinguish from real images in the PNG format.
+
+
+
+
+
+
+
 1. Introduction
-Image steganography [1] is the process that aims to hide secret messages in images so that secret messages are not detected or
+
+    Image steganography [1] is the process that aims to hide secret messages in images so that secret messages are not detected or
 exposed by third-party players. Traditional image steganography methods [2] conceal secret messages within natural cover images.
 The sender transmits the cover image containing the secret messages, termed a stego image, to the receiver, who extracts the hidden
 messages from the stego image. In contrast, the third-party players attempt to discriminate the stego images by training steganalyzer
 models [3], which classify over the cover images and stego images.
-* Correspondingauthorat:SchoolofComputerScienceandEngineering,SoongsilUniversity,Seoul06978,RepublicofKorea.
-** Correspondingauthorat:DataScienceandAILaboratory,ElectricalandComputerEngineering,SeoulNationalUniversity,Seoul08826,RepublicofKorea.
-E-mailaddresses:dahuin.jung@ssu.ac.kr(D.Jung),sryoon@snu.ac.kr(S.Yoon).
-https://doi.org/10.1016/j.ins.2025.122358
-Received 9 April 2024; Received in revised form 2 May 2025; Accepted 24 May 2025
-Availableonline29May2025
-0020-0255/©2025ElsevierInc.Allrightsarereserved,includingthosefortextanddatamining,AItraining,andsimilartechnologies.
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-Fig.1.TheoverviewofDiffusion-Stego.(a)GenerativesteganographyprocessofDiffusion-Stego.(b)Theexampleofthreemessageprojectionprocesseswhenmessages
-are‘1001’.
-Generative steganography methods [4] have been proposed to deceive steganalyzer models. These approaches apply deep gen-
-erative models that synthesize stego images from secret messages without using cover images. This makes them less vulnerable to
-steganalyzer models, as there are no cover images on which to train on the steganalyzer. Recent generative steganography studies [5]
-using Generative Adversarial Networks (GAN) [6] or Flow [7] models as a generator have been proposed. In contrast to their anti-
-detection ability and high hiding capacity, they relatively lack image fidelity due to the limitations of the generative models they
-use.
-Therefore, we explore utilizing diffusion-based generative models for steganography. Diffusion models [8] are recently popular
-generative models that generate high-quality images [9] with an iterative sampling process. Recent studies [10] have utilized diffusion
-models and deterministic samplers [11] to generate high quality images.
-We identified two primary challenges in employing diffusion models for steganography. First, diffusion models cannot gener-
-ate images from noise replaced with binary messages, which is the naive approach to hiding messages in the noise. Second, the
-accumulation of errors during the reverse process of the deterministic sampler leads to a drop in the extracted message accuracy.
-In this paper, we propose Diffusion-Stego, a powerful generative steganography approach that addresses these challenges through a
-novel technique called message projection. Message projection modifies noise to the extent that it does not deviate from the distribution
-of random noise while preserving the quality of stego images and ensuring high accuracy in message extraction.
-As illustrated in Fig. 1-(a), Diffusion-Stego hides secret messages in noise using message projection, and generates stego images
-using the deterministic sampler without re-training the diffusion models. Due to the invertible property of the deterministic sampler,
-Diffusion-Stego can generate and extract messages using a single diffusion model, eliminating the need to share additional random
-seeds [12]. This approach allows the sender and receiver to share only a diffusion model and a hiding method. We provide three
-types of message projection, which can be tailored to suit user preferences.
-Diffusion-Stego does not require fine-tuning of pre-trained models or training additional models such as extractors or decoders. By
-using well-trained models, Diffusion-Stego generates high-quality stego images, Frechet inception distance (FID) score [13] of 2.77 on
-FFHQ 64×64 [14] images while hiding 1.0 bits per pixel (bpp) messages. Additionally, using pre-trained diffusion models trained on
-AFHQv2 64×64 [15], Diffusion-Stego achieves hiding 6.0 bpp messages with high extracted message accuracy. Furthermore, we show
-that Diffusion-Stego can be easily applied to text-to-image models, such as Stable diffusion [9], by requiring only secret messages and
-text prompts.
-2. Related work
-2.1. Steganography with deep learning
-Steganography methods employing deep learning techniques have emerged, encompassing various machine learning tasks.
+
+
+         *  Corresponding author at: School of Computer Science and Engineering, Soongsil University, Seoul 06978, Republic of Korea.
+    **      Corresponding author at: Data Science and AI Laboratory, Electrical and Computer Engineering, Seoul National University, Seoul 08826, Republic of Korea.
+            E-mail addresses: dahuin.jung@ssu.ac.kr (D. Jung), sryoon@snu.ac.kr (S. Yoon).
+
+    https://doi.org/10.1016/j.ins.2025.122358
+    Received 9 April 2024; Received in revised form 2 May 2025; Accepted                24 May 2025
+    Available online 29 May 2025
+    0020-0255/© 2025 Elsevier Inc. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+    D. Kim, C. Shin, J. Choi et al.                                                      Information Sciences 718 (2025) 122358
+        Binary                      see    a4}   Binary op                     4   M     Zm
+                                     SF    |     SS                            |       ~ ate
+        Zm                                 a,    Zm                                lola}
+                                 Sender          Receiver                      1   [ola]
+                                              (a)
+
+    Fig. 1. Theoverview ofDiffusion-Stego. (a) Generative steganography process ofDiffusion-Stego. (b) Theexample ofthreemessage projection processes when messages
+    are ‘1001’.
+
+                    Generative steganography methods [4] have been proposed to deceive steganalyzer models. These approaches apply deep gen-
+    erative models that synthesize stego images from secret messages without using cover images. This makes them less vulnerable to
+    steganalyzer models, as there are no cover images on which to train on the steganalyzer. Recent generative steganography studies [5]
+    using Generative Adversarial Networks (GAN) [6] or Flow [7] models as a generator have been proposed. In contrast to their anti-
+    detection ability and high hiding capacity, they relatively lack image fidelity due to the limitations of the generative models they
+    use.
+              Therefore, we explore utilizing diffusion-based generative models for steganography. Diffusion models [8] are recently popular
+    generative models that generate high-quality images [9] with an iterative sampling process. Recent studies [10] have utilized diffusion
+    models and deterministic samplers [11] to generate high quality images.
+                 We identified two primary challenges in employing diffusion models for steganography. First, diffusion models cannot gener-
+    ate images from noise replaced with binary messages, which is the naive approach to hiding messages in the noise. Second, the
+    accumulation of errors during the reverse process of the deterministic sampler leads to a drop in the extracted message accuracy.
+           In this paper, we propose Diffusion-Stego, a powerful generative steganography approach that addresses these challenges through a
+    novel technique called messageprojection. Message projection modifies noise to the extent that it does not deviate from the distribution
+    of random noise while preserving the quality of stego images and ensuring high accuracy in message extraction.
+           As illustrated in Fig. 1-(a), Diffusion-Stego hides secret messages in noise using message projection, and generates stego images
+    using the deterministic sampler without re-training the diffusion models. Due to the invertible property of the deterministic sampler,
+    Diffusion-Stego can generate and extract messages using a single diffusion model, eliminating the need to share additional random
+    seeds [12]. This approach allows the sender and receiver to share only a diffusion model and a hiding method. We provide three
+    types of message projection, which can be tailored to suit user preferences.
+         Diffusion-Stego does not require fine-tuning of pre-trained models or training additional models such as extractors or decoders. By
+    using well-trained models, Diffusion-Stego generates high-quality stego images, Frechet inception distance (FID) score [13] of 2.77 on
+    FFHQ 64×64 [14] images while hiding 1.0 bits per pixel (bpp) messages. Additionally, using pre-trained diffusion models trained on
+    AFHQv2 64×64 [15], Diffusion-Stego achieves hiding 6.0 bpp messages with high extracted message accuracy. Furthermore, we show
+    that Diffusion-Stego can be easily applied to text-to-image models, such as Stable diffusion [9], by requiring only secret messages and
+    text prompts.
+
+    2. Related work
+
+    2.1. Steganography with deep learning
+
+   Steganography methods employing deep learning techniques have emerged, encompassing various machine learning tasks.
 Baluja [16], Zhang et al. [17] and Zhu et al. [18] utilize encoder-decoder architectures to conceal secrets within provided cover
 images using trained models. Other methods [19] employ optimization techniques to manipulate the cover images so that the secret
 message becomes visible when decoding the altered cover images.
-2.2. Generative steganography
-Generative steganography is a method where generative models synthesize images from secret messages without using any cover
-images. In generative steganography, two players, the sender and the receiver, communicate secret messages through generated stego
-images. Unlike traditional steganography methods [1], the sender in generative steganography uses a generator to generate the stego
-image from messages without a cover image. The receiver extracts secret messages from the stego image using an extractor.
-Generative steganography offers several advantages over traditional steganography methods that use cover images. One of the
-main benefits is that it can avoid detection by steganalysis methods because it does not alter existing images, which prevents steganal-
-ysis models from effectively learning identifiable patterns. Further, steganalysis methods that are trained on existing cover images
-cannot detect the presence of hidden data.
-2
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-In generative steganography, both the image quality and the extracted message accuracy are significant. Image quality indicates
-how stego images are photorealistic like real images. The stego images should be visually and statistically similar to the real images
-to deceive the steganalyzer. Additionally, the generator should produce stego images so that the receiver can extract secret messages.
-Early studies of generative steganography hide messages in simple images, such as texture or fingerprint images. Wu and Wang [4]
-and Xu et al. [20] proposed approaches to hide secret messages in texture messages. Li and Zhang [21] proposed the method using
-fingerprint images. These methods embed secrets into the irregular representations of textures or fingerprint patterns. However, these
-approaches generate low-quality and unnatural images, which are prone to being detected by third-party players.
-Steganography approaches using generative models have been proposed to make high-quality and natural stego images. Especially,
-GAN models [6] have been used for generative steganography. Liu et al. [22] and Zhang et al. [23] hide messages in label embedding
-of conditional GANs [24]. The receiver retrieves the hidden messages by classifying the categories of the stego image using a classifier.
-Hu et al. [25], Yu et al. [26] and Wei et al. [5] introduce new extractor models for steganography. These methods jointly train the
-generative model and the extractor, allowing the receiver to use the extractor to decode secret messages from the stego images. Zhou
-et al. [27] and Wei et al. [28] proposed an approach to use invertible Flow [7] to enable high capacity of hidden messages. The
-invertibility of Flow enables the use of the inverted model as the extractor to retrieve embedded messages.
-Additionally, there are unique generative steganography methods that conceal messages within segmentation maps [29], text [30],
-or even 3D rendering images [31].
-2.3. Diffusion models
-Diffusion models [8] generate images through an iterative denoising process from Gaussian noise. The sampling process can be
-viewed as solving the ODE process, with time 𝑡going from 𝑇 to 0, using deterministic samplers [11]. This process is termed probability
-flow ODE [32] and follows below equation:
-1
-d𝐱=[𝐟(𝐱,𝑡)− 𝑔(𝑡)2𝐬 𝜃(𝐱,𝑡)]d𝑡, (1)
-2
-where 𝐟 is drift coefficient, 𝑔is diffusion coefficient and 𝐬 𝜃 is score function trained as neural network. The score function estimates
-∇𝐱log𝑝 𝑡(𝐱), where 𝑝 𝑡(𝐱)is the probability distribution of 𝐱(𝑡).
-Through Equation (1), diffusion models generate the image 𝐱(0) from Gaussian noise 𝐱(𝑇)=𝜎 𝑇 𝐳, where 𝜎 𝑇 is constant of 𝑇
-and 𝐳is standard Gaussian noise, 𝐳∼(0,𝐼). We can establish a bijective function between 𝐳 and image 𝐱(0)using ODE, namely,
-𝐱(0)=𝑓 𝜃(𝐳). The function 𝑓 𝜃 is invertible, we can express another equation 𝐳=𝑓 𝜃 −1(𝐱(0)).
-In the field of generative steganography, several studies have proposed the use of diffusion models to leverage their generation
-ability. GSD [33] trained diffusion models to hide and extract messages using discrete cosine transforms (DCT) [34]. CroSS [35]
-conceals secret images by utilizing text-to-image diffusion models [9], employing image-to-image translation based on different key-
-words. In our method Diffusion-Stego, we utilize diffusion models as both a generator and an extractor of generative steganography.
-Jois et al. [36] introduced approaches to concealing secrets by sharing initialized random seeds and analyzing differences between
-synthesized images and received stego images.
-3. Method
-3.1. Diffusion-Stego
-Settings. We propose Diffusion-Stego, a new generative steganography framework leveraging pre-trained diffusion models. Diffusion-
-Stego can hide 𝑛bits per pixel (bpp) binary messages, 𝐌∈{0,1}𝑛×𝑊×𝐻 in images 𝐗∈ℤ3×𝑊×𝐻 , where 𝑊 and 𝐻 denote the width
-and height of images.
-In Diffusion-Stego, we consider two players, the sender and the receiver. The sender projects the secret binary messages 𝐌into
-Gaussian noise and generates stego images 𝐗 𝑆from the projected noise using a diffusion model. The receiver then extracts the hidden
-noise using the same diffusion model and projects it onto the extracted binary message 𝐌′. We note that the sender and receiver
-should share the same diffusion model and the projection process to use Diffusion-Stego. There are no restrictions on the shared
-diffusion models, so two players can use any pre-trained diffusion models. The process is defined as follows:
-𝐺(𝐌)=𝐗 𝑆 , 𝐺−1(𝐗 𝐒)=𝐌′. (2)
-Wei et al. [28] demonstrated that saving images as float type using TIFF format resulted in higher performance in extracted
-message accuracy than saving as integer type using PNG or JPEG formats. In our research, we mainly use PNG format to save images
-because integer type formats are more widely used than TIFF.
-Procedure. Generative steganography requires two models: 𝐺, which generates images from messages, and 𝐸, which extracts mes-
-sages from images. Previous works have trained two separate models for 𝐺and 𝐸, similar to the 𝑓 𝜃and 𝑓
-𝜃
-−1described in Section 2.3.
-However, both models can be performed by a single diffusion model. Thus, we can use diffusion models as generative steganography,
-provided that message projection projects 𝐌into the same domain as Gaussian noise 𝐳. We use deterministic samplers such as DDIM
-sampler [11] or Heun’s sampler of EDM [10] for the invertible function 𝑓 𝜃.
-3
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-Fig. 2 .Images generated by diffusion models. (a) Normally generated images. (b) Collapsed images hiding 1.0 bpp, mean of 𝐳 𝑚differs from 𝐳. (c) Collapsed images
-hiding 1.0 bpp, variance of 𝐳 𝑚differs from 𝐳. (d) Collapsed images hiding 1.0 bpp using se-S2IRT [27] algorithm (each value of 𝐳 𝑚is not independent).
-In Diffusion-Stego, we edit the Gaussian noise 𝐳with message noise 𝐳 𝑚, where 𝐳 𝑚is the noise hiding 𝐌. The number of channels
-of 𝐳 𝑚to hide messages depends on the quantity of message. When the length of the messages is 𝑛bpp, we use 𝑛channels of 𝐳 𝑚while
-retaining the noise in the unused channels. Message projection 𝑃𝑟is a function that maps 𝐳and 𝐌into 𝐳 𝑚, 𝐳 𝑚=𝑃𝑟(𝐳,𝐌). If 𝑃𝑟is
-invertible, we can generate a stego image 𝐗 𝑆 and extract hidden messages 𝐌′by solving the ODE process, 𝐱 𝑠(0)=𝑓 𝜃(𝑃𝑟(𝐳,𝐌))and
-𝐌′=𝑃𝑟−1(𝑓 𝜃 −1(𝐱 𝑠(0)))while considering 𝐗 𝑆 as 𝐱 𝑠(0), as shown in Fig. 1-(a).
-3.2. Challenging problems of Diffusion-Stego
-This section introduces two challenging problems when using diffusion models for generative steganography.
-Extraction error. In Diffusion-Stego, we utilize the invertible property of the deterministic sampler of diffusion models. As the deter-
-ministic sampler solves the ODE process with a numerical integrator, errors accumulate in both the forward and backward processes
-of the ODE. This can lead to a decrease in the extracted message accuracy, which we term as extraction error. Additionally, in steganog-
-raphy, the sender must save images in integer format PNG to send to the receiver. This discretization during image saving distorts
-the initial value of the ODE, further amplifying the error.
-Image collapse. Diffusion models have learned to map Gaussian noise to images. If the 𝑃𝑟is defined simplistically, the distribution
-of 𝐳 𝑚can differ from that of the Gaussian noise. In this case, image quality may be harmed or even collapsed, as shown in Fig. 2. We
-refer to this issue as image collapse.
-To prevent the image collapse, we need to make the 𝐳 𝑚 distribution similar to that of the Gaussian noise. We identify three
-conditions which 𝐳 𝑚need to satisfy :(1) The mean of 𝐳 𝑚is close to 0: If the mean is higher than 0, the output image becomes white,
-while if it is lower than 0, it becomes dark .(2) The variance of 𝐳 𝑚 is similar to 1: When the variance is too high or too low, the
-output image may not be properly denoised or may be oversimplified .(3) The values of 𝐳 𝑚 are independent: When the values are
-not independent, diffusion models do not work normally. Fig. 2illustrates the results when 𝐳 𝑚 does not meet these conditions.
-A distribution shift from 𝑃𝑟results in a decline in image quality, subsequently diminishing the anti-detection capability of stego
-images. However, employing a naive distribution of 𝐳 𝑚remains susceptible to extraction error. Our identified conditions represent a
-tipping point at which a rapid decline in image quality leads to the image collapse problem. We achieve an optimal trade-off between
-secret message accuracy and image quality by minimizing extraction error before reaching this tipping point.
-3.3. Message projection
-In this section, we describe message projection, the key ingredient for solving both problems, the image collapse and the extraction
-error. We suggest three options for message projection, which are designed depending on which problem to focus on. Examples of
-our message projections are shown in Fig. 1-(b).
-Message to noise (MN). We propose MN projection 𝑃𝑟 𝑁 to solve the image collapse. The projection 𝑃𝑟 𝑁 maps the messages to
-𝐳∼(0,𝐼), so that the distribution of message noise 𝐳 𝑚 is equivalent to that of Gaussian noise.
-To implement the MN projection, we first sample standard Gaussian noise 𝐳. Then, we project 𝐳into 𝐳 𝑚using the following rule:
-change the sign of 𝐳to a positive number where 𝐌is 1, and to a negative number where 𝐌is 0. The equation for the MN method is
-given as follows: 𝐳 𝑚𝑛=(−1)𝐌+1⋅abs(𝐳). The receiver can extract the messages by applying the inverse projection 𝑃𝑟−
-𝑁
-1, which checks
-whether the value of extracted 𝐳 𝑚is greater than 0 or not.
-Since the probability distribution of 𝐳 𝑚is the same as that of Gaussian noise, the generated images 𝑓 𝜃(𝑃𝑟 𝑁(𝐳,𝐌))are challenging
-to distinguish them from normally generated images. However, using the MN projection is vulnerable to the extraction error because
-some values of 𝐳 𝑚 are situated near the decision boundary of 𝑃𝑟− 𝑁 1, which is 0. Therefore, we suggest other projection options to
-improve the extracted message accuracy.
-4
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-Message to binary (MB). The MB projection is designed to solve the aforementioned problem, the extraction error. In the MB projec-
-tion, the receiver identifies the messages by inverse projection 𝑃𝑟−1, the same as that of the MN projection. 𝑃𝑟−1. The MB projection
-𝐵 𝑁
-𝑃𝑟 𝐵 maps the values of 𝐳 𝑚as far as possible from 0, which corresponds to the decision boundary of 𝑃𝑟− 𝐵 1.
-To maximize the minimum distance from the boundary, 𝑃𝑟 𝐵 equals all the values that denote the same messages. To ensure that
-the variance of 𝐳 𝑚becomes 1, 𝑃𝑟 𝐵 set the value of 𝐳 𝑚to 1 where 𝐌is 1 and to -1 where 𝐌is 0. The equation for the MB method is
-as follows: 𝐳 𝑚𝑏=(−1)𝐌+1⋅𝟏.
-Message to centered binary (MC). While the MN projection resolves the image collapse, it performs worse in terms of extracted
-message accuracy than the MB projection. The MB projection well addresses the extraction error. However, the distribution of 𝐳 𝑚
+
+    2.2. Generative steganography
+
+                 Generative steganography is a method where generative models synthesize images from secret messages without using any cover
+    images. In generative steganography, two players, the sender and the receiver, communicate secret messages through generated stego
+    images. Unlike traditional steganography methods [1], the sender in generative steganography uses a generator to generate the stego
+    image from messages without a cover image. The receiver extracts secret messages from the stego image using an extractor.
+                 Generative steganography offers several advantages over traditional steganography methods that use cover images. One of the
+    main benefits is that it can avoid detection by steganalysis methods because it does not alter existing images, which prevents steganal-
+    ysis models from effectively learning identifiable patterns. Further, steganalysis methods that are trained on existing cover images
+    cannot detect the presence of hidden data.
+
+    2
+
+   D. Kim, C. Shin, J. Choi et al.                                                                      Information Sciences 718 (2025) 122358
+
+               In generative steganography, both the image quality and the extracted message accuracy are significant. Image quality indicates
+   how stego images are photorealistic like real images. The stego images should be visually and statistically similar to the real images
+   to deceive the steganalyzer. Additionally, the generator should produce stego images so that the receiver can extract secret messages.
+              Early studies of generative steganography hide messages in simple images, such as texture or fingerprint images. Wu and Wang [4]
+   and Xu et al. [20] proposed approaches to hide secret messages in texture messages. Li and Zhang [21] proposed the method using
+   fingerprint images. These methods embed secrets into the irregular representations of textures or fingerprint patterns. However, these
+   approaches generate low-quality and unnatural images, which are prone to being detected by third-party players.
+                Steganography approaches using generative models have been proposed to make high-quality and natural stego images. Especially,
+   GAN models [6] have been used for generative steganography. Liu et al. [22] and Zhang et al. [23] hide messages in label embedding
+   of conditional GANs [24]. The receiver retrieves the hidden messages by classifying the categories of the stego image using a classifier.
+   Hu et al. [25], Yu et al. [26] and Wei et al. [5] introduce new extractor models for steganography. These methods jointly train the
+   generative model and the extractor, allowing the receiver to use the extractor to decode secret messages from the stego images. Zhou
+   et al.             [27] and Wei et al. [28] proposed an approach to use invertible Flow [7] to enable high capacity of hidden messages. The
+   invertibility of Flow enables the use of the inverted model as the extractor to retrieve embedded messages.
+               Additionally, there are unique generative steganography methods that conceal messages within segmentation maps [29], text [30],
+   or even 3D rendering images [31].
+
+   2.3. Diffusion models
+
+                  Diffusion models [8] generate images through an iterative denoising process from Gaussian noise. The sampling process can be
+   viewed as solving the ODE process, with time going from         to 0, using deterministic samplers [11]. This process is termed probability
+   flow ODE [32] and follows below equation:
+       d     =[(,)− 1       ()    2(,)]d,                                                                                                  (1)
+                    2
+   where     is drift coefficient,    is diffusion coefficient and   is score function trained as neural network. The score function estimates
+   ∇log(), where        () is the probability distribution of     ().
+   Through Equation (1), diffusion models generate the image           (0) from Gaussian noise  (  )=  , where    is constant of
+   and    is standard Gaussian noise,  ∼ (0,). We can establish a bijective function between      and image            (0) using ODE, namely,
+(0) = (). The function is invertible, we can express another equation = −1((0)).
+  In the field of generative steganography, several studies have proposed the use of diffusion models to leverage their generation
+   ability.             GSD [33] trained diffusion models to hide and extract messages using discrete cosine transforms (DCT) [34]. CroSS [35]
+   conceals secret images by utilizing text-to-image diffusion models [9], employing image-to-image translation based on different key-
+   words. In our method Diffusion-Stego, we utilize diffusion models as both a generator and an extractor of generative steganography.
+   Jois et al. [36] introduced approaches to concealing secrets by sharing initialized random seeds and analyzing differences between
+   synthesized images and received stego images.
+
+   3. Method
+
+   3.1. Diffusion-Stego
+
+   Settings.          We propose Diffusion-Stego, a new generative steganography framework leveraging pre-trained diffusion models. Diffusion-
+   Stego can hide bits per pixel (bpp) binary messages,     ∈ {0, 1}×  ×  in images    ∈ ℤ3×    ×  , where    and             denote the width
+   and height of images.
+   In Diffusion-Stego, we consider two players, the sender and the receiver. The sender projects the secret binary messages               into
+   Gaussian noise and generates stego images           from the projected noise using a diffusion model. The receiver then extracts the hidden
+   noise using the same diffusion model and projects it onto the extracted binary message     ′.          We note that the sender and receiver
+   should share the same diffusion model and the projection process to use Diffusion-Stego. There are no restrictions on the shared
+   diffusion models, so two players can use any pre-trained diffusion models. The process is defined as follows:
+
+       ()=     ,            −1()=     ′.                                                                                                   (2)
+                   Wei et al. [28] demonstrated that saving images as float type using TIFF format resulted in higher performance in extracted
+   message accuracy than saving as integer type using PNG or JPEG formats. In our research, we mainly use PNG format to save images
+   because integer type formats are more widely used than TIFF.
+
+   Procedure.  Generative steganography requires two models:         , which generates images from messages, and ,         which extracts mes-
+   sages from images. Previous works have trained two separate models for and ,     similar to the     and −1        described in Section 2.3.
+   However, both models can be performed by a single diffusion model. Thus, we can use diffusion models as generative steganography,
+   provided that message projection projects    into the same domain as Gaussian noise .            We use deterministic samplers such as DDIM
+   sampler [11] or Heun’s sampler of EDM [10] for the invertible function .
+
+                                                                       3
+
+    D. Kim, C. Shin, J. Choi et al.    Information Sciences 718 (2025) 122358
+
+    ;        .        ESE
+ el Says
+
+
+
+
+                           4
+
+                           (a)        (b)                                     (c)
+
+    Fig. 2. Images generated by diffusion models. (a) Normally generated images. (b) Collapsed images hiding 1.0 bpp, mean of differs from . (c) Collapsed images
+hiding 1.0 bpp, variance of differs from . (d) Collapsed images hiding 1.0 bpp using se-S2IRT [27] algorithm (each value of is not independent).
+
+       In Diffusion-Stego, we edit the Gaussian noise z with message noise  , where ,,  is the noise hiding                        .       The number of channels
+    of z,, to hide messages depends on the quantity of message. When the length of the messages is n bpp, we use                                            while n channels of
+    retaining the noise in the unused channels. Message projection Pr is a function that maps z and M into                           , =            (,). If Pr is
+    invertible, we can generate a stego image X. and extract hidden messages     ′ by solving the ODE process,                                          ((,)) and (0) =
+       ′ = −1(−1    ((0))) while considering Xs as    (0), as shown in Fig. 1-(a).
+
+    3.2. Challenging problems ofDiffusion-Stego
+
+        This section introduces two challenging problems when using diffusion models for generative steganography.
+
+    Extraction error.                      In Diffusion-Stego, we utilize the invertible property of the deterministic sampler of diffusion models. As the deter-
+    ministic sampler solves the ODE process with a numerical integrator, errors accumulate in both the forward and backward processes
+    of the ODE. This can lead to a decrease in the extracted message accuracy, which we term as extraction error. Additionally, in steganog-
+    raphy, the sender must save images in integer format PNG to send to the receiver. This discretization during image saving distorts
+    the initial value of the ODE, further amplifying the error.
+
+    Image collapse.                          Diffusion models have learned to map Gaussian noise to images. If the Pr is defined simplistically, the distribution
+    of z,,                        can differ from that of the Gaussian noise. In this case, image quality may be harmed or even collapsed, as shown in Fig. 2. We
+    refer to this issue as image collapse.
+        To prevent the image collapse, we need to make the     z,, distribution similar to that of the Gaussian                      noise.     We identify three
+    conditions which   z,, need to satisfy: (1) The mean of                          is close to 0: If the mean is higher than 0, the output image becomes white,
+    while if it is lower than 0, it becomes dark. (2) The variance of     z,,                      is similar to 1: When the variance is too high or too low, the
+    output image may not be properly denoised or may be oversimplified. (3) The values of z,,                                are independent: When the values are
+not independent, diffusion models do not work normally. Fig. 2 illustrates the results when z,, does not meet these conditions.
+   A distribution shift from Pr results in a decline in image quality, subsequently diminishing the anti-detection capability of stego
+    images. However, employing a naive distribution of  z,,                        remains susceptible to extraction error. Our identified conditions represent a
+    tipping point at which a rapid decline in image quality leads to the image collapse problem. We achieve an optimal trade-off between
+    secret message accuracy and image quality by minimizing extraction error before reaching this tipping point.
+
+    3.3. Message projection
+
+                             In this section, we describe message projection, the key ingredient for solving both problems, the image collapse and the extraction
+    error. We suggest three options for message projection, which are designed depending on which problem to focus on. Examples of
+    our message projections are shown in Fig. 1-(b).
+
+    Message to noise (MN). We propose MN projection Pry                            to solve the image collapse. The projection  Pry          maps the messages to
+  ∼ (0,), so that the distribution of message noise z,, is equivalent to that of Gaussian noise.
+        To implement the MN projection, we first sample standard Gaussian noise    . Then, we project z                   into  z,,     using the following rule:
+    change the sign of z                              to a positive number where M is 1, and to a negative number where M is 0. The equation for the MN method is
+    given as follows:  = (−1)+1 ⋅ abs(). The receiver can extract the messages by applying the inverse projection                          −1,       which checks
+    whether the value of extracted z,, is greater than 0 or not.
+        Since the probability distribution of  is the same as that of Gaussian noise, the generated images                      (            (,)) are challenging
+    to distinguish them from normally generated images. However, using the MN projection is vulnerable to the extraction error because
+    some values of     z,, are situated near the decision boundary of     −1,                       which is 0. Therefore, we suggest other projection options to
+    improve the extracted message accuracy.
+
+                                                                          4
+
+D. Kim, C. Shin, J. Choi et al.                                                                             Information Sciences 718 (2025) 122358
+
+Message to binary (MB).                 The MB projection is designed to solve the aforementioned problem, the extraction error. In the MB projec-
+tion, the receiver identifies the messages by inverse projection     −1    , the same as that of the MN projection.  −1    .     The MB projection
+ maps the values of as far as possible from 0, which corresponds to the decision boundary of −1.
+     To maximize the minimum distance from the boundary,                       equals all the values that denote the same messages. To ensure that
+the variance of         becomes 1,              set the value of  to 1 where      is1 and to -1 where      is 0. The equation for the MB method is
+as follows:     =    (−1)+1 ⋅          .
+
+Message to  centered binary (MC).               While the MN projection resolves the image collapse, it performs       worse in terms of extracted
+message accuracy than the MB projection. The MB projection well addresses the extraction error. However, the distribution of
 deviates from that of Gaussian noise, which causes a slight degradation in image quality. Therefore, we suggest a compromise between
 the two projections, called the MC projection.
-Similarly to the MB projection, the MC projection 𝑃𝑟 𝐶 projects the values that denote the same messages into coherent values.
-Notably, the probability distribution of the message is set as 𝐌, 𝑝(𝐌=1)=𝑝(𝐌=0)=1∕2. Since the √mode of √the Gaussian noise is
-0, we set the value of 𝐳 𝑚to 0, where 𝐌is 0. When 𝐌is 1, we randomly map the value of 𝐳 𝑚to either 2or − 2, so that the mean
-and variance of 𝐳 𝑚,
-√ √
-𝜇 𝐳𝑚 =𝑝
-√
-(𝐌=0)⋅0+
-√
-𝑝(𝐌=1)⋅( 2∕2+ −2∕2)
-=( 2∕4)+(− 2∕4) (3)
-=0,
-√ √
-𝜎2
-𝐳𝑚
-=𝑝
-√
-(𝐌=1)⋅((
-√
-2−𝜇
-𝐳𝑚
-)2∕2+(− 2−𝜇
-𝐳𝑚
-)2∕2)
-=( 2)2∕4+( −2)2∕4 (4)
-=1
-√ √
-are equal to those of Gaussian noi √ se. Inverse projection 𝑃𝑟− 𝐶 1 checks the values of 𝐳 𝑚 are close to 2, − 2, or 0. The equation for
-the MC method is given by: 𝐳 𝑚𝑐= 2⋅sign(𝐳)⋅𝐌.
-The MC projection performs higher extracted message accuracy than the MN projection and better sample quality than the MB
+     Similarly to the MB projection, the MC projection                     projects the values that denote the same messages into coherent values.
+Notably, the probability distribution of the message is set as    , (     = 1) =     (         = 0) = 1∕2. Since the mode of the Gaussian noise is
+                                                         √     √
+0, we set the value of             to 0, where       is 0. When   is 1, we randomly map the value of   to either 2 or −        2, so that the mean
+and variance of         ,
+                                                 √       √
+                = (  = 0) ⋅ 0+         ( = 1) ⋅ (    2∕2 +     −2∕2)
+                =(√          (−√
+                     2∕4) +         2∕4)                                                                                                       (3)
+                =0,                ((√                 (−√
+       2    = (         = 1) ⋅     (√2−         )2∕2 +     2−     ) 2∕2)
+            =(√
+                     2) 2∕4    +     −2) 2∕4                                                                                                   (4)
+                 =1
+                                                         √     √
+are equal to those of Gaussian noise. Inverse projection     −1     checks the values of are close to     2, −           2, or 0. The equation for
+                                             √
+the MC method is given by:               =       2 ⋅sign() ⋅    .
+                         The MC projection performs higher extracted message accuracy than the MN projection and better sample quality than the MB
 projection, which will be demonstrated in Section 4.
-3.4. Trick of hiding large messages
-Generally, input noise for diffusion models consists of 3 channels. When applying the projections referred to in Section 3.3, the
+
+3.4.   Trick ofhiding large messages
+
+                 Generally, input noise for diffusion models consists of 3 channels. When applying the projections referred to in Section 3.3, the
 maximum capacity of secret messages is 3.0 bpp. In order to conceal more messages than 3.0 bpp, we should hide more than 1.0 bpp
 messages in a single channel.
-We hide multiple bits following MB, which we call multi-bit projection. Two-bit messages consist of four cases: 00, 01, 10, and
-11. We set four values and keep them as far away from each other as possible while maintaining the mean and variance of 𝐳 𝑚. We
-set the distance between each value as 𝑑. To ensure th √ at the mean of 𝐳 𝑚, 𝜇 𝐳𝑚 remains 0, e √ ach valu √ e is as √ signed as √ −3 2 𝑑,−1 2 𝑑,1 2 𝑑, and
-3
-2
-𝑑. The variance of 𝐳 𝑚, 𝑉 𝐳𝑚 =5𝑑2, leading to 𝑑=1∕ 5. So we define the value as −3∕ 5,−1∕ 5,3∕ 5, or 1 5, where 𝐌is 00,
-01, 10, or 11. We can hide 6.0 bpp messages by hiding 2 bits in each channel and more messages by applying this projection. The
+                   We hide multiple bits following MB, which we call multi-bit projection. Two-bit messages consist of four cases: 00, 01, 10, and
+11. We set four values and keep them as far away from each other as possible while maintaining the mean and variance of                      .  We
+set the distance between each value as               . To ensure that the mean of   ,  remains 0, each value is assigned as −3  ,−1 ,  1   ,   and
+                                                         1∕√        −3∕√
+                                                                                                      5,−1∕√ 3∕√     √       2  2      2
+32   .    The variance of      ,               =52, leading to  =   5. So we define the value as       5,     5, or 1     5, where          is 00,
+01,                    10, or 11. We can hide 6.0 bpp messages by hiding 2 bits in each channel and more messages by applying this projection. The
 algorithm of hiding large bpp trick can be defined as follows:
-⎧
-⎪−√3 if 𝐌(2𝑖,2𝑖+1)=00,
-⎪
-⎪−√1
-5
-if 𝐌(2𝑖,2𝑖+1)=01,
-𝐳
-hl
-(𝑖)=⎨
-⎪+√3
-5
-if 𝐌(2𝑖,2𝑖+1)=11,
-(5)
-⎪
-⎪+√1
-5
-if 𝐌(2𝑖,2𝑖+1)=10.
-⎩ 5
-When embedding a higher number of bits, we select 2𝑛 distinct values and set the spacing between consecutive values to 𝑑,
+
+                     −√  5         if    (2,2   + 1) = 00,
+       hl()=         −√  5         if    (2,2   + 1) = 01,                                                                                     (5)
+                     +√  5         if    (2,2   + 1) = 11,
+             ⎩       +√            if    (2,2   + 1) = 10.
+                         5
+
+     When embedding a higher number of bits, we select 2     distinct     values and set the spacing between consecutive values to               ,
 following the same approach as in the 2-bit case.
+
 4. Experiments
-Datasets and pre-trained models. We consider three commonly used image datasets for generative models: CIFAR-10 [37], FFHQ
+
+Datasets and pre-trained models.                         We consider three commonly used image datasets for generative models: CIFAR-10 [37], FFHQ
 64×64 [14] and AFHQv2 64×64 [15]. Several previous works provide pre-trained models trained on these datasets. In our experi-
 ments, we used pre-trained models and deterministic Heun’s sampler of EDM [10]. For the FFHQ 64×64 and AFHQv2 64×64 datasets,
-we processed 𝑓 𝜃 and 𝑓 𝜃 −1 with 40 inference steps, while for the CIFAR-10 dataset, we used 18 inference steps. We conducted our
+we processed         and     −1              with 40 inference steps, while for the CIFAR-10 dataset, we used 18 inference steps. We conducted our
 experiments using 4 Nvidia Titan Xp GPUs.
-5
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-Metrics. We evaluated the extracted message accuracy, anti-detection ability, and image quality of our methods.
-The accuracy (Acc) measures the accuracy of the extracted message, which may be distorted through the steganography process
-𝑓 𝜃 and 𝑓 𝜃 −1. We calculate Acc as follows: Acc =1−(𝐌⊕𝐌′)∕len(𝐌), where 𝐌is the original binary messages, 𝐌′ is the extracted
-binary messages through the steganography process, ⊕is XOR operator, and len(𝐌)is length of the messages.
-The detection error (Pe) and the detection rate (DR) are indicators of the performance of classifier models. First, Pe is defined
-as follows: Pe =min𝑃𝐹𝐴 1
-2
-(𝑃 𝐹𝐴+𝑃 𝑀𝐷), where 𝑃 𝐹𝐴 and 𝑃 𝑀𝐷 are the false-alarm and miss-detection error rates. A Pe value of 0.5
+
+                                                         5
+
+D. Kim, C. Shin, J. Choi et al.                                                                    Information Sciences 718 (2025) 122358
+
+Metrics.  We evaluated the extracted message accuracy, anti-detection ability, and image quality of our methods.
+              The accuracy (Acc) measures the accuracy of the extracted message, which may be distorted through the steganography process
+and     −1. We calculate Acc as follows: Acc =1−(     ⊕ ′)∕len(), where     is the original binary messages,    ′        is the extracted
+binary messages through the steganography process, ⊕ is XOR operator, and len() is length of the messages.
+        The detection error (Pe) and the detection rate (DR) are indicators of the performance of classifier models. First, Pe is defined
+as follows: Pe = min               12( + ), where     and           are the false-alarm and miss-detection error rates. A Pe value of 0.5
 means that the classifier cannot distinguish two classes completely.
-Second, DR measures detection accuracy, representing the percentage of correctly classified cover and stego images. A DR of 100%
+         Second, DR measures detection accuracy, representing the percentage of correctly classified cover and stego images. A DR of 100%
 indicates that the steganalyzer correctly identifies all images.
-We use Xu-Net [3] models to evaluate Pe of steganalyzer models and SiaStegNet [26] models to appraise DR to assess the anti-
+             We use Xu-Net [3] models to evaluate Pe of steganalyzer models and SiaStegNet [26] models to appraise DR to assess the anti-
 detection ability of our method.
-Frechet inception distance (FID) score [13] is a metric to assess image quality. FID measures the similarity between the feature
+         Frechet inception distance (FID) score [13] is a metric to assess image quality. FID measures the similarity between the feature
 distributions of the generated images and those of the training dataset utilizing a pre-trained image classifier model. A lower FID
 score indicates higher image quality, suggesting that the feature distribution of generated images closely resembles that of the training
 set. We evaluated the FID scores between generated stego images and images in the training dataset for each pre-trained generative
 model.
-Bits per pixel (bpp) is a unit for the quantity of messages hidden in the images. We calculate bpp as follows: len(𝐌)∕(𝑊 ×𝐻),
-where 𝑊 and 𝐻 are width and height of the image.
-In our experiments, we sampled 6,000 stego images from each model to calculate the accuracy. We divided the stego images into
+Bits per pixel (bpp) is a unit for the quantity of messages hidden in the images. We calculate bpp as follows: len()∕( ×               ),
+where     and   are width and height of the image.
+            In our experiments, we sampled 6,000 stego images from each model to calculate the accuracy. We divided the stego images into
 5,000 training sets and 1,000 test sets to train and evaluate steganalyzer models. We trained Xu-Net and SiaStegNet on 5,000 stego
 images and 5,000 real images and test on 1,000 stego images and 1,000 real images for each steganography model, following [27].
 We sampled 50,000 stego images that hide random messages to calculate FID scores.
-Steganalyzer settings. As generative steganography models do not have cover images, third-party players cannot train their stegan-
+
+Steganalyzer settings.        As generative steganography models do not have cover images, third-party players cannot train their stegan-
 alyzer models. Therefore, we utilized real images as a substitute for cover images, assuming that third-party players would adopt a
 strict strategy in their steganalysis.
-Baseline. We selected three baselines for generative steganography methods based on other generative models, GAN and Flow,
+
+Baseline. We selected three baselines for generative steganography                methods based on other generative models, GAN and Flow,
 which can hide messages above 1.0 bpp, Generative Steganography Network (GSN) [5], Secret to Image Reversible Transformation
 (S2IRT) [27], and Generative Steganographic Flow (GSF) [28].
-GSN is a GAN-based [6] method that consists of four models: generator, discriminator, steganalyzer and extractor. In our experi-
+         GSN is a GAN-based [6] method that consists of four models: generator, discriminator, steganalyzer and extractor. In our experi-
 ments, we trained each GSN model from scratch with different payload settings.
-S2IRT is a generative steganography method that applies Glow [7] models. We trained Glow and used Separate Encoder based
-S2IRT (SE-S2IRT) scheme. The SE-S2IRT scheme splits random values into 𝐾 clusters and assigns each message to the corresponding
-cluster based on the order of the values. Increasing 𝐾leads to a higher message capacity but lower accuracy. In our experiments, we
-chose a low value of 𝐾 to optimize the extracted message accuracy.
-GSF is flow-based [7] generative steganography method. In the GSF process, the initial noise is extracted from the cover image
-and then refined to generate a high-quality image while embedding the secret message into the floating-point representation of
+                 S2IRT is a generative steganography method that applies Glow [7] models. We trained Glow and used Separate Encoder based
+S2IRT (SE-S2IRT) scheme. The SE-S2IRT scheme splits random values into             clusters and assigns each message to the corresponding
+cluster based on the order of the values. Increasing        leads to a higher message capacity but lower accuracy. In our experiments, we
+chose a low value of     to optimize the extracted message accuracy.
+           GSF is flow-based [7] generative steganography method. In the GSF process, the initial noise is extracted from the cover image
+and then refined to generate a high-quality image while            embedding the secret message into the floating-point representation of
 the refined noise. We re-implemented GSF following the method described in its paper. In our re-implementation, we found that
 embedding secrets in the floating-point representation resulted in higher-quality image synthesis. Specifically, we utilized the 22nd,
-21st and 20th bits to hide binary messages, achieving increased embedding capacities of 1.0, 2.0, and 3.0 bpp, respectively, in
+21st and 20th bits to hide           binary messages, achieving increased embedding capacities of 1.0, 2.0, and 3.0 bpp, respectively, in
 accordance with the original method. Embedding binary messages in the sign bit (1st bit) resulted in a decline in image quality.
 We further compare our message projection methods with those of other diffusion-based generative steganography methods.
-GSD [33] conceal secret messages within Gaussian noise using DCT, training their steganography models StegoDiffusion to
+GSD [33] conceal secret messages within Gaussian noise using DCT, training their steganography                   models StegoDiffusion to
 enhance both accuracy and detection resistance in their synthesized images, which include both message-free and stego images. In
 our experimental setup, we utilized EDM models and Heun’s sampler, consistent with the settings used in Diffusion-Stego, and employ
 the algorithm from GSD.
-Chen et al. [38] propose distribution-preserving methods known as message mapping. In the approach, they conceal high bpp
+                Chen et al. [38] propose distribution-preserving methods known as message mapping. In the approach, they conceal high bpp
 messages within the distribution of the Gaussian noise, akin to our MN method.
+
 4.1. Comparison with other generative steganography
-We compared Diffusion-Stego with two high-capacity generative steganography models, GSN, S2IR, and GSF, which are trained
+
+                We compared Diffusion-Stego with two high-capacity generative steganography models, GSN, S2IR, and GSF, which are trained
 on the FFHQ 64×64 dataset. The comparison is performed using the MB projection in three payload settings: 1.0 bpp, 2.0 bpp, and
 3.0 bpp.
-The results are shown in Table 1and the samples are provided in Fig. 3. The results presented in Table 1show that Diffusion-Stego
+      The results are shown in Table 1 and the samples are provided in Fig. 3. The results presented in Table 1 show that Diffusion-Stego
 outperforms the other baseline models in terms of anti-detection ability and image quality. S2IRT shows higher accuracy than the
 other two models when the message capacity of stego images is 1.0 bpp. However, when the message capacity is higher than 1.0 bpp,
 Diffusion-Stego showed higher accuracy than S2IRT. Although S2IRT achieves high accuracy (99.94% at 1.0 bpp) when the number
-of the clusters 𝐾 is 2, its message capacity is limited to 1.5 bpp. To hide 2.0 bpp messages, 𝐾 should be at least 3, which decreases
+of the clusters is 2, its message capacity is limited to 1.5 bpp. To hide 2.0 bpp messages,         should be at least 3, which decreases
+
 6
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-Table1
-Comparison of extracted message accuracy (Acc, %), anti-detection ability (Pe, DR), and image quality (FID) with baseline methods on FFHQ 64×64
-dataset.
-Method 1.0bpp 2.0bpp 3.0bpp
-Acc ↑ Pe ↑ FID ↓ DR ↓ Acc ↑ Pe ↑ FID ↓ DR ↓ Acc ↑ Pe ↑ FID ↓ DR ↓
-GSN†[5] 97.15 0.183 13.4 98.12 79.62 0.022 24.8 99.85 72.74 0.049 30.4 99.95
-S2IRT†[27] 99.94 0.003 72.6 99.95 97.79 0.002 78.2 100.00 97.13 0.003 67.8 100.00
-GSF†[28] 77.64 0.034 9.19 99.90 72.70 0.019 10.9 99.90 68.41 0.028 11.3 99.90
-Diffusion-Stego(MB) 98.12 0.427 2.77 71.97 98.19 0.361 3.30 89.34 98.76 0.310 4.30 98.91
-†: our re-implementation.
-Fig. 3 .FFHQ 64×64 and AFHQv2 64×64 stego images hiding 1.0 bpp messages. (a) GSN [5], (b) S2IRT [27], (c) GSF [28] (d) Diffusion-Stego with MB method.
-Diffusion-Stego is superior to the baseline methods in sample quality. (f) MN method, (g) MB method, (h) MC method. The AFHQv2 64×64 samples are synthesized
-usingDiffusion-Stego.
+
+    D. Kim, C. Shin, J. Choi et al.                                                                                                      Information Sciences 718 (2025) 122358
+
+    Table 1
+    Comparison of extracted message accuracy (Acc, %), anti-detection ability (Pe, DR), and image quality (FID) with baseline methods on FFHQ 64×64
+    dataset.
+
+    Method                             1.0 bpp                                      2.0 bpp                                        3.0 bpp
+                                       Acc ↑         Pe ↑      FID ↓     DR ↓       Acc ↑         Pe ↑      FID ↓     DR ↓         Acc ↑         Pe ↑      FID ↓     DR ↓
+    GSN† [5]                           97    .15     0.183     13.4      98 .12     79    .62     0.022     24.8      99   .85     72    .74     0.049     30.4      99.95
+    S2IRT† [27]                        99    .94     0.003     72.6      99 .95     97    .79     0.002     78.2      100.00       97    .13     0.003     67.8      100.00
+    GSF† [28]                          77    .64     0.034     9.19      99 .90     72    .70     0.019     10.9      99   .90     68    .41     0.028     11.3      99.90
+
+    Diffusion-Stego (MB)               98    .12     0.427     2.77      71 .97     98    .19     0.361     3.30      89   .34     98    .76     0.310     4.30      98.91
+    †: our re-implementation.
+
+
+
+                                                                                                                                     4
+
+                                         ;                                                        z
+
+                                                                                                                                   é
+                                                                 bs                                                                Wy
+
+
+
+  (a)  (b)  (c)  (d)
+
+  .  Â«4
+
+  bas:
+  A
+  ae
+
+  ie,  |
+
+
+                                                                                                  ¥
+
+        (e)                                                                           (f)
+
+    Fig. 3. FFHQ 64×64 and AFHQv2 64×64 stego images hiding 1.0 bpp messages. (a) GSN [5], (b) S2IRT [27], (c) GSF [28] (d) Diffusion-Stego with MB method.
+    Diffusion-Stego is superior to the baseline methods in sample quality. (f) MN method, (g) MB method, (h) MC method. The AFHQv2 64×64 samples are synthesized
+    using Diffusion-Stego.
+
+
 the extracted message accuracy. GSN shows competitive accuracy in the payload setting of 1.0 bpp, but it decreases rapidly as the
 payload increases. GSF achieves higher image quality than other baselines, except ours, but exhibits lower accuracy.
+
 4.2. Comparison with diffusion-based generative steganography method
-We compared the performance of our message projection options and DCT algorithm from GSD [33] in our experiments using the
-FFHQ and AFHQv2 datasets. The results of our comparison are presented in Table 2and the samples are shown in Fig. 3. Using the
+
+   We compared the performance of our message projection options and DCT algorithm from GSD [33] in our experiments using the
+FFHQ and AFHQv2 datasets. The results of our comparison are presented in Table 2 and the samples are shown in Fig. 3. Using the
 MB projection outperforms the other two projections in Acc. When hiding small messages with payloads of 1.0 bpp, the Pe, DR, and
 FID scores of each projection are similar.
-However, when hiding large messages, such as with payloads of 3.0 bpp, the anti-detection ability and image quality of using the
+   However, when hiding large messages, such as with payloads of 3.0 bpp, the anti-detection ability and image quality of using the
 MB projection decreases rapidly compared to using the MN projection. In the FFHQ dataset, the MC projection shows compromised
 results of Acc, Pe, DR and FID between the MN projection and the MC projection as the payload of messages increases.
-As shown in Table 2, the GSD algorithm [33] demonstrates high accuracy yet low image quality with payloads of 1.0 bpp. While
+   As shown in Table 2, the GSD algorithm [33] demonstrates high accuracy yet low image quality with payloads of 1.0 bpp. While
 image quality and detection of GSD remain stable, accuracy decreases as the amount of the message increases. In contrast, our message
 projection methods maintain or slightly enhance accuracy while reducing image quality and enhancing anti-detection capabilities.
 Various methods for projecting messages into random noise can be integrated into our proposed framework, Diffusion-Stego, allowing
 users to select different methods based on their specific settings.
-7
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-Table2
-Ablation study results of three projection options and an algorithm suggested in Wei at al. [33] on FFHQ 64×64 and AFHQv2 64×64 datasets. The
-originalEDMmodelshaveFIDscoresof2.17onAFHQv2and2.39onFFHQ.
-Datasets Projections 1.0bpp 2.0bpp 3.0bpp
-Acc ↑ Pe ↑ FID ↓ DR ↓ Acc ↑ Pe ↑ FID ↓ DR ↓ Acc ↑ Pe ↑ FID ↓ DR ↓
-GSD[33] 99.93 0.365 2.80 72.12 98.77 0.361 2.85 72.02 96.88 0.367 2.89 76.29
-AFHQv2 MN 87.32 0.399 2.14 62.45 85.68 0.390 2.20 59.97 86.64 0.403 2.13 61.71
-MB 98.03 0.396 2.21 75.15 98.57 0.388 2.35 92.26 99.19 0.376 2.46 98.26
-MC 92.65 0.407 2.22 63.29 91.00 0.404 2.26 76.09 93.40 0.405 2.26 83.78
-GSD[33] 99.78 0.394 2.96 69.44 98.76 0.393 3.24 70.19 97.61 0.392 3.42 69.84
-FFHQ MN 88.00 0.422 2.41 61.16 86.75 0.433 2.42 61.16 87.06 0.427 2.45 61.11
-MB 98.12 0.427 2.77 71.97 98.19 0.361 3.30 89.34 98.76 0.310 4.30 98.91
-MC 93.17 0.445 2.58 61.51 91.97 0.414 2.75 66.32 93.09 0.409 3.11 81.45
-Table3
-Resultsofvariousmessagepayloads,1.0to6.0bpp.TheoriginalEDMmodelshaveFIDscoresof2.17
-onAFHQv2,2.39onFFHQ,andFIDscoresof1.97onCIFAR-10.
-Datasets metric 1.0 2.0 3.0 4.0 5.0 6.0 6.0∗[38]
-Acc ↑ 98.03 98.57 99.19 96.39 93.15 91.93 77.72
-AFHQv2 64×64 Pe ↑ 0.396 0.388 0.376 0.364 0.390 0.394 0.399
-FID ↓ 2.21 2.35 2.46 2.42 2.35 2.34 2.33
-Acc ↑ 98.12 98.19 98.76 95.57 92.38 91.12 77.99
-FFHQ 64×64 Pe ↑ 0.427 0.361 0.310 0.334 0.345 0.385 0.425
-FID ↓ 2.77 3.30 4.30 3.90 3.67 3.37 2.41
-Acc ↑ 95.38 95.07 95.19 89.93 86.43 84.83 75.31
-CIFAR-10 Pe ↑ 0.434 0.460 0.434 0.417 0.446 0.441 0.466
-FID ↓ 2.09 2.30 2.66 2.48 2.37 2.31 2.01
-∗: our re-implementation of message mapping [38], which conceals 6 bpp messages.
-4.3. Performance of hiding various bpp messages
-We evaluated Diffusion-Stego on various payload settings, ranging from 1.0 bpp to 6.0 bpp for each dataset. In payloads from 1.0
+
+        7
+
+    D. Kim, C. Shin, J. Choi et al.                                                                                  Information Sciences 718 (2025) 122358
+
+    Table 2
+        Ablation study results of three projection options and an algorithm suggested in Wei at al. [33] on FFHQ 64×64 and AFHQv2 64×64 datasets. The
+    original EDM models have FID scores of 2.17 on AFHQv2 and 2.39 on FFHQ.
+
+    Datasets   Projections             1.0 bpp                             2.0 bpp                             3.0 bpp
+                                       Acc ↑      Pe ↑    FID ↓   DR ↓     Acc ↑      Pe ↑    FID ↓   DR ↓     Acc ↑     Pe ↑    FID ↓   DR ↓
+               GSD [33]                99  .93    0.365   2.80    72 .12   98.77      0.361   2.85    72 .02   96  .88   0.367   2.89    76 .29
+    AFHQv2     MN                      87  .32    0.399   2.14    62 .45   85.68      0.390   2.20    59 .97   86  .64   0.403   2.13    61 .71
+               MB                      98  .03    0.396   2.21    75 .15   98.57      0.388   2.35    92 .26   99  .19   0.376   2.46    98 .26
+               MC                      92  .65    0.407   2.22    63 .29   91.00      0.404   2.26    76 .09   93  .40   0.405   2.26    83 .78
+
+               GSD [33]                99  .78    0.394   2.96    69 .44   98.76      0.393   3.24    70 .19   97  .61   0.392   3.42    69 .84
+    FFHQ       MN                      88  .00    0.422   2.41    61 .16   86.75      0.433   2.42    61 .16   87  .06   0.427   2.45    61 .11
+               MB                      98  .12    0.427   2.77    71 .97   98.19      0.361   3.30    89 .34   98  .76   0.310   4.30    98 .91
+               MC                      93  .17    0.445   2.58    61 .51   91.97      0.414   2.75    66 .32   93  .09   0.409   3.11    81 .45
+
+
+           Table 3
+           Results of various message payloads, 1.0 to 6.0 bpp. The original EDM models have FID scores of 2.17
+           on AFHQv2, 2.39 on FFHQ, and FID scores of 1.97 on CIFAR-10.
+
+           Datasets                         metric     1.0          2.0          3.0                                                 .0∗
+                                                                                              4.0          5.0          6.0          6   [38]
+                                            Acc ↑      98   .03     98   .57     99   .19     96   .39     93   .15     91   .93     77.72
+           AFHQv2 64×64                     Pe ↑       0.396        0.388        0.376        0.364        0.390        0.394        0.399
+                                            FID ↓      2.21         2.35         2.46         2.42         2.35         2.34         2.33
+
+                                            Acc ↑      98   .12     98   .19     98   .76     95   .57     92   .38     91   .12     77.99
+           FFHQ 64×64                       Pe ↑       0.427        0.361        0.310        0.334        0.345        0.385        0.425
+                                            FID ↓      2.77         3.30         4.30         3.90         3.67         3.37         2.41
+
+                                            Acc ↑      95   .38     95   .07     95   .19     89   .93     86   .43     84   .83     75.31
+           CIFAR-10                         Pe ↑       0.434        0.460        0.434        0.417        0.446        0.441        0.466
+                                            FID ↓      2.09         2.30         2.66         2.48         2.37         2.31         2.01
+           ∗: our re-implementation of message mapping [38], which conceals 6 bpp messages.
+
+    4.3. Performance ofhiding various bpp messages
+
+   We evaluated Diffusion-Stego on various payload settings, ranging from 1.0 bpp to 6.0 bpp for each dataset. In payloads from 1.0
 to 3.0 bpp, we use the MB projection. In payloads from 4.0 and 5.0 bpp, we use both the MB projection and the multi-bit projection.
 In 6.0 bpp payloads, we only use the multi-bit projection.
-As shown in Table 3, using the MB projection alone (from 1.0 to 3.0 bpp) results in higher extracted message accuracy compared
+   As shown in Table 3, using the MB projection alone (from 1.0 to 3.0 bpp) results in higher extracted message accuracy compared
 to using the multi-bit projection. However, using the multi-bit projection (from 4.0 to 6.0 bpp) provides better anti-detection ability
-and image quality. This is because the distribution of 𝐳 𝑚projected by the multi-bit projection is more similar to that of Gaussian noise
-than that of the MB projection. As the number of bits to hide in channels increases, the extracted message accuracy decreases due to
-the same reason as the MN projection.
-We compared message mapping [38] with the concealing of 6 bpp messages in Table 3. Since message mapping preserves the
-distribution of random noise during sampling, it exhibits strong anti-detection capabilities and good image quality, similar to the MN
-method. However, message mapping results in extraction errors due to noise values near the decision boundary, leading to lower
-accuracy than our suggestions.
-We hide 9.0 bpp messages using EDM models trained on the AFHQv2 dataset and the multi-bit projection. The extracted message
-accuracy from the stego images hiding 9.0 bpp messages is 83.18%.
-4.4. Comparison with image steganography
-We compared Diffusion-Stego with two image steganography methods, FNNS [19] and LISO [39].
-FNNS. We compared Diffusion-Stego with image steganography, FNNS [19]. Specifically, we employed CIFAR-10 PFGM++ [40]
-model and hide 3.0 bpp messages using the MB method. We integrated diffusion models as decoder within FNNS.
-The results of this comparison are presented in Table 4. As the number of iterations in the FNNS task increases, the accuracy of
-the message increases, but the anti-detection ability decreases. Image steganography methods have an advantage in terms of message
-accuracy, while generative steganography methods excel in anti-detection ability.
-LISO. LISO comprises two tasks: training the encoder and optimization through iterations, similar to FNNS [19]. For these experi-
-ments, we mainly used the FFHQ dataset and pre-trained EDM to train and evaluate both LISO and Diffusion-Stego.
-In comparison experiments, we employed the LISO models trained with high-resolution images for evaluation. We first generated
-FFHQ 64×64 images and used them as cover images in the LISO model. However, we observed that training the LISO model with
-8
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-Table4
-Comparison result between Diffusion-stego and FNNS [19] using
-samediffusionmodels.Theresultof0iterationsisthatofDiffusion
-stego.
-Metric 0iters(MB) 1iter 2iters 3iters 4iters
-Acc ↑ 95.60 99.47 99.67 99.69 99.70
-Pe ↑ 0.456 0.435 0.218 0.211 0.179
-FID ↓ 2.51 2.66 3.05 3.11 3.19
-Table5
-Resultsofextractedmessageaccuracyusingpre-trainedhigh-resolutionEDM[10,41]andStablediffusionmodels[9].
-Method EDM StableDiffusion
-Cat Bedroom Amazon EiffelTower Mecharobot Insectrobot Cabin
-1bpp 2bpp 3bpp 1bpp 2bpp 3bpp 0.0625bpp
-MN 78.17 78.37 78.00 73.44 73.07 73.62 - - - - -
-MB 89.34 90.40 90.80 82.47 82.76 83.04 96.81 93.22 98.14 96.96 97.59
-MC 75.99 76.51 76.51 68.20 67.66 69.24 - - - - -
+    and image quality. This is because the distribution of        projected by the multi-bit projection is more similar to that of Gaussian noise
+    than that of the MB projection. As the number of bits to hide in channels increases, the extracted message accuracy decreases due to
+    the same reason as the MN projection.
+    We compared message mapping [38] with the concealing of 6                        bpp messages in Table 3. Since message mapping preserves the
+    distribution of random noise during sampling, it exhibits strong anti-detection capabilities and good image quality, similar to the MN
+    method. However, message mapping results in extraction errors due to noise values near the decision boundary, leading to lower
+    accuracy than our suggestions.
+                      We hide 9.0 bpp messages using EDM models trained on the AFHQv2 dataset and the multi-bit projection. The extracted message
+    accuracy from the stego images hiding 9.0 bpp messages is 83.18%.
+
+    4.4. Comparison with image steganography
+
+    We compared Diffusion-Stego with two image steganography methods, FNNS [19] and LISO [39].
+
+    FNNS.                         We compared Diffusion-Stego with image steganography, FNNS [19]. Specifically, we employed CIFAR-10 PFGM++ [40]
+    model and hide 3.0 bpp messages using the MB method. We integrated diffusion models as decoder within FNNS.
+                 The results of this comparison are presented in Table 4. As the number of iterations in the FNNS task increases, the accuracy of
+    the message increases, but the anti-detection ability decreases. Image steganography methods have an advantage in terms of message
+    accuracy, while generative steganography methods excel in anti-detection ability.
+
+    LISO.             LISO comprises two tasks: training the encoder and optimization through iterations, similar to FNNS [19]. For these experi-
+    ments, we mainly used the FFHQ dataset and pre-trained EDM to train and evaluate both LISO and Diffusion-Stego.
+                    In comparison experiments, we employed the LISO models trained with high-resolution images for evaluation. We first generated
+    FFHQ 64×64 images and used them as cover images in the LISO model. However, we observed that training the LISO model with
+
+                                                            8
+
+    D. Kim, C. Shin, J. Choi et al.                                                                       Information Sciences 718 (2025) 122358
+
+                                       Table 4
+                                       Comparison result      between Diffusion-stego  and    FNNS [19] using
+                                       same diffusion models. The result of0 iterations is  that of Diffusion
+                                       stego.
+
+                                       Metric    0 iters (MB)   1 iter       2  iters      3 iters    4 iters
+                                       Acc ↑     95   .60       99   .47     99   .67      99   .69   99  .70
+                                       Pe ↑      0.456          0.435        0.218         0.211      0.179
+                                       FID ↓     2.51           2.66         3.05          3.11       3.19
+
+
+    Table 5
+    Results of extracted message accuracy using pre-trained high-resolution EDM [10,41] and Stable diffusion models [9].
+
+    Method     EDM                                                            StableDiffusion
+               Cat                             Bedroom                        Amazon       Eiffel Tower     Mecha robot     Insect robot     Cabin
+               1 bpp       2 bpp     3 bpp     1 bpp      2 bpp     3 bpp     0.0625   bpp
+    MN         78  .17     78.37     78.00     73.44      73.07     73.62     -            -                -               -                -
+    MB         89  .34     90.40     90.80     82.47      82.76     83.04     96.81        93   .22         98   .14        96   .96         97.59
+    MC         75  .99     76.51     76.51     68.20      67.66     69.24     -            -                -               -                -
+
+
 generated images shows low performance, it is because LISO is designed to be used with high-resolution images. We train the LISO
 model with 1000 FFHQ 1024×1024 images.
-We hide 3 bpp messages using LISO and Diffusion-Stego with the MB method. Diffusion-Stego displays the result with an accuracy
+   We hide 3 bpp messages using LISO and Diffusion-Stego with the MB method. Diffusion-Stego displays the result with an accuracy
 of 98.76%, anti-detection ability (Pe) of 0.310, and an FID score of 4.30. In contrast, LISO presents the results boasting an accuracy
 of 99.98%, anti-detection ability of 0.001, and an FID score of 74.3. Using the LISO model yielded higher accuracy compared to using
 Diffusion-Stego; images generated with LISO are more distinguishable than those generated with Diffusion-Stego.
-This result shows that generative steganography methods are effective in concealing secret messages within low-resolution settings.
+   This result shows that generative steganography methods are effective in concealing secret messages within low-resolution settings.
 When working with low-resolution images, the objects within the images are often compact. This indicates that there is limited space
 available to hide secrets. We hypothesize that the difficulty in training LISO using low-resolution generated images stems from this
 issue. In such compact conditions, generative steganography methods that can utilize image objects as secrets, offer advantages for
 effective secret hiding than image steganography methods.
+
 4.5. Ablation studies on high-resolution models
-We extended our method to high-resolution models, which generate images at a resolution of 256×256 pixels. We utilized pre-
+
+   We extended our method to high-resolution models, which generate images at a resolution of 256×256 pixels. We utilized pre-
 trained EDM models as provided by the authors of the Consistency models [41] trained on LSUN Cat and Bedroom [42] datasets. We
 generated 100 stego images to evaluate the accuracy of message extraction.
-The accuracy results of high-resolution pre-trained EDM models are presented in Table 5. While the MB method achieves reason-
+   The accuracy results of high-resolution pre-trained EDM models are presented in Table 5. While the MB method achieves reason-
 ably favorable performance, it is important to note that the EDM is primarily designed to generate low-resolution images, a resolution
 of 32×32 or 64×64 pixels. Thus, EDM might not be optimal for generating high-resolution images. We anticipate that enhancements
 in the EDM approach could potentially improve the performance of our method in high-resolution settings.
+
 4.6. Applying on pre-trained text-to-image models
-Our method can be extended to large-scale text-to-image models, which generate images with text guidance. In this case, the
+
+   Our method can be extended to large-scale text-to-image models, which generate images with text guidance. In this case, the
 sender and the receiver should share two additional pieces of information: input text prompt and guidance scale. We use Stable
 diffusion [9] v1.4, an open-source model trained in the latent space of VAE [43]. During inference, the diffusion model generates
 4×64×64 latent features, which are then decoded to 512×512 size images with VAE. Thus, Diffusion-Stego can conceal 0.0625 bpp
 messages when using Stable diffusion.
-We measure message accuracy using Stable Diffusion. Specifically, we generated 20 images for each example text provided by the
+   We measure message accuracy using Stable Diffusion. Specifically, we generated 20 images for each example text provided by the
 demo page of Stable Diffusion and calculated the accuracy for 0.0625 bpp messages using the MB method. The results of the message
 accuracy are presented in Table 5.
-The result demonstrates that the message accuracy depends on the text conditions, and the task of Diffusion-Stego does not affect
+   The result demonstrates that the message accuracy depends on the text conditions, and the task of Diffusion-Stego does not affect
 the generation of text conditions in Stable diffusion.
+
 5. Conclusion
-We propose Diffusion-Stego, a novel approach to generative steganography using deterministic samplers of diffusion models. We
+
+   We propose Diffusion-Stego, a novel approach to generative steganography using deterministic samplers of diffusion models. We
 investigate the factors that affect the quality and extracted message accuracy when diffusion models generate stego images. We suggest
 three options for message projection, which have the trade-off of image quality, anti-detection, and extracted message accuracy. Our
 approach can hide large messages (more than 1.0 bpp, even 6.0 bpp with an accuracy of 90%) while maintaining the image quality
 of pre-trained diffusion models.
-9
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-Our limitations include a trade-off between image quality, anti-detection ability, and extracted message accuracy. The message
-projection we introduce mitigates the image collapse issue and establishes a favorable balance between message accuracy and image
-quality. However, the distribution shift of random noise inevitably diminishes image quality, which, in turn, reduces anti-detectability.
-Additionally, the message projection hides secrets within the slight differences of the Gaussian noise, making Diffusion-Stego suscep-
-tible to steganalysis attacks, such as JPEG compression.
-Our observations will support future research in enhancing these capabilities by enabling additional information sharing about
-players or developing well-defined projection methods while preserving the Gaussian noise distribution. Furthermore, since our
-approach uses pre-trained diffusion models, it can be extended to other domains such as video [44], audio [45], and text [46].
-CRediT authorship contribution statement
-Daegyu Kim :Writing – review & editing, Writing – original draft, Visualization, Methodology, Investigation, Formal analysis,
-Data curation, Conceptualization .Chaehun Shin :Writing – review & editing, Writing – original draft, Visualization, Methodology,
-Investigation, Formal analysis . Jooyoung Choi :Writing – review & editing, Writing – original draft, Visualization, Investigation,
-Formal analysis .Dahuin Jung :Writing – review & editing, Writing – original draft, Visualization, Methodology, Investigation, Formal
-analysis, Conceptualization . Sungroh Yoon : Writing – review & editing, Writing – original draft, Supervision, Resources, Project
-administration, Methodology, Investigation, Funding acquisition, Formal analysis, Conceptualization.
-Declaration of generative AI and AI-assisted technologies in the writing process
-The authors drafted the manuscript before using Generative AI services. During the preparation of this work the authors used
-GPT-3.5 and 4 in order to enhance readability after drafting the manuscript. After using this service, the authors reviewed and edited
-the content as needed and take full responsibility for the content of the published article.
-Declaration of competing interest
-The authors declare the following financial interests/personal relationships which may be considered as potential competing
+
+        9
+
+    D. Kim, C. Shin, J. Choi et al.                                                                                            Information Sciences 718 (2025) 122358
+
+                                       Our limitations include a trade-off between image quality, anti-detection ability, and extracted message accuracy. The message
+    projection we introduce mitigates the image collapse issue and establishes a favorable balance between message accuracy and image
+    quality. However, the distribution shift of random noise inevitably diminishes image quality, which, in turn, reduces anti-detectability.
+    Additionally, the message projection hides secrets within the slight differences of the Gaussian noise, making Diffusion-Stego suscep-
+    tible to steganalysis attacks, such as JPEG compression.
+                                       Our observations will support future research in enhancing these capabilities by enabling additional information sharing about
+    players or developing well-defined projection methods while preserving the Gaussian     noise     distribution.                            Furthermore, since our
+    approach uses pre-trained diffusion models, it can be extended to other domains such as video [44], audio [45], and text [46].
+
+    CRediT authorship contribution statement
+
+                                      Daegyu Kim: Writing -- review & editing, Writing -- original draft, Visualization, Methodology, Investigation, Formal analysis,
+    Data curation, Conceptualization. Chaehun Shin: Writing -- review & editing, Writing -- original draft, Visualization, Methodology,
+    Investigation, Formal analysis. Jooyoung Choi: Writing -- review & editing, Writing -- original draft, Visualization, Investigation,
+    Formal analysis. Dahuin Jung: Writing -- review & editing, Writing -- original draft, Visualization, Methodology, Investigation, Formal
+    analysis, Conceptualization. Sungroh Yoon: Writing -- review & editing, Writing -- original draft, Supervision, Resources, Project
+    administration, Methodology, Investigation, Funding acquisition, Formal analysis, Conceptualization.
+
+    Declaration of generative AI and AI-assisted technologies in the writing process
+
+                                         The authors drafted the manuscript before using Generative AI services. During the preparation of this work the authors used
+    GPT-3.5 and 4 in order to enhance readability after drafting the manuscript. After using this service, the authors reviewed and edited
+    the content as needed and take full responsibility for the content of the published article.
+
+    Declaration of competing interest
+
+   The authors declare the following financial interests/personal relationships which may be considered as potential competing
 interests: Sungroh Yoon reports financial support was provided by National Research Foundation of Korea. If there are other authors,
 they declare that they have no known competing financial interests or personal relationships that could have appeared to influence
 the work reported in this paper.
-Acknowledgements
-This work was supported by Institute of Information & Communications Technology Planning & Evaluation (IITP) grant funded
-by the Korea government (MSIT) [NO.2021-0-01343, Artificial Intelligence Graduate School Program (Seoul National University)],
-the BK21 FOUR program of the Education and Research Program for Future ICT Pioneers, Seoul National University in 2025, the
-National Research Foundation of Korea (NRF) grant funded by the Korea government (MSIT) (No. 2022R1A3B1077720), and Institute
-of Information & communications Technology Planning & Evaluation (IITP) under the Leading Generative AI Human Resources
-Development (IITP-2025-RS-2024-00397085) grant funded by the Korea government (MSIT).
-Appendix A. Supplementary material
-Supplementary material related to this article can be found online at https://doi.org/10.1016/j.ins.2025.122358.
-Data availability
-The data that has been used is confidential.
-References
-[1]TayanaMorkel,JanH.P.Eloff,MartinS.Olivier,Anoverviewofimagesteganography,in:ISSA,vol.1,2005,pp.1–11.
-[2]NeilF.Johnson,SushilJajodia,Exploringsteganography:seeingtheunseen,Computer31(2)(1998)26–34.
-[3]GuanshuoXu,Han-ZhouWu,Yun-QingShi,Structuraldesignofconvolutionalneuralnetworksforsteganalysis,IEEESignalProcess.Lett.23(5)(2016)708–712.
-[4]Kuo-ChenWu,Chung-MingWang,Steganographyusingreversibletexturesynthesis,IEEETrans.ImageProcess.24(1)(2014)130–139.
-[5]PingWei,ShengLi,XinpengZhang,GeLuo,ZhenxingQian,QingZhou,Generativesteganographynetwork,in:Proceedingsofthe30thACMInternational
-ConferenceonMultimedia,2022,pp.1621–1629.
-[6]IanGoodfellow,JeanPouget-Abadie,MehdiMirza,BingXu,DavidWarde-Farley,SherjilOzair,AaronCourville,YoshuaBengio,Generativeadversarialnetworks,
-Commun.ACM63(11)(2020)139–144.
-[7]DurkP.Kingma,PrafullaDhariwal,Glow:generativeflowwithinvertible1x1convolutions,Adv.NeuralInf.Process.Syst.31(2018).
-[8]JonathanHo,AjayJain,PieterAbbeel,Denoisingdiffusionprobabilisticmodels,Adv.NeuralInf.Process.Syst.33(2020)6840–6851.
-[9]RobinRombach,AndreasBlattmann,DominikLorenz,PatrickEsser,BjörnOmmer,High-resolutionimagesynthesiswithlatentdiffusionmodels,in:Proceedings
-oftheIEEE/CVFConferenceonComputerVisionandPatternRecognition,2022,pp.10684–10695.
-[10] TeroKarras,MiikaAittala,TimoAila,SamuliLaine,Elucidatingthedesignspaceofdiffusion-basedgenerativemodels,Adv.NeuralInf.Process.Syst.35(2022)
-26565–26577.
-10
-D.Kim,C.Shin,J.Choietal. InformationSciences718(2025)122358
-[11] JiamingSong,ChenlinMeng,StefanoErmon,Denoisingdiffusionimplicitmodels,in:InternationalConferenceonLearningRepresentations,2021.
-[12] YinyinPeng,DonghuiHu,YaofeiWang,KejiangChen,GangPei,WeimingZhang,Stegaddpm:generativeimagesteganographybasedondenoisingdiffusion
-probabilisticmodel,in:Proceedingsofthe31stACMInternationalConferenceonMultimedia,2023,pp.7143–7151.
-[13] MartinHeusel,HubertRamsauer,ThomasUnterthiner,BernhardNessler,SeppHochreiter,Ganstrainedbyatwotime-scaleupdateruleconvergetoalocalNash
-equilibrium,Adv.NeuralInf.Process.Syst.30(2017).
-[14] TeroKarras,SamuliLaine,TimoAila,Astyle-basedgeneratorarchitectureforgenerativeadversarialnetworks,in:ProceedingsoftheIEEE/CVFConferenceon
-ComputerVisionandPatternRecognition,2019,pp.4401–4410.
-[15] YunjeyChoi,YoungjungUh,JaejunYoo,Jung-WooHa,Starganv2:diverseimagesynthesisformultipledomains,in:ProceedingsoftheIEEEConferenceon
-ComputerVisionandPatternRecognition,2020.
-[16] ShumeetBaluja,Hidingimagesinplainsight:deepsteganography,Adv.NeuralInf.Process.Syst.30(2017).
-[17] KevinAlexZhang,AlfredoCuesta-Infante,LeiXu,KalyanVeeramachaneni,Steganogan:highcapacityimagesteganographywithgans,arXivpreprint,arXiv:
-1901.03892,2019.
-[18] JirenZhu,RussellKaplan,JustinJohnson,Fei-FeiLi,Hidden:hidingdatawithdeepnetworks,in:ProceedingsoftheEuropeanConferenceonComputerVision
-(ECCV),2018,pp.657–672.
-[19] VarshaKishore,XiangyuChen,YanWang,BoyiLi,KilianQ.Weinberger,Fixedneuralnetworksteganography:traintheimages,notthenetwork,in:International
-ConferenceonLearningRepresentations,2021.
-[20] JiayiXu,XiaoyangMao,XiaogangJin,AubreyJaffer,ShufangLu,LiLi,MasahiroToyoura,Hiddenmessageinadeformation-basedtexture,Vis.Comput.31
-(2015)1653–1669.
-[21] ShengLi,XinpengZhang,Towardconstruction-baseddatahiding:fromsecretstofingerprintimages,IEEETrans.ImageProcess.28(3)(2018)1482–1497.
-[22] Ming-mingLiu,Min-qingZhang,JiaLiu,Ying-nanZhang,YanKe,Coverlessinformationhidingbasedongenerativeadversarialnetworks,arXivpreprint,
-arXiv:1712.06951,2017.
-[23] ZhuoZhang,GuangyuanFu,RongrongNi,JiaLiu,XiaoyuanYang,Agenerativemethodforsteganographybycoversynthesiswithauxiliarysemantics,Tsinghua
-Sci.Technol.25(4)(2020)516–527.
-[24] MehdiMirza,SimonOsindero,Conditionalgenerativeadversarialnets,arXivpreprint,arXiv:1411.1784,2014.
-[25] DonghuiHu,LiangWang,WenjieJiang,ShuliZheng,BinLi,Anovelimagesteganographymethodviadeepconvolutionalgenerativeadversarialnetworks,IEEE
-Access6(2018)38303–38314.
-[26] CongYu,DonghuiHu,ShuliZheng,WenjieJiang,MengLi,Zhong-qiuZhao,Animprovedsteganographywithoutembeddingbasedonattentiongan,Peer-to-Peer
-Netw.Appl.14(2021)1446–1457.
-[27] ZhiliZhou,YuechengSu,JinLi,KepingYu,QMJonathanWu,ZhangjieFu,YunqingShi,Secret-to-imagereversibletransformationforgenerativesteganography,
-IEEETrans.DependableSecureComput.(2022).
-[28] PingWei,GeLuo,QiSong,XinpengZhang,ZhenxingQian,ShengLi,Generativesteganographicflow,in:2022IEEEInternationalConferenceonMultimedia
-andExpo(ICME),IEEE,2022,pp.1–6.
-[29] ZhiliZhou,XiaohuaDong,RuohanMeng,MeiminWang,HongyangYan,KepingYu,Kim-KwangRaymondChoo,Generativesteganographyviaauto-generation
-ofsemanticobjectcontours,IEEETrans.Inf.ForensicsSecur.18(2023)2751–2765.
-[30] YiCao,ZhiliZhou,ChinmayChakraborty,MeiminWang,Q.M.JonathanWu,XingmingSun,KepingYu,Generativesteganographybasedonlongreadabletext
-generation,IEEETrans.Comput.Soc.Syst.11(4)(2024)4584–4594.
-[31] WeinaDong,JiaLiu,YanKe,LifengChen,WenquanSun,XiaozhongPan,Steganographyforneuralradiancefieldsbybackdooring,2023.
-[32] YangSong,JaschaSohl-Dickstein,DiederikP.Kingma,AbhishekKumar,StefanoErmon,BenPoole,Score-basedgenerativemodelingthroughstochasticdiffer-
-entialequations,in:InternationalConferenceonLearningRepresentations,2021.
-[33] PingWei,QingZhou,ZichiWang,ZhenxingQian,XinpengZhang,ShengLi,Generativesteganographydiffusion,2023.
-[34] N.Ahmed,T.Natarajan,K.R.Rao,Discretecosinetransform,IEEETrans.Comput.C-23(1)(1974)90–93.
-[35] JiwenYu,XuanyuZhang,YouminXu,JianZhang,Cross:diffusionmodelmakescontrollable,robustandsecureimagesteganography,Adv.NeuralInf.Process.
-Syst.(NeurIPS)(2023).
-[36] TusharM.Jois,GabrielleBeck,GabrielKaptchuk,Pulsar:securesteganographyfordiffusionmodels,in:Proceedingsofthe2024onACMSIGSACConference
-onComputerandCommunicationsSecurity,2024,pp.4703–4717.
-[37] AlexKrizhevsky,GeoffreyHinton,etal.,Learningmultiplelayersoffeaturesfromtinyimages,2009.
-[38] KejiangChen,HangZhou,HanqingZhao,DongdongChen,WeimingZhang,NenghaiYu,Distribution-preservingsteganographybasedontext-to-speechgener-
-ativemodels,IEEETrans.DependableSecureComput.19(5)(Sep.2022)3343–3356.
-[39] XiangyuChen,VarshaKishore,KilianQ.Weinberger,Learningiterativeneuraloptimizersforimagesteganography,in:TheEleventhInternationalConference
-onLearningRepresentations,2022.
-[40] YilunXu,ZimingLiu,YonglongTian,ShangyuanTong,MaxTegmark,TommiJaakkolaPFGM++,Unlockingthepotentialofphysics-inspiredgenerativemod-
-els,in:AndreasKrause,EmmaBrunskill,KyunghyunCho,BarbaraEngelhardt,SivanSabato,JonathanScarlett(Eds.),Proceedingsofthe40thInternational
-ConferenceonMachineLearning,23–29Jul2023,in:ProceedingsofMachineLearningResearch,vol.202,PMLR,pp.38566–38591.
-[41] YangSong,PrafullaDhariwal,MarkChen,IlyaSutskever,Consistencymodels,arXivpreprint,arXiv:2303.01469,2023.
-[42] FisherYu,AriSeff,YindaZhang,ShuranSong,ThomasFunkhouser,JianxiongXiao,Lsun:constructionofalarge-scaleimagedatasetusingdeeplearningwith
-humansintheloop,arXivpreprint,arXiv:1506.03365,2015.
-[43] DiederikP.Kingma,MaxWelling,Auto-encodingvariationalBayes,arXivpreprint,arXiv:1312.6114,2013.
-[44] JonathanHo,TimSalimans,AlexeyA.Gritsenko,WilliamChan,MohammadNorouzi,DavidJ.Fleet,Videodiffusionmodels,in:ICLRWorkshoponDeep
-GenerativeModelsforHighlyStructuredData,2022.
-[45] ZhifengKong,WeiPing,JiajiHuang,KexinZhao,BryanCatanzaro,Diffwave:aversatilediffusionmodelforaudiosynthesis,in:InternationalConferenceon
-LearningRepresentations,2021.
-[46] XiangLi,JohnThickstun,IshaanGulrajani,PercyS.Liang,TatsunoriB.Hashimoto,Diffusion-lmimprovescontrollabletextgeneration,Adv.NeuralInf.Process.
-Syst.35(2022)4328–4343.
-11
+
+    Acknowledgements
+
+                                            This work was supported by Institute of Information & Communications Technology Planning & Evaluation (IITP) grant funded
+    by the Korea government (MSIT) [NO.2021-0-01343, Artificial Intelligence Graduate School Program (Seoul National University)],
+    the BK21 FOUR program of the Education and Research Program for Future ICT Pioneers, Seoul National University in 2025, the
+    National Research Foundation of Korea (NRF) grant funded by the Korea government (MSIT) (No. 2022R1A3B1077720), and Institute
+    of Information & communications Technology Planning & Evaluation (IITP) under the Leading Generative AI Human Resources
+    Development (IITP-2025-RS-2024-00397085) grant funded by the Korea government (MSIT).
+
+    Appendix A. Supplementary material
+
+    Supplementary material related to this article can be found online at https://doi.org/10.1016/j.ins.2025.122358.
+
+    Data availability
+
+    The data that has been used is confidential.
+
+    References
+
+    [1] Tayana Morkel, Jan H.P. Eloff, Martin S. Olivier, An overview of image steganography, in: ISSA, vol. 1, 2005, pp. 111.
+    [2] Neil F. Johnson, Sushil Jajodia, Exploring steganography: seeing the unseen, Computer 31 (2) (1998) 2634.
+    [3] Guanshuo Xu, Han-Zhou Wu, Yun-Qing Shi, Structural design of convolutional neural networks for steganalysis, IEEE Signal Process. Lett. 23 (5) (2016) 708712.
+    [4] Kuo-Chen Wu, Chung-Ming Wang, Steganography using reversible texture synthesis, IEEE Trans. Image Process. 24 (1) (2014) 130139.
+             [5] Ping Wei, Sheng Li, Xinpeng Zhang, Ge Luo, Zhenxing Qian, Qing Zhou, Generative steganography network, in: Proceedings of the 30th ACM International
+    Conference on Multimedia, 2022, pp. 16211629.
+     [6] Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville, YoshuaBengio, Generative adversarial networks,
+    Commun. ACM 63 (11) (2020) 139144.
+    [7] Durk P. Kingma, Prafulla Dhariwal, Glow: generative flow with invertible 1x1 convolutions, Adv. Neural Inf. Process. Syst. 31 (2018).
+    [8] Jonathan Ho, Ajay Jain, Pieter Abbeel, Denoising diffusion probabilistic models, Adv. Neural Inf. Process. Syst. 33 (2020) 68406851.
+      [9] Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, Björn Ommer, High-resolution image synthesis with latent diffusion models, in: Proceedings
+    of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2022, pp. 1068410695.
+    [10] Tero Karras, Miika Aittala, Timo Aila, Samuli Laine, Elucidating the design space of diffusion-based generative models, Adv. Neural Inf. Process. Syst. 35 (2022)
+    2656526577.
+
+   10
+
+D. Kim, C. Shin, J. Choi et al. Information Sciences 718 (2025) 122358
+
+[11] Jiaming Song, Chenlin Meng, Stefano Ermon, Denoising diffusion implicit models, in: International Conference on Learning Representations, 2021.
+[12] Yinyin Peng, Donghui Hu, Yaofei Wang, Kejiang Chen, Gang Pei, Weiming Zhang, Stegaddpm: generative image steganography based on denoising diffusion
+     probabilistic model, in: Proceedings of the 31st ACM International Conference on Multimedia, 2023, pp. 71437151.
+[13] Martin Heusel, Hubert Ramsauer, Thomas Unterthiner, Bernhard Nessler, Sepp Hochreiter, Gans trained by a two time-scale update rule converge to a local Nash
+     equilibrium, Adv. Neural Inf. Process. Syst. 30 (2017).
+[14] Tero Karras, Samuli Laine, Timo Aila, A style-based generator architecture for generative adversarial networks, in: Proceedings of the IEEE/CVF Conference on
+     Computer Vision and Pattern Recognition, 2019, pp. 44014410.
+[15] Yunjey Choi, Youngjung Uh, Jaejun Yoo, Jung-Woo Ha, Stargan v2: diverse image synthesis for multiple domains, in: Proceedings of the IEEE Conference on
+     Computer Vision and Pattern Recognition, 2020.
+[16] Shumeet Baluja, Hiding images in plain sight: deep steganography, Adv. Neural Inf. Process. Syst. 30 (2017).
+[17] Kevin Alex Zhang, Alfredo Cuesta-Infante, Lei Xu, Kalyan Veeramachaneni, Steganogan: high capacity image steganography with gans, arXiv preprint, arXiv:
+     1901.03892, 2019.
+[18] Jiren Zhu, Russell Kaplan, Justin Johnson, Fei-Fei Li, Hidden: hiding data with deep networks, in: Proceedings of the European Conference on Computer Vision
+     (ECCV), 2018, pp. 657672.
+[19] Varsha Kishore, Xiangyu Chen, Yan Wang, Boyi Li, Kilian Q. Weinberger, Fixed neural network steganography: train the images, not the network, in: International
+     Conference on Learning Representations, 2021.
+[20] Jiayi Xu, Xiaoyang Mao, Xiaogang Jin, Aubrey Jaffer, Shufang Lu, Li Li, Masahiro Toyoura, Hidden message in a deformation-based texture, Vis. Comput. 31
+     (2015) 16531669.
+[21] Sheng Li, Xinpeng Zhang, Toward construction-based data hiding: from secrets to fingerprint images, IEEE Trans. Image Process. 28 (3) (2018) 14821497.
+[22] Ming-ming Liu, Min-qing Zhang, Jia Liu, Ying-nan Zhang, Yan Ke, Coverless information hiding based on generative adversarial networks, arXiv preprint,
+     arXiv:1712.06951, 2017.
+[23] Zhuo Zhang, Guangyuan Fu, Rongrong Ni, Jia Liu, Xiaoyuan Yang, A generative method for steganography by cover synthesis with auxiliary semantics, Tsinghua
+     Sci. Technol. 25 (4) (2020) 516527.
+[24] Mehdi Mirza, Simon Osindero, Conditional generative adversarial nets, arXiv preprint, arXiv:1411.1784, 2014.
+[25] Donghui Hu, Liang Wang, Wenjie Jiang, Shuli Zheng, Bin Li, A novel image steganography method via deep convolutional generative adversarial networks, IEEE
+     Access 6 (2018) 3830338314.
+[26] Cong Yu, Donghui Hu, Shuli Zheng, Wenjie Jiang, Meng Li, Zhong-qiu Zhao, An improved steganography without embedding based on attention gan, Peer-to-Peer
+     Netw. Appl. 14 (2021) 14461457.
+[27] Zhili Zhou, Yuecheng Su, Jin Li, Keping Yu, QM Jonathan Wu, Zhangjie Fu, Yunqing Shi, Secret-to-image reversible transformation for generative steganography,
+     IEEE Trans. Dependable Secure Comput. (2022).
+[28] Ping Wei, Ge Luo, Qi Song, Xinpeng Zhang, Zhenxing Qian, Sheng Li, Generative steganographic flow, in: 2022 IEEE International Conference on Multimedia
+     and Expo (ICME), IEEE, 2022, pp. 16.
+[29] Zhili Zhou, Xiaohua Dong, Ruohan Meng, Meimin Wang, Hongyang Yan, Keping Yu, Kim-Kwang Raymond Choo, Generative steganography via auto-generation
+     of semantic object contours, IEEE Trans. Inf. Forensics Secur. 18 (2023) 27512765.
+[30] Yi Cao, Zhili Zhou, Chinmay Chakraborty, Meimin Wang, Q.M. Jonathan Wu, Xingming Sun, Keping Yu, Generative steganography based on long readable text
+     generation, IEEE Trans. Comput. Soc. Syst. 11 (4) (2024) 45844594.
+[31] Weina Dong, Jia Liu, Yan Ke, Lifeng Chen, Wenquan Sun, Xiaozhong Pan, Steganography for neural radiance fields by backdooring, 2023.
+[32] Yang Song, Jascha Sohl-Dickstein, Diederik P. Kingma, Abhishek Kumar, Stefano Ermon, Ben Poole, Score-based generative modeling through stochastic differ
+     ential equations, in: International Conference on Learning Representations, 2021.
+[33] Ping Wei, Qing Zhou, Zichi Wang, Zhenxing Qian, Xinpeng Zhang, Sheng Li, Generative steganography diffusion, 2023.
+[34] N. Ahmed, T. Natarajan, K.R. Rao, Discrete cosine transform, IEEE Trans. Comput. C-23 (1) (1974) 9093.
+[35] Jiwen Yu, Xuanyu Zhang, Youmin Xu, Jian Zhang, Cross: diffusion model makes controllable, robust and secure image steganography, Adv. Neural Inf. Process.
+     Syst. (NeurIPS) (2023).
+[36] Tushar M. Jois, Gabrielle Beck, Gabriel Kaptchuk, Pulsar: secure steganography for diffusion models, in: Proceedings of the 2024 on ACM SIGSAC Conference
+     on Computer and Communications Security, 2024, pp. 47034717.
+[37] Alex Krizhevsky, Geoffrey Hinton, et al., Learning multiple layers of features from tiny images, 2009.
+[38] Kejiang Chen, Hang Zhou, Hanqing Zhao, Dongdong Chen, Weiming Zhang, Nenghai Yu, Distribution-preserving steganography based on text-to-speech gener
+     ative models, IEEE Trans. Dependable Secure Comput. 19 (5) (Sep. 2022) 33433356.
+[39] Xiangyu Chen, Varsha Kishore, Kilian Q. Weinberger, Learning iterative neural optimizers for image steganography, in: The Eleventh International Conference
+     on Learning Representations, 2022.
+[40] Yilun Xu, Ziming Liu, Yonglong Tian, Shangyuan Tong, Max Tegmark, Tommi Jaakkola PFGM++, Unlocking the potential of physics-inspired generative mod
+     els, in: Andreas Krause, Emma Brunskill, Kyunghyun Cho, Barbara Engelhardt, Sivan Sabato, Jonathan Scarlett (Eds.), Proceedings of the 40th International
+     Conference on Machine Learning, 2329 Jul 2023, in: Proceedings of Machine Learning Research, vol. 202, PMLR, pp. 3856638591.
+[41] Yang Song, Prafulla Dhariwal, Mark Chen, Ilya Sutskever, Consistency models, arXiv preprint, arXiv:2303.01469, 2023.
+[42] Fisher Yu, Ari Seff, Yinda Zhang, Shuran Song, Thomas Funkhouser, Jianxiong Xiao, Lsun: construction of a large-scale image dataset using deep learning with
+     humans in the loop, arXiv preprint, arXiv:1506.03365, 2015.
+[43] Diederik P. Kingma, Max Welling, Auto-encoding variational Bayes, arXiv preprint, arXiv:1312.6114, 2013.
+[44] Jonathan Ho, Tim Salimans, Alexey A. Gritsenko, William Chan, Mohammad Norouzi, David J. Fleet, Video diffusion models, in: ICLR Workshop on Deep
+     Generative Models for Highly Structured Data, 2022.
+[45] Zhifeng Kong, Wei Ping, Jiaji Huang, Kexin Zhao, Bryan Catanzaro, Diffwave: a versatile diffusion model for audio synthesis, in: International Conference on
+     Learning Representations, 2021.
+[46] Xiang Li, John Thickstun, Ishaan Gulrajani, Percy S. Liang, Tatsunori B. Hashimoto, Diffusion-lm improves controllable text generation, Adv. Neural Inf. Process.
+     Syst. 35 (2022) 43284343.
+
+
+
+
+
+
+
+
+
+
+    11

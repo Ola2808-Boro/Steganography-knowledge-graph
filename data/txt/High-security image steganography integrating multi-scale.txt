@@ -1,0 +1,820 @@
+        Neurocomputing 632 (2025) 129838
+
+    Contents lists available at ScienceDirect
+    ¢ 4          Neurocomputing
+journal homepage: www.elsevier.com/locate/neucom
+
+
+    High-security image steganography integrating multi-scale feature fusion
+    with residual attention mechanism
+    Jiaqi Liang a, Wei Xie a, Haotian Wu a, Junfeng Zhao b, Xianhua Song a,*
+    ab Department of Applied Mathematics, Harbin University of Science and
+                     Computer Science and Technology, Harbin Institute of Technology, Harbin 150080, China
+
+    ARTICLE INFO                                           ABSTRACT
+    Communicated by Zidong Wang                            Constructing   a good cost function is  crucial for minimizing embedding distortion in       image steganography.
+    Keywords:                                              Recently,     deep learning-based adaptive cost  learning in image   steganography has achieved significant   ad-
+    Image steganography                                    vancements. For GAN-based image steganography, an encoder-decoder structure is typically employed by
+    GAN                                                      generator. However, the continual encoding process often results in a lack of detailed information. Even if the
+    Multi-scale feature fusion                             image resolution is restored through skip connections, the generator will still be limited. To address the issue,
+    Residual attention mechanism                                this paper proposes a novel GAN structure named UMSA-GAN. Firstly, we design a residual attention mechanism,
+    Dual steganalyzers                                        Res-CBAM, integrated into the generator network, which enables focusing on high-frequency regions in the cover
+                                                           image. Secondly,   multi-scale feature     information is also fused using skip connections, which enables    the
+                                                           generator to learn more shallow features. Finally, unlike most of the previous works that only utilized Xu-Net as
+                                                              the discriminator, dual steganalyzers are also introduced as the discriminator to further enhance performance.
+                                                           Extensive     comparative experiments demonstrate   that UMSA-GAN effectively learns features      from the cover
+                                                           images and generates better embedding probability maps. Compared to traditional         and state-of-the-art GAN-
+                                                                 based steganographic methods, UMSA-GAN exhibits superior security performance. In addition, the rationality
+                                                           and superiority of UMSA-GAN are further verified by a large number of ablation studies.
+
+    1.  Introduction                                                                              original information. In addition, security is a particularly severe chal-
+                                                                                                                      steganography research. During the transmission of thelenge in
+                     Image steganography involves embedding secret information within                  stego image through a communication channel, it may be intercepted by
+    an image in a manner that renders the hidden data imperceptible to                               malicious parties who apply steganalysis to detect it, thus threatening
+    observers unaware of its presence [1,2]. It is essential to several areas,     __ the          security of steganography.   With the           continuous advancement of
+    such as information security, copyright protection and personal privacy               steganalysis     technology,    detecting   secret information   is       becoming
+    However,     image     steganography    faces several     significant challenges.                                                   image steganography must continue to    increasingly easier. Therefore,
+    Firstly, achieving a balance between capacity and concealment is crucial                           evolve in order to evade detection by steganalysis and ensure the se-
+    [3,4]. As the amount of embedded information increases, the statistical will                                                                                          of  curity of the data. This paper    focus on the development
+    properties of the image often change, leading to a decrease in visual                            high-security image steganography, aiming to effectively resist various
+    quality,     which    in turn   increases    the risk  of detection.   Therefore,     steganalysis detections.
+    balancing these two factors has always been a focal point of research.                    Typically,    high-security image     steganography approaches  use          a
+    Secondly, robustness has always been a challenging issue in the field of                                                                                             the  distortion minimization  framework, which involves calculating
+    image steganography [5,6]. Images containing secret information may                                 embedding cost of the cover image. Once the embedding cost is deter-
+    encounter various attacks and interferences during transmission, such as                                                                                       embedding  mined, Syndrome-Trellis  Code (STC) [7] or the optimal
+    compression, cropping, filtering,            and noise addition, all of which can    _ simulator [8] is utilized to embed the secret information     obtain
+    potentially damage the stego image. Once the image is damaged, the                                                                                              find the  stego  image. While the aim of adaptive steganography is to
+    integrity      and extractability of         secret information will   be compro-                   appropriate embedding locations for minimizing the distortion. Since
+    mised,   making it     difficult for    the  receiver to  accurately  recover the                these regions usually result in less distortion than in smooth regions,
+
+     * Correspondence to: Department of Applied Mathematics, School of Science, Harbin University of Science and Technology, China.
+       E-mail address: songxianhua@hrbust.edu.cn (X. Song).
+    https://doi.org/10.1016/j.neucom.2025.129838
+    Received 6 September 2024; Received in revised form 9 February 2025; Accepted     23
+    Available online 24 February 2025                                                     February 2025
+    0925-2312/© 2025 Elsevier B.V. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+J. Liang et al.                                                                                                                   Neurocomputing 632 (2025) 129838
+secret information embedded in the texture regions             an image is more     steganography  through a deep supervision     strategy [32].        To further
+difficult to detect. Based on this principle, a series of adaptive stegano-         alleviate  the gradient vanishing     problem,   UMC-GAN introduces          a
+graphic schemes,     such as    S-UNIWARD [9],             WOW [10], HILL [11],     linear-clipped embedding simulator. This innovative design makes the
+MiPOD [12] and HUGO [13], have been developed.                                      model more stable, thus increasing the stability of steganography.
+           As the attacker of information confrontation, image steganalysis fo-                      However, for these above GAN-based steganographic approaches,
+cuses on detecting the presence of embedded secret information within               they primarily gather the design of the generators, while the discrimi-
+images, and it can be used to assess how secure various steganographic              nators is usually assigned a relatively     poor steganalyzer,     which ulti-
+approaches      .            Among numerous steganalysis methods, feature-based     mately restricts the models’ performance. To effectively deal with this
+classifiers      are  traditional,  which   typically     employ    complicated     issue,             Huang et al. developed Steg-GMAN, a steganographic approach
+methods to extract salient features from candidate images, then utilize             based on the Generative Multi-Adversarial Network [33]. Steg-GMAN
+an ensemble classifier [14] to detect stego images based on these fea-              ingeniously employs an adaptive approach to train                            .
+tures,   such     as  the Spatial   Rich Model (SRM)     [15] and its   variant     In each iteration, only the weakest steganalyzer in the discriminator is
+maxSRMd2 [16]. In recent years, with the rise of deep learning tech-                updated,   while the     gradient information   provided by the      strongest
+niques, convolutional neural network (CNN)-based methods [17] have                  steganalyzer is used to guide the generator. This unique method endows
+gradually    become the mainstream in the field of image                      .     the    stego   images generated   by   Steg-GMAN  with   extremely        high
+Compared     to     traditional methods,    CNN-based     steganalysis such  as     undetectability.
+Xu-Net [18], Yedrouj-Net [19], Ye-Net [20], SR-Net [21] and Deng-Net                                Although Steg-GMAN has made improvements in the discriminator,
+[22] can automatically learn and extract discriminative features without            the generator structure still adopts the traditional U-Net [28], whose
+relying on manual feature design, which significantly     raises     the  effi-     structure has certain limitations. Firstly, due to multiple down-sampling
+ciency and accuracy of steganalysis.                                                operations,            spatial detail information of the image is continuously
+          With the swift evolution of deep learning in steganalysis, Generative     lost.              Though the down-sampling feature maps of the same depth are
+Adversarial Network (GAN) [23] has also made significant progress in                fused through skip connections in the up-sampling stage, this method
+image steganography. The specific       process is that   the    generator pro-     cannot effectively fuse the features of layers with different depths due to
+duces                       probabilities for cover images, which are converted            limitation of the feature map scale, which restricts the utilization of
+into  embedding costs.     Secret information is          subsequently embedded     the    multi-scale information.    Secondly, during the  process of    feature
+using    Syndrome-Trellis     Codes  (STC) [7]  or  the   optimal     embedding     learning, the U-Net network treats the feature mappings of each channel
+simulator [8] to generate stego             .      Meanwhile, the discriminator     in the image equally, which leads      insufficient focus on
+distinguishes between cover images and stego images. The generator                                of the image and thus fails to learn the features of the texture
+and discriminator engage in an        game              enhance security.           regions in a better way.
+         Tang et al. firstly used an adversarial network to automatically learn                    To address the above issues, we propose a novel GAN-based image
+steganographic distortion in images and proposed ASDL-GAN [24]. Its                 steganographic method named UMSA-GAN. For      first               problem, we
+generator consists     of 25 structural   blocks, each    of which contains   a     propose a multi-scale feature fusion approach in the steganography, thus
+convolutional     layer,  a   batch normalization  layer  (BN) [25],     and an     further enhancing the U-Net architecture. In this approach, the features
+activation function (ReLU) [26]. These blocks are stacked to progres-               in     expansion            are fused not only with those at the same scale in
+sively   transform    initial random noise into a stego      .       To further     the                       but also with those at neighboring scales     in the
+simulate the process of embedding secret information into image pixels,             contraction    path.  The fusion strategy enables   the      model to simulta-
+ASDL-GAN also adopted a ternary embedding simulator (TES), which is                 neously integrate high-level semantic information and low-level texture
+designed to enable the generator to learn how to embed the information              details, thereby aiding the model in more accurately locating the regions
+with minimal distortion during the training process, thereby achieving              where      the information is  embedded.     For the second problem,        we
+image steganography. However, ASDL-GAN has a low security perfor-                   introduce a residual attention mechanism by applying the Res-CBAM
+mance,     meanwhile,     TES   requires    pre-training, resulting in   longer     attention mechanism               the contraction path of the generator, which
+network training time. To address these issues, Yang et al. introduced a            enables    the network     focus  more on the key regions in            image,
+novel    steganographic     framework     named   UT-GAN     [27].     UT-GAN’s     enhancing its ability to learn important features. Additionally, the use of
+generator utilizes a U-Net [28] architecture with an 8-layer contraction            residual connections aids the generator in more effectively capturing
+path and an 8-layer expansion        path,  and the discriminator     adopts  a     crucial    feature information  in the image.    Notably, in     most existing
+Xu-Net [18] structure enhanced by six HPFs (high-pass filters), which               steganography methods, only a single steganalyzer acts as a discrimi-
+further improves network performance. In contrast to the original TES, a            nator, i.e., the poorly performing Xu-Net, which negatively impacts the
+double tanh function is used as the optimal embedding simulator, which              overall performance of the network. Since a weak discriminator fails to
+significantly improves the training efficiency and drastically reduces the          provide             effective feedback to the network, the generator is unable
+training time.                                                                      to                                     images.                      Xu-Net and produce more realistic stego In this paper,
+Nonetheless,     there     is   still a  common   problem     with  the   above     Yedroudj-Net are jointly used to integrate                           enhancing
+methods: they do not explicitly use pixel-level information. To solve this          the performance of both the generator and the discriminator, and further
+problem, Tang et al. proposed an embedding cost                       framework     improving the undetectability of      steganography process.
+called SPAR-RL [29] utilizing deep reinforcement learning [30]. In this                    In summary, the following lists the main contributions:
+framework, the agent uses a policy network to find the best embedding                                                                                          the  We adopt an “enhanced” U-Net based on feature fusion as
+strategy by maximizing rewards from the environment, which allocates                generator network. Shallow and deep features of different     scales       are
+rewards on a pixel-by-pixel basis. The sampling process mimics message              fused through the skip connection, so that a fused feature map contains
+embedding in an optimal simulator. By interacting with the environ-                 both texture information of multiple shallow features and semantic in-
+ment, SPAR-RL learns                 embedding cost while ensuring security and     formation of deep features. This can produce more realistic stego im-
+stability.   However,     as  the   network iterations,   GAN suffers   from  a     ages,  and     effectively solves the  issue of  local feature loss in     the
+gradient vanishing problem, which is mainly caused by            instability of     generator’s operation.
+tanh during training. To this end, Zhao et al. proposed the UMC-GAN
+[31] steganography model. UMC-GAN redesigns                   sampling scale of     •                                                                     be inte- We design a residual attention mechanism, Rse-CBAM,
+the generator to achieve flexible feature fusion in the decoder and en-                         grated into the generator, which enables the generator to focus on
+ables    the model to     generate multiple    embedding     probability  maps,               important features, suppress irrelevant features. Consequently, more
+which    are  trained     and   fused together to  enhance    the   security of
+                                                        2
+
+J. Liang et al.                                                                                                                                      Neurocomputing 632 (2025) 129838
+                            secret information is embedded in complex texture regions, making     pixel.
+          it less susceptible to detection by steganalyzers.                                            The key of               above framework is how to design a better distortion
+     •                     To further improve security, Xu-Net and Yedroudj-Net are used as a     function. In the automatic learning framework of distortion based on
+                          discriminator. Experimental comparisons are conducted to assess the     GAN, the                    probability pi,j     of image is obtained using genera-
+                           impact of various steganalyzer combinations on security, aiming to     tive network,      embedding probability pi,j is converted into
+          find  the optimal            combination   of steganalyzers and    improve      the     cost    ρi,j using the transformation Eq. (3), and the                    of secret
+          effectiveness of the discriminative network.                                            information is realized using STC [7] or optimal embedding simulator
+     •                          Extensive experiments demonstrate that UMSA-GAN surpasses the     [8].
+                             existing GAN models in terms of security performance, showcasing
+          superior network performance.                                                           ρi,j  = ln(  1/pi,j −2)                                                         (3)
+                        The remainder of the paper is organized as follows: Section 2 briefly
+gives the     framework                for generating adversarial       networks    and image     2.3.
+steganography                distortion    minimization.        3         offers a   detailed             Multi-scale feature fusion
+explanation     of           the   proposed     methodology.  Section     4  provides     the                    Multi-scale feature fusion is an important topic in machine learning
+experimental results. Finally, Section 5 summarizes the conclusions of                            and is widely applied in various computer vision tasks. The goal is to
+the paper.                                                                                        extract     information from features        at different scales to improve     the
+2.        Preliminaries                                                                           model’s performance when handling complex tasks. Since the                       of
+                                                                                                  an image have different representations at different scales, features from
+          We begin this section by outlining                      structure of GAN. Following     a single scale often cannot fully describe the image. Therefore, by fusing
+that,                           we present a concise overview of the framework for minimizing     information from different scales, the model can learn more compre-
+image steganography                    distortion. Finally, the concept     of    multi-scale     hensive features, improving task accuracy and robustness.
+feature fusion is introduced.                                                                           Multi-scale feature fusion can generally be divided             into two main
+                                                                                                  categories: parallel                          and serial skip            connection
+                                                                                                  structures. Parallel multi-branch networks are typically used for tasks
+2.1.         Generative adversarial network                                                       that require multiple feature extraction paths. The basic idea is to design
+                                                                                                  multiple parallel branches     in    the  network, each       processing  different
+                              GAN [23] is a deep learning model proposed by Ian J. Goodfellow     features     or types of    information,  and then fuse   the    outputs  of  these
+et al. in 2014. GAN consists of two main components: the generatorGand                            branches     to     obtain  a more   comprehensive     feature      representation.
+the discriminatorD, which play with each other to optimize their per-                             Common representative models include Inception-v1 [39], ASPP [40],
+formances.     The            generator’s  task is     to   generate data    as  realistic as     PSPNet [41], and MSTD [42]. In contrast, serial skip connection struc-
+possible in order to “trick” the discriminator. It takes a random noise                           tures   use skip    connections in neural     networks    to link              from
+vectorzas input and generates a sample similar to the real dataG(z). The                          different     layers, effectively  fusing    low-level    texture    features  with
+discriminator’s task is to distinguish between true and false input data. It                      high-level semantic features. Typical serial skip connection structures
+is     a binary classifier             whose output indicates   the  probability that     the     include FDN [43], U-Net [28], ASFF [44], PANet [45], and RSMTD [46].
+input data is true.                                                                               Our method belongs to the latter category, using skip connections for
+                               The training process of GAN is a “binary maximum-minimum game”     fusion to effectively learn more useful features.
+problem,      which           is   essentially      minimization     of     the    generative     3.    Proposed method
+network and the maximization of the discriminative network, as shown
+in Eq. (1):                                                                                                             We propose a new GAN-based image steganographic method called
+              (         )
+minmaxVG     D      D,G       =    Ex∼pdata(x)(x)[log D(x)] + Ez∼pz (z)[log(1−D(G(z)))]           UMSA-GAN, as indicated in Fig. 1. Firstly, a cover image C is fed into our
+                                                                                          (1)     proposed generator to learn an embedding probability map P. After the
+                                                                                                  modification     map M is obtained by the     tanh embedding             simulator,
+wherePdata(x)represents the distribution of the real data andPz(z)is the                          which is summed with          cover             C to gain a stego image S. Finally,
+noise distribution.                                                                               the cover image C and the stego image S are input together into the
+          GAN is optimized alternately in training,      generator                      first     double steganalyzers for adversarial training with the aim               minimizing
+to            the discriminator,       and then the        is     fixed                    to     the generator and discriminator losses.The architecture of the UMSA-
+optimize the generator. In this way, the generator and the discriminator                          GAN is roughly divided into two parts: the generation process and the
+will continuously improve their abilities and eventually reach a balance.                         discrimination     process.   Next, we will     focus       on the design ideas and
+Recently, GAN is mainly applied in the direction of sample data gener-                            structure of the generator and the discriminator, followed by the design
+ation [34], image                                    [35], image restoration [36], image con-     of the loss functions.
+version [37], text generation [38] and so on.                                                     3.1.    Design of the generator
+2.2.         Framework for minimizing image steganography distortion                                    We apply a multi-feature     fusion approach based     on the        residual
+                           The additive distortion minimization framework is of the form [7]:     attention     mechanism in the     generator,           whose structure is shown in
+                                                                                                  Fig. 2. We fuse shallow and deep features of different scales through the
+D(C, S)         = ∑H ∑W       ρi,j ⃒ci,j − si,j⃒                                          (2)     skip    connections   to    achieve complementary     information,        which in-
+              i=1      j=1                                                                        creases the expressive power of the model and better utilizes multi-scale
+          Here,     C  =      (    ci,j) H×Wrepresents      the  cover      image,  S       =     information. In addition, our approach integrates the residual attention
+(si,j     )  H×Wrepresents                     stego image, Hand Ware the height and width of     mechanism,     Res-CBAM,      into  the   contraction     path      the  generator,
+the image,    ρi,j     is          embedding cost of the                   from ci,j to si,j,     which enables the model to focus on the critical regions of cover images,
+                                                                                                  capturing more detailed       information.     The design of the       generator is
+and D(C, S) is the sum of distortions caused by the modifications of each                         specified as follows.
+                                       3
+
+J. Liang et al.    Neurocomputing 632 (2025) 129838
+
+
+
+
+
+
+
+
+
+
+Fig. 1. Architecture of the UMSA-GAN.
+
+
+
+
+
+
+
+
+
+
+       Fig. 2.     The structure of the generator in UMSA-GAN.
+3  .1.  Multi-scale feature fusion                                                  features through concatenations. The design can preserve spatial infor-
+   The  shallow layers of the     generative network are capable             of     mation to a certain extent and help the network to utilize more detailed
+extracting rich texture information and high-resolution image details,              information when recovering the image resolution. However, the skip
+but these shallow features often lack            global semantic understanding,     connections in the U-Net only consider           fusion between feature maps
+they struggle to understand the relationships            and context of various     of the same scale and do not fully utilize the complementarity between
+parts of the image. In contrast, deep features are able to learn high-level         feature maps of different scales. Feature maps of different scales contain
+semantic  information about the     image, which is crucial for          under-     different granularities of information,   from local details to       global
+standing overall content and structure of the image. However, as                    context, respectively. Fusing only feature maps of the same scale limits
+number of network layers deepens and features are downsampled, the                  the network’s ability to utilize multi-scale information, thus affecting its
+spatial resolution of deep features   decreases, resulting in     a      weaker     performance in image processing tasks. To address this problem, this
+ability to perceive the detailed information in the image. During both              paper employs multi-scale feature fusion in    the generative       network.
+down-sampling and up-sampling, the    features   are distorted     to      some     Specifically, a layer of features           expansion path is fused not only
+extent, thus often leading to the         of information loss.                      with      of the same scale in                           path, but also with
+             The U-Net network alleviates this problem to some extent by intro-     features of neighboring scales in the contraction path. The structure of
+ducing skip connections. Skip connections pass shallow features in the              multi-scale feature fusion is shown in Fig. 3.
+contraction path directly to the corresponding layer in the expansion               The featureXnin the nth      of      expand                is fused with the
+path, and then combine shallow texture features with deep semantic                  featureX16− nin the(16 −       n)th layer of the contract block and the max-
+
+       4
+
+J. Liang et al.    Neurocomputing 632 (2025) 129838
+
+
+
+
+
+
+
+
+
+
+                                     Fig. 3.                   Structure of multi-scale feature fusion.
+pooling featureXpool
+                     16− n− 1in the(16 −  n  − 1)th layer of       contract block     regions. To solve  this   problem, we    integrate the            CBAM attention
+through skip connection, and finally the features in the three layers are             mechanism [47] into the generator’s contract path, and modify it based
+fused to obtain      featureXʹ   n+1  . After that, the featureXn+1 in the(n    +     on CBAM by introducing a residual connection into CBAM attention to
+1)th layer of the expand block is obtained by reducing the number of                  constitute the Res-CBAM module. This allows the model to concentrate
+channels   using   1× 1   convolutional     layer. Here, because    the   featur-     on the image’s key parts while suppressing irrelevant regions, resulting
+eX16− n− 1of the (16  − n     − 1)th layer of contract block is different in size     in a better fit of the                  model. Additionally, the use of residual
+from the other two layers, we need to add the max-pooling process to                  connection  aids  network in     capturing feature information              more
+normalize the feature scale. The expression is:                                       effectively.
+                                                                                                    Previously, Squeeze-and-Excitation (SE) [48] based on conventional
+Xpool      Maxpool(X16− n− 1)                                                 (4)     attention models focused solely on channel correlations, overlooking the
+ 16− n− 1  =                                                                          significance of spatial   location        information. In contrast, the proposed
+Xʹ  n+1 =  concatenate(Xn,X16− n,Xpool      )                                 (5)     Res-CBAM attention mechanism enhances the network’s ability to focus
+                                 16− n− 1                                             on image features by incorporating both channel and spatial dimensions.
+Xn+1    =  conv1×1  (Xʹn+1)                                                   (6)     Channel attention manages the distribution of importance across feature
+                                                                                      map channels, while spatial attention emphasizes the crucial pixel re-
+wheren     ∈   {9,10,11,12,13,14}.                                                    gions in the image that are pivotal for classification, ignoring less rele-
+            This allows the network to learn and utilize more shallow features to     vant areas. By   addressing  both     dimensions   simultaneously,           the
+achieve    complementary information,     which in     turn   generates      more     Res-CBAM    mechanism     effectively boosts the   model’s          performance.
+realistic stego images and enhances the model’s performance.                          Fig. 4 shows the architecture of Res-CBAM attention
+                                                                                                    The channel attention module is shown in Fig. 5. Given a featureF,
+3.1.2.     Res-CBAM attention mechanism module                                        Res-CBAM performs both global max-pooling and global avg-pooling to
+  It              was mentioned earlier that U-Net is widely used as a generator.     obtain two global vectorsFcavgandFcmax   . After that, it is fed into the three-
+However, as     a generator,     U-Net shows     some limitations:   during   the     layer MLP (Conv-ReLU-Conv) [49] to perform the “excitation” opera-
+process of feature learning, it treats the feature mappings of different              tion, and its output features are summed. Finally, a gating mechanism
+image      channels    equally,  leading to     excessive attention to the   low-     (sigmoid function) is     used to obtain         the channel attention weightw1,
+frequency      regions      and  insufficient    focus on the      high-frequency     which is multiplied by the input featureFto obtain the channel attention
+
+                                                                                5
+
+J. Liang et al.    Neurocomputing 632 (2025) 129838
+
+
+
+
+
+
+
+Fig. 4. Res-CBAM Attention Architecture.
+
+
+
+
+
+
+
+                                                Fig. 5.     Channel Attention Module.
+featureF1.                                                                                     w2  = sigmoid(    Msconcat)                                                (15)
+Fc avg    =  Avgpool(F)                                                                (7)     F2  = w2⋅F1                                                                (16)
+Fc max    = Maxpool(F)                                                                 (8)     Fʹ  = F+ F2                                                                (17)
+w1    =    sigmoid(MLP(     Fc    avg)+ MLP(    Fcmax))                                (9)     3 2
+                                                                                                  .1.3.  Specific network structure of the generator
+F1    =    w1⋅F                                                                       (10)         We design      multi-scale   fusion        based    on            attention
+                                                                                                       mechanism as a generator. The specific network details of the generator
+                    Fig. 6 illustrates the spatial attention module, and its purpose is to     is shown in Table 1. It has the following characteristics:
+generate a weight matrix to highlight spatially important features and
+suppress     irrelevant         features.       Given a featureF1, the spatial   attention         (1)   The network of the generator consists of 16 layers, as shown in
+module applies the same global avgpooling                          global max-pooling, and               Fig. 2(a). The first 8 layers are contract          which make up the
+also      obtains two global     variables        Fsavg    and Fsmax. Unlike the   channel               contract path. The next 7 layers are expand blocks, and the last
+attention module above, this module performs the computation in the                                      layer is a transposed convolutional layer. The last 8 layers make
+direction of the     channel and splices its      resulting features together           in               up the expansion path.
+          2 to obtainFs                       . Subsequently, the channel is mapped to one         (2)   The contract block consists of a 3 ×       3 convolutional layer with
+dimension by MLP:Ms             concat.        The spatial attention weights w2 are gener-               stride 1 and a 3    3 convolutional layer with stride 2, in addition,
+ated by sigmoid                 concat                                                                       ×
+                                   function, and the weights are multiplied with the input               Res-CBAM attention is integrated into the contract block.         The
+features F1 to get the spatial attention featuresF2. Finally, we addF2with                               components of the               block are shown in Fig. 2(b). After 8
+the       input features    by residual         concatenation to     get the final  output               layers       the contract block, we will get the feature map with the
+featuresFʹ    2    .                                                                                     number of 128 channels and the size of 1     × 1.
+Fs avg    =  Avgpool(F1)                                                              (11)         (3)   The expand block consists of a 5   ×       5 convolutional layer with
+                                                                                                         stride 1 and a 5     × 5 convolutional layer with stride 2       com-
+Fs        =  Maxpool(F1)                                                              (12)               ponents of the expand block are shown in Fig. 2(b). The conv
+   max                                                                                                   block is composed of a 5 ×    5 convolutional layer with stride 2. By
+Fs                                                                                                       adding    the concat operation   to the     expansion path, the  skip
+concat     = Concat(    Fs  ,avg    Fsmax)                                            (13)               connections fuse the contraction path features of different scales,
+                                                                                                         realizing multi-scale feature fusion. Specifically, Thenth layer of
+Ms    concat = MLP(    Fsconcat)                                                      (14)               the expansion path incorporates the features from the(16    −    n)th
+
+
+
+
+
+
+
+
+                                              Fig. 6. Spatial Attention Module.
+                                                                                   6
+
+   J. Liang et al.                                                                                                                                                           Neurocomputing 632 (2025) 129838
+   Table 1                                                                                                             (4)                    To prevent the overfitting problem, a dropout operation [50] is
+   Specific network details of the proposed generator.                                                                        added to layers 9, 10 and 11 of the expansion path.
+ Layer                        Process                          Kernel          Output size                       3  .2.    Design of the discriminator
+                                                               size
+ Input                        /                                /               1
+   Group 1                    Contract Block                   16              (256
+                                                                     ×              ×        ×256)                       The discriminator             plays      a key    role in distinguishing between the
+   Maxpool 1                  MaxPool2d                        (3 ×3)          16            ×                   generator’s output as a cover image or a stego image. Many previous
+   Group 2                    Contract Block                   16    ×         (128 ×128)                        GAN-based steganography methods [24,27,29,31] consider only single
+   Maxpool 2                  MaxPool2d                        (2 ×2)          16            ×                   steganalyzer in the use of the discriminator, i.e.,                        poorly performing
+   Group 3                    Contract Block                   32    ×         (64 ×64)                          Xu-Net, which affects the final performance of the entire network. Since
+   Maxpool 3                  MaxPool2d                        (3 ×3)          32            ×
+   Group 4                    Contract Block                   32    ×         (64 ×64)                                                     discriminator cannot give more effective feedback to the network,
+   Maxpool 4                  MaxPool2d                        (2 ×2)          32            ×                   the       generator     is     unable to    produce more     realistic stego images.      To
+   Group 5                    Contract Block                   64    ×         (32 ×32)                          address this issue, we employ the iterative update strategy of multiple
+   Maxpool 5                  MaxPool2d                        (3 ×3)          64            ×                   steganalyzers proposed by Huang et al.                         train the whole network [33].
+   Group 6                    Contract Block                   64    ×         (32 ×32)                                                   Xu-Net and Yedroudj-Net are used to integrate the discriminator. In
+   Maxpool       7       6    MaxPool2d                        (2 ×2)          64            ×
+                 8            Contract                         128       ×     (16 ×16)                          each       iteration,           only     the    weaker of the     two steganalyzers in   the
+   Group 9                    Expand Block                     (3 ×3)          128          ×                    discriminator is updated, and the gradient obtained from the stronger
+   Skip                       Concatenate Group 9, Group 7     128       ×     (16 ×16)                          one is used to update                 generator. This improves the performance
+   connection 1               and Maxpool 6                    (2 ×2)
+                                                               128       ×                  ×     (8 ×8)         both the generator and the discriminator,                          and solves the problem of
+   Conv 1                     Convolution                      (3 ×3)                       ×                    vanishing gradients.
+   Group 10                   Expand Block                     128                          ×     (4 ×4)
+                                                                         ×                  ×
+   Skip                       Concatenate Group10, Group6      (2 ×2)                       ×                    3
+   connection 2               and Maxpool 5                    128       ×                  ×     (2 ×2)            .3.    Design of the loss functions
+   Conv 2                     Convolution                      (3 ×3)                             (1 ×1)
+   Group 11                   Expand Block                     128       ×     128          ×                            In our network,           both        and the discriminator     play               a
+   Skip                       Concatenate Group11, Group5      (2 ×2)          384          ×
+   connection 3               and Maxpool 4                    128       ×     256          ×                    crucial          role.     Specifically,     the generator is employed to generate       the
+   Conv 3                     Convolution                      (3 ×3)          128          ×     (2 ×2)         embedding              probability     map, while     the     discriminator D is    used  to
+                                                                                            ×
+   Group 12                   Expand Block                     128       ×     384          ×                    distinguish whether it is a cover image or a stego image.
+   Skip                       Concatenate Group12, Group4      (3 ×3)          256          ×     (4 ×4)                                     We use two steganalyzersD1andD2in the discriminator, and in each
+   connection 4               and Maxpool 3                    128       ×     128          ×                    iteration                                        updates the weaker one. Therefore, the loss
+   Conv 4                     Convolution                      (5 ×5)          384          ×                    function of the discriminator is described:
+   Group 13                   Expand Block                     /               256          ×     (8 ×8)
+   Skip                       Concatenate Group13, Group3      384       ×     128          ×                    lD     =  max    {     y0    log( Di(X)   )  y1  log(    Di(Y))}                        (19)
+   connection 5               and Maxpool 2                    (1 ×1)          (16 ×16)                                    i∈{1,2}     −               −
+   Conv 5                     Convolution                      128       ×     320          ×
+   Group 14                   Expand Block                     (5 ×5)          (16 ×16)                          wherein, Di(X)andDi(Y)denote the discriminative results of cover im-
+   Skip                       Concatenate Group14, Group2      /               256          ×                    ages and stego                               in thei-th steganalyzer, andy0andy1are the real
+   connection 6               and Maxpool 1                    384       ×     (16 ×16)                          labels of input images.
+   Conv 6                     Convolution                      (1 ×1)          64
+   Group 15                   Expand Block                     128             (32
+                                                                         ×               ××32)                                        The generator loss consists of two parts. The first part,lG, defined in
+   Skip                       Concatenate Group 15 and         (5 ×5)          160          ×                    Eq.(20),         which represents     the     adversarial     loss    against       stronger
+   connection 7               Group 1                          /               (32 ×32)                          steganalyzer in the discriminator, and is used to improve the undetect-
+   Group            16        DeConvolution                    384       ×     128          ×                    ability of stego images.
+                    17        ReLU(Sigmoid− 0.5)               (1 ×1)          (32 ×32)
+                                                               128             32                                  1
+                                                               (5 ×5)    ×     (64       ×64)×                   l G    =  min    {    −    y0log( Di(X)   )  −y1 log(    Di(Y))}                        (20)
+                                                               /               80            ×                             i∈{1,2}
+                                                               320       ×     (64 ×64)                                                   The second part is the entropy losslG, defined in Eq.(21), which is
+                                                               (1 ×1)          64            ×                   used to guarantee the required payload of stego images.
+                                                               64    ×         (64 ×64)
+                                                               (5 ×5)          16            ×                   l 2
+                                                               /               (128 ×128)                          G    =  (c −    H   ×    W×    q)2                                                    (21)
+                                                               160       ×     32            ×                   whereHandWare                            height and width of cover images, respectively, qis
+                                                               (1 ×1)          (128 ×128)
+                                                               32    ×         1    ×                            the payload andcis                           capacity which is calculated from the embedding
+                                                               (5/     ×5)     (2561×        ×256)               probability to ensure the payloads:
+                                                               80              (256 ×256)                                               (              )
+                                                               (1 ×1)×                                           c  =    ∑H   i=1   ∑W                 log2p+1      log2p− 1      log2p0                 (21)
+                                                               16    ×                                                                  j=1      − i,j        i,j − i,j        i,j   − i,j    i,j
+                                                               (5/     ×5)
+                                                               1     ×                                             i,j   =    i,j   =   pi,j/2                                                           (22)
+                                                               (5/     ×5)                                               + p− 1 + p0     =   1                                                           (23)
+                                                                                                                   i,j        i,j       i,j
+           layer of the contraction path and the max-pooled features from                                                To the end, we define the total loss function of generator G:
+the(16 −                   n  −     1)th layer. Where, we perform a 2 ×                        2 max-pooling     lG      = − α ×      l1G   + β ×  l2G                                                   (24)
+ layer                  with  stride     2.  After the multi-scale feature                 fusion,       the
+           number of channels will increase. In order to reduce the calcu-                                       whereα           = 1andβ     =      10− 7, were mentioned in previous reference [27].
+           lations, a 1       ×                   1 convolutional layer with stride 1 is utilized.
+
+                                                                                                      7
+
+J. Liang et al.                                                                                                                                Neurocomputing 632 (2025) 129838
+4.  Experimental results and analysis                                                 GAN-based steganography methods (UT-GAN [27], SPAR-RL [29] and
+                                                                                      Steg-GMAN [33]).
+4.1.  Experimental setup                                                                                      Table 2 and Fig. 7 provide experiments for various steganographic
+                                                                                      approaches     under     multiple    steganalyzers,        using   Steg-GMAN       as the
+    For the experiments, BOSSBase [51] and BOWS2 [52] are selected,                   baseline.       It can be   seen that the        experiment considers the        payloads
+each containing 10,000 grayscale images of size 512     ×          512. To resize     ranging     from 0.1 bit per     pixel       to  0.5    bpp for    each    steganographic
+    images to dimensions of 256     ×     256, we use        function ‘imresize’.     method. Notably, all GAN-based methods in the study involve training a
+          In the network training phase, BOWS2 is used as the training set, and 8     model at a payload of 0.4 bpp, followed by using this trained model to
+          cover images are fed to the generator as a group. In addition, the Adam     generate stego images at various embedding rates.
+           optimizer is used with a learning rate of 0.0001, and the decay is 0.4                               The results of the experiments consistently show UMSA-GAN’s su-
+          times per 20 epochs. Finally, BOSSBase is for testing, ensuring evalua-     perior     performance     compared to the       other steganographic            methods.
+tion of model performance.                                                            Note that compared to the baseline network Steg-GMAN, UMSA-GAN
+                                                                                      obtains 1.40 %, 3.87 %, 6.36 %, 8.84 %, and 10.24 % boosts at 0.4
+4.2.  Steganalyzers                                                                   and 9.01 %, 1.13 %, 0.10 %, 1.26 %, and 9.37 % increases at 0.1 bpp for
+    To evaluate    the        safety performance on BOSSBase, five      different     five steganalyzers, respectively.
+steganalyzers are used, one of which is                      the method of manual     4 .4. Ablation study
+feature design, and the other four are built on CNN.
+•   SRM [15]: Image residuals are obtained using various high-pass fil-               4 .4.1.     Comparison of different attention mechanisms
+    ters,           then fourth-order co-occurrence matrix features are extracted                               Three attentional mechanisms namely Squeeze-and-Excitation (SE)
+    from the quantized truncated residuals,             and finally an integrated     [48], Efficient Channel Attention (ECA) [53] and Res-CBAM are used in
+    FLD-based classifier is used for classification.                                  this experiment. Since Res-CBAM is introduced earlier, SE and ECA are
+•   Xu-Net [18]: Six sets of convolutional layers are employed which can              briefly described below.
+    extract     hierarchical  features from the  input image.       Additionally,                             SE: It introduces a channel-wise attention mechanism with two key
+    Xu-Net integrates 1       ×       1 convolutions to effectively reduce dimen-     operations: squeezing and exciting. Squeezing aggregates spatial infor-
+    sionality            while retaining feature richness, thereby optimizing the     mation across feature maps            to  derive           channel descriptors, capturing
+    processing     of    extracted information.  Finally, batch     normalization     global statistical                 context. In the exciting phase, these descriptors pass
+    plays  a crucial        role in  stabilizing training  by standardizing input     through fully connected layers to compute adaptive weights per chan-
+    values across network layers.                                                     nel. These weights dynamically recalibrate each channel’s importance in
+                                                                                      the original feature maps based on its relevance to the task.
+•   Yedrouj-Net [19]: It consists of a preprocessing block, five convolu-                                    ECA: It is a module designed to improve the focus of convolutional
+    tional blocks, a fully connected block composed of three fully con-               neural networks on relevant features by enhancing channel-wise atten-
+    nected layers, and a softmax layer, which enhances the network’s                  tion mechanisms. Unlike some other methods that reduce dimension-
+    detection performance.                                                            ality, ECA achieves this through 1D convolution, allowing for effective
+•   Ye-Net [20]: It initializes the weights of its first layer using SRM’s            Table 2
+    fundamental high-pass         filtering    technique, effectively suppressing     Detection     error rate    of different   steganographic   methods     under      multiple
+    the image’s inherent content. Additionally, to enhance its ability to             steganalyzers.
+    capture the embedded signal’s structure, Ye-Net employs the trun-
+    cated linear unit as activation function.                                           Steganalysis      Steganography     0.1        0.2        0.3         0.4        0.5
+•   SR-Net     [21]:     It operates by sequentially     processing input    data                                           bpp        bpp        bpp         bpp        bpp
+    through three        key components. Firstly, it     extracts noisy residuals       SRM               S-UNIWARD         42  .35    33  .81    25  .73     18 .20     17 .56
+    from the input signals.       Secondly, a dimensionality       reduction step                         HILL              43  .22    34  .46    29  .58     24 .50     19 .54
+    enhances computational efficiency. Finally, the network concludes                                     UT-GAN                .35    38  .21    32  .38     28 .64     24 .38
+    with a standard fully connected layer, which is then followed by a                                    SPAR-RL           44  .94    39  .15    33  .29        .34     25 .33
+    softmax layer to perform linear classification, thereby categorizing                                  Steg-GMAN         45  .87    40  .34    34  .69     30 .62     26 .15
+                                                                                                          UMSA-GAN          46  .52    43  .13    38  .33     33 .38     27 .35
+    the processed features into distinct classes.                                       Xu-Net            S-UNIWARD         45  .80        .95    34  .05     27 .58        .75
+                                                                                                          HILL              44  .11    39  .23    33  .84     26 .99     23 .01
+    For    manual     feature design-based     methods,   including      SRM, the                         UT-GAN            45  .05    41  .00    36  .30     32 .30     25 .70
+        dataset is split into two equal halves. Specifically, 5000 pairs of cover                         SPAR-RL               .27        .07        .57     35 .53        .73
+                                                                                                          Steg-GMAN             .03    42  .30    38  .95     34 .85     29 .32
+          images and 5000 pairs of stego images for training and testing, respec-                         UMSA-GAN          46  .55    43  .55    41  .05     36 .20     30 .75
+tively.             For CNN-based steganalyzers like Xu-Net, Ye-Net, Yedrouj-Net,       Yedroudj-         S-UNIWARD         45  .60    34  .05    25  .00     18 .40        .35
+             SR-Net, typically the dataset are divided into training, validation,       Net               HILL              42  .80    30  .32    24  .15     17 .33     15 .08
+and testing sets with a ratio of 5:1:4.                                                                   UT-GAN            46  .70    37  .05    28  .80     24 .35     19 .85
+    Detection error ratePEis used to evaluate the security performance,                                   SPAR-RL           47  .72    39  .52    32  .89     28 .59        .77
+                                                                                                          Steg-GMAN             .65    42  .88    35  .25     29 .10     23 .45
+which is formulated as:                                                                 Ye-Net            UMSA-GAN          49  .70    43  .95    36  .55     30 .95     25 .50
+      1                                                                                                   S-UNIWARD             .67    32  .60    23  .70        .90        .55
+PE  =     (PFA + PMD)                                                        (25)                         HILL              43  .21    31  .63    22  .95     18 .10     13 .20
+      2                                                                                                   UT-GAN            44  .09    34  .80    29  .05     24 .55     19 .60
+    HerePFAis the false alarm probability andPMDis the missed detection                                   SPAR-RL           45  .66    36  .50    32  .90     26 .29     23 .74
+probability.                                                                                              Steg-GMAN         47  .55    40  .70    34  .60     30 .55     24
+                                                                                        SR-Net            UMSA-GAN          48  .15    41  .80    38  .20     33 .25     28 .20
+                                                                                                          S-UNIWARD         33  .60    22  .49    16  .45     14 .05     11 .00
+4.3.  Security performance                                                                                HILL              35  .48    26  .37    22  .00     17 .94     14 .31
+                                                                                                          UT-GAN            39  .81    29  .25    26  .70        .10     16 .75
+                                                                                                          Steg-GMAN         42  .88    36  .90    30  .50     25 .50     21 .00
+    We evaluate six steganographic methods, including the traditional                                     SPAR-RL               .00    32  .52    27  .23     22 .81     17 .67
+steganographic                    methods (S-UNIWARD [9] and HILL [11]) and three                         UMSA-GAN          46  .90    38  .15    34  .05     28 .10     23 .10
+                                                                      8
+
+J. Liang et al.  Neurocomputing 632 (2025) 129838
+
+so
+>
+4s  4s
+ze  ae
+2  Eo  Steg-GMAN
+Ess  Ess
+3  30
+a  \  &
+2s
+1s  a  a  a  os  20  a  os  as
+Payload  Payload
+
+(a)  SRM  (b) Xu-Net
+
+50  2  50
+HILL  3s
+> as  2  UT-GAN  40  Urean
+Sicp-GMAN  9
+
+Eas
+Eso
+3%
+Bas
+Sx.
+20
+1s
+1s
+10
+a  os  os  a  oa  os
+Payload  Payload
+
+(c) Yedroudj-Net  (d) Ye-Net
+
+
+                                4s                                           SUNIWARD]
+                                                                             itt
+                                                                             UT-GaN
+                       0
+                                                                         2
+                      2s
+                      00                                 ~
+
+                      Z,                                                                   SS
+
+                                1s
+
+                                10
+
+                                              on     Payload     (bpp)   on                os
+                                                              (e) SR-Net
+                             Fig. 7.          Steganography performance comparison of different steganographic methods under five steganalyzers.
+  local cross-channel interactions.                                                                 attention mechanism into our baseline network Steg-GMAN provides
+                            Table 3 shows the undetectability of different attention mechanisms     3 .01 %, 2.41 %,                    8.02 % improvement in Xu-Net, Yedroudj-Net, and
+  with three                      commonly used CNN-based steganalyzers.          From the data     Ye-Net,     while SE and      ECA bring the     baseline     network      Steg-GMAN
+  analysis   in  the table,  it  is obtained    that         integrating    the        Res-CBAM
+                                                                                                    Table 4
+  Table 3                                                                                           Security performance of our generator network with different discriminators at
+  Detection error rates for different attention mechanisms at 0.4bpp.                               0.4bpp.
+  Attention Mechanism        Xu-Net               Yedroudj-Net               Ye-Net                   Discriminator               SRM        Xu-        Yedroudj-     Ye-        SR-
+  None (Steg-GMAN)    34         .85 -            29 .10 -                   30 .55 -                                                        Net        Net           Net        Net
+  SE                  30         .45     ↓           .75     ↓               24 .90     ↓             Xu-Net                      27 .98     35 .55     28.60         30 .55     23 .60
+  ECA                 29         .40     ↓        23 .25     ↓               23 .75     ↓                                         22 .93     25 .00     20.90         21 .45     19 .70
+  Res-CBAM            35         .90 (þ3.01)      29 .80 (þ2.41)             33 .00 (þ8.02)           Xu-Net    &Yedroudj-Net     33 .38     36 .20     30.95         33 .25     28 .10
+
+                                                                                    9
+
+J. Liang et al.                                                                                                                              Neurocomputing 632 (2025) 129838
+security performance down.                                                                       undetectability of the stego images. In addition, it can be noticed that
+                                                                                                 both Variant   #1 and Variant #2 improve the steganography           perfor-
+4.4.2.     Comparison of different discriminators                                                mance more consistently, and in Xu-Net and Ye-Net, Variant #2 slightly
+       In  this    experiment,       the security      our   generator    network         is     outperforms Variant #1 in improving the steganographic performance,
+compared under different discriminators of Xu-Net, Yedroudj-Net and                              while in  Yedroudj-Net     and SR-Net,    Variant #1 slightly    outperforms
+Xu-Net     & Yedroudj-Net. Table 5 displays the experimental results.                            Variant #2.
+       From Table 4, the following analytical results are obtained.                              4 .5.  Display of visualization results
+       ①   Xu-Net alone       is  used as  the     discriminator     to      get more secure
+                              steganographic images than Yedroudj-Net alone. This is because     4
+                          if too strong a steganalyzer is assigned to the discriminator, the       .5.1. Analysis of the model iteration process
+                             generated stego images are easily detected, which is not condu-         Fig     8 illustrates different iterative modification maps of two cover
+                         cive to the training of the generator. Thus, we adopt a strategy of     images. It can be observed that as the number of model iterations in-
+           updating, only         the weaker     of  two         steganalyzers     in            creases, the changes in            modification maps show a gradual tendency
+           discriminator          updated, and                gradient     obtained from the     to concentrate towards the texture and edge         regions from the initial
+           stronger one is used to update the generator.                                         random    distribution state. This    phenomenon demonstrates    that    the
+                                                                                                 learning               of the model improves with iteration, resulting in an
+           A         combination  of  Xu-Net              Yedroudj-Net is used, and      the     increased ability to embed secret information in these regions. Conse-
+       ②   network is trained with the         &                                                 quently, this makes the stego images less likely to be detected.
+                                                        above strategy. The experiments show
+           that                     compared to Xu-Net, the obtained detection error rate is     4
+                              significantly improved by 19.30 %, 1.83 %, 8.22 %, 8.84 %, and       .5.2. Analysis of embedding probability maps and modification maps
+           19.07 % respectively.                                                                          As illustrated in Fig. 9, for the two cover images 10.pgm and 1013.
+                                                                                                 pgm, the embedding probability maps and modification maps of three
+       From the above analysis, we can see that              diverse          discriminators     methods, UT-GAN, Steg-GMAN and UMSA-GAN. From these maps, it is
+affect the security performance of steganography. Taking into account                            clear that UMSA-GAN embeds more secret information into the texture
+the network’s effectiveness and performance, Xu-Net and Yedroudj-Net                             regions compared to             other two methods. The embedding probability
+are used as a discriminator.                                                                     map is clearer,            the contours of the image in the modification map
+                                                                                                 are sharper          and less introduced noise. In contrast, UT-GAN does not
+4.4.3.     Comparison of the variants                                                            effectively learn  the edge   texture  region of  image, resulting        in
+                             To enhance security performance, our approach is based on Steg-     blurred   probability  maps and more noise     in the modification      map.
+GMAN with improvements. Thus, the effectiveness of two main contri-                              Similarly, although Steg-GMAN exhibits better learning capability than
+butions is validated, namely the multi-scale feature fusion through skip                         UT-GAN,     it also   suffers from     blurring when        embedding secret
+connections and the                            mechanism.                                        information.
+                           Variant #1: The Res-CBAM attention is removed from the generator,         Our   method   learns    clearer  probability maps, which      is mainly
+keeping the other parts unchanged. Through skip connections, multi-                              attributed  to     the fact that our  proposed    multi-scale feature fusion
+scale      feature fusion     is     conducted,     where coarse-grained        and    fine-     method and residual attention mechanism, the Res-CBAM method, have
+grained features from different scales are subjected to concat operations.                       better learning abilities, especially for texture-complex regions such as
+                            Variant #2: Integrate only the Res-CBAM attention mechanism into     edges.
+the generator’s contraction path, resulting in the generator to focus on                         4
+important regions and generate stego images that are more difficult to                            .6.   Training time
+detect by the steganalyzers.                                                                                 To evaluate the computational efficiency of UMSA-GAN, we compare
+                               In the following, Steg-GMAN, Variant #1, Variant #2 and UMSA-     it  with the training time of 120,000 iterations  for     the three stegano-
+GAN are compared, and four popular                              CNN-based steganalyzers (Xu-     graphic methods UT-GAN, SPAR-RL, and Steg-GMAN. This experiment
+Net, Yedroudj-Net, Ye-Net and SR-Net) are used to evaluate the steg-                             is given in Table 6.
+anography performance at 0.4 bpp. The ablation study is presented in                                 It      is evident that Steg-GMAN takes the longest time to train, while
+Table 5. It can be seen that both Variant #1 and Variant #2 have higher                          UMSA-GAN’s training time is comparable to that              UT-GAN, which is
+detection error rates than Steg-GMAN, respectively, while UMSA-GAN                               mainly due to the fact that using small batches of image feeds reduces
+achieves the highest detection error rate, which indicates the best se-                          the training time.
+curity performance among the evaluated methods. As can be seen, both
+components of the generator, Variant #1                            Variant #2, contribute to     5.
+the                                             respectively, and are combine to achieve the         Conclusions
+optimal security performance.                                                                              In this paper, we present a novel adaptive steganography architec-
+                           According to the experimental findings, UMSA-GAN not only aids in     ture named UMSA-GAN. Firstly, multi-scale feature information is fused
+training     the   network           more  effectively    but     also    enhances       the     utilizing skip     connections,  allowing the  generator to   employ    more
+                                                                                                 shallow features for information complementation and enhancement. In
+Table 5                                                                                          addition, we design a residual attention model, Res-CBAM, which is
+Detection error rates ofdifferent steganalyzers for Steg-GMAN, UMSA-GAN, and                     integrated into the generator network, allowing the model            concen-
+two variants at 0.4 bpp.                                                                         trate   accurately     on complicated  texture regions. Finally, to  further
+Steganography        Xu-Net            Yedroudj-Net       Ye-Net          SR-Net                 enhance security performance, dual steganalyzers are employed as our
+Steg-GMAN            34.85 -               .10 -          30 .55 -        25 .50 -               discriminator. A              number of experiments show that UMSA-GAN could
+Variant #1           35 .65              29.90            32.60           27 .85 (+9.22)         effectively learn     the features of  cover   images and generate    better
+                     (+2.30)             (+2.75)          (+6.71)                                embedding probability maps.
+Variant #2           35 .90              29.80            33.00           26 .85 (+5.29)                         However, the current method has some problems that are worth
+UMSA-GAN             (+3.01)             (+2.41)          (+8.02)                                further exploring. First, the approach is only applicable in the spatial
+                     36 .20              30.95            33.25           28 .10                 domain. In future, we will further investigate how to design a universal
+                     (þ3.87)             (þ6.36)          (þ8.84)         (þ10.20)               steganography framework for both spatial and JPEG domains. Second,
+                                                                                 10
+
+    J. Liang et al.         Neurocomputing 632 (2025) 129838
+
+                     ES
+        wif          ws     Ps
+        a
+
+
+
+
+    ett                     Bp, ane
+    a ‘  oo gk  eee         ee
+
+
+
+        (a) (b) (c) (d) (e)
+Fig. 8. Visualization of different iterative modification maps of the cover images at 0.4
+1000 iterations. (c) 10,000 iterations. (d) 60,000 iterations. (e) 120,000 iterations. bpp. (a) The cover images “10.pgm” and “1013.pgm” from BOSSBase. (b)
+
+
+
+
+
+
+
+
+        (a)    (b)
+   Ags        va  Fi
+   od        ae
+
+
+
+    Ea
+    aux    Ne
+        ie
+        &
+
+
+
+
+
+
+    ad    rand
+
+        Re
+
+
+        (c) (d) (e) ()
+Fig. 9. Visualization ofthe embedding probability maps and of the images under UT-GAN, Steg-GMAN, and UMSA-GAN at 0.4 bpp. (a) “10.
+pgm” from BOSSBase. (b) “1013.pgm” from BOSSBase. (c) The modification maps of the cover image “10.pgm”. (d) The embedding probability maps of the cover
+image “10.pgm”. (e) The modification maps of the cover image “1013.pgm”. (f) The embedding probability maps of the cover image “1013.pgm”.
+
+
+
+    11
+
+J. Liang et al.                                                                                                                                              Neurocomputing 632 (2025) 129838
+Table 6                                                                                                     [12]  V                Sedighi, R  Cogranne, J     Fridrich, Content-adaptive steganography by
+Training time of 120,000 iterations for different steganographic methods                                          minimizing statistical detectability, IEEE Trans     Inf. Forensics Secur                  11 (2) (2015)
+                                                                                                                  221–234
+Different methods            UT-GAN         SPAR-RL           Steg-GMAN        UMSA-GAN                     [13]  T Pevn`y, T                  Filler, P        Bas, Using high-dimensional image models to perform highly
+Training time(h)             5.63           6                 14.2             5.61                               undetectable steganography, June 28-30, 2010, Revised Selected Papers 12, in:
+                                                                                                                  nformation Hiding: 12th International Conference, IH 2010, I, Springer, Calgary,
+                                                                                                            [14]  AB,J             Canada, 2010, pp        161–177     June 28-30, 2010, Revised Selected Papers 12
+                                                                                                                                   Kodovsky, J      Fridrich, V Holub, Ensemble classifiers for steganalysis of digital
+the generator uses multiple convolutional operations to extract feature                                           media, IEEE Trans                      Inf. Forensics Secur 7 (2) (2011) 432–444
+information,  which makes the     model “bloated”                 In  future       work,         we         [15]  JInf.            Fridrich, J     Kodovsky, Rich models for steganalysis of digital images, IEEE Trans
+intend to  propose a lightweight                network as      a generator to              improve         [16]  T                Forensics Secur         7 (3) (2012) 868–882
+                                                                                                                                   Denemark, V      Sedighi, V     Holub, R   Cogranne, J Fridrich, Selection-channel-
+steganographic efficiency while ensuring steganographic security                                                  aware rich model for steganalysis of digital images, in: 2014 IEEE international
+                                                                                                                  workshop on information forensics and security (WIFS), IEEE, 2014, pp     48–53
+CRediT authorship contribution statement                                                                    [17]  K He, X              Zhang, S          Ren, J  Sun, Deep residual learning for image recognition, in:
+                                                                                                            [18]  ProceedingsG                 of,  IEEE Conf. Comput     Vis Pattern Recognit (2016) 770–778
+                                                                                                                                   Xu, H.-Z    Wu, Y.-Q        Shi, Structural design of convolutional neural networks for
+Wu Haotian: Writing              –     review    &                    editing, Software, Investigation,     [19]  steganalysis, IEEE Signal Process          Lett     23 (5) (2016) 708–712
+Formal analysis,                            Zhao Junfeng:                      –                  &               M Yedroudj, F                     Comby, M Chaumont, Yedroudj-net: an efficient cnn for spatial
+                                                                                                                  steganalysis, in: 2018 IEEE international conference on acoustics, speech and
+          Software, Data curation               Song Xianhua: Writing          –    review        &               signal processing (ICASSP), IEEE, 2018, pp     2092–2096
+editing,   Supervision,       Project  administration,          Investigation,                  Funding     [20]  J                Ye, J Ni, Y      Yi, Deep learning hierarchical representations for image
+acquisition     Liang Jiaqi: Writing            –   original  draft,           Visualization, Vali-         [21]  steganalysis, IEEE Trans                  Inf. Forensics Secur 12 (11) (2017) 2545–2557
+dation, Methodology, Investigation,                   Formal  analysis,    Data               curation,           M Boroumand, M Chen, J                     Fridrich, Deep residual network for steganalysis of
+                                                                                                                  digital images, IEEE Trans                 Inf. Forensics Secur 14 (5) (2018) 1181–1193
+Conceptualization                 Xie Wei: Writing  – review    &             editing, Supervision,         [22]  X Deng, B                  Chen, W       Luo, D   Luo, Fast and effective global covariance pooling
+Investigation, Formal analysis, Data curation                                                                     network for image steganalysis, : Proc     ACM Workshop Inf. Hiding Multimed
+                                                                                                            [23]  SecurI           (2019) 230–234
+                                                                                                                                   Goodfellow, J    Pouget-Abadie, M     Mirza, B Xu, D   Warde-Farley, S   Ozair,
+Declaration of Competing Interest                                                                                 A Courville, Y                    Bengio, Generative adversarial nets, Adv Neural Inf. Process   Syst
+                                                                                                            [24]  27 (2014) 2672–2680
+                                        The authors declare that they have no known competing financial           W Tang, S                  Tan, B        Li, J Huang, Automatic steganographic distortion learning
+                                                                                                                  using a generative adversarial network, IEEE Signal Process     Lett                   24 (10) (2017)
+interests or personal relationships that could have appeared to influence                                         1547–1551
+the work reported in this paper                                                                             [25]  S                Ioffe, Batch normalization: Accelerating deep network training by reducing
+                                                                                                            [26]  internalX            covariate shift, arXiv preprint arXiv:1502.03167 (2015) 448–456
+                                                                                                                                   Glorot, A   Bordes, Y   Bengio, Deep sparse rectifier neural networks, : Proc
+Acknowledgements                                                                                                  Fourteenth Int                    Conf. Artif. Intell Stat., JMLR Workshop Conf. Proc   (2011)
+                                                                                                                  315–323
+This work is supported by the Shandong Provincial                                                           [27]  J                Yang, D   Ruan, J       Huang, X   Kang, Y.-Q Shi, An embedding cost learning
+                                                                                                                  framework using gan, IEEE Trans            Inf. Forensics Secur     15 (2019) 839–851
+Foundation (CN) (ZR2022LLZ003),                                      National Natural Science Foun-         [28]  O Ronneberger, P                       Fischer, T     Brox, U-net: Convolutional networks for biomedical
+dation of China (12471422) and the Heilongjiang Provincial Natural                                                image segmentation, October 5-9, 2015, proceedings, part III 18, in: Medical image
+Science Foundation (CN) (LH2022F032)                                                                              computing and computer-assisted intervention–MICCAI 2015: 18th international
+                                                                                                                  conference, Springer, Munich, Germany, 2015, pp     234–241     October 5-9, 2015,
+                                                                                                                  proceedings, part III 18
+Data availability                                                                                           [29]  W Tang, B Li, M Barni, J                   Li, J         Huang, An automatic cost learning framework for
+                                                                                                                  image steganography using deep reinforcement learning, IEEE Trans                         Inf. Forensics
+Data will be made available on request                                                                      [30]  SecurK           16 (2020) 952–967
+                                                                                                                                   Arulkumaran, M.P        Deisenroth, M    Brundage, A.A      Bharath, Deep reinforcement
+                                                                                                                  learning: A brief survey, IEEE Signal Process     Mag     34 (6) (2017) 26–38
+References                                                                                                  [31]  J                Zhao, S          Wang, A stable gan for image steganography with multi-order feature
+                                                                                                            [32]  fusion, Neural Comput                    Appl     34 (18) (2022) 16073–16088
+[1]   H Al-Dmour, A    Al-Ani, A steganography embedding method based on edge                                     C.-Y               Lee, S  Xie, P      Gallagher, Z   Zhang, Z Tu, Deeply-supervised nets in: Artificial
+      identification and xor coding, Expert Syst      Appl 46 (2016) 293–306                                [33]  intelligenceD              and statistics, Pmlr, 2015, pp     562–570
+[2]   X Duan, B Li, Z   Yin, X     Zhang, B           Luo, Robust image steganography against lossy                                Huang, W    Luo, M      Liu, W     Tang, J Huang, Steganography embedding cost
+      jpeg compression based on embedding domain selection and adaptive error                                     learning with generative multi-adversarial network, IEEE Trans     Inf. Forensics
+      correction, Expert Syst  Appl    229 (2023) 120416                                                    [34]  SecurA           (2023)
+[3]   Zhang K.A., Cuesta-Infante A., Xu L., et al           SteganoGAN: High capacity image                                        Shrivastava, T   Pfister, O     Tuzel, J Susskind, W   Wang, R      Webb, Learning from
+      steganography with GANs[J] arXiv preprint arXiv:1901.03892, 2019                                            simulated and unsupervised images through adversarial training, Proc                          IEEE Conf.
+[4]   Y Yao, J Wang, Q       Chang, et al., High invisibility image steganography with                      [35]  ComputA              Vis     Pattern Recognit     (2017) 2107–2116
+      wavelet transform and generative adversarial network[J], Expert Syst         Appl     249                                    Radford, Unsupervised representation learning with deep convolutional
+      (2024) 123540                                                                                         [36]  generativeS          adversarial networks, arXiv preprint arXiv:1511.06434 (2015)
+[5]   T Bui, S Agarwal, N     Yu, J    Collomosse, RoSteALS: robust steganography using                                            Iizuka, E   Simo-Serra, H     Ishikawa, Globally and locally consistent image
+      autoencoder latent space, Proc   IEEE/CVF Conf. Comput      Vis     Pattern Recognit                  [37]  completion,Y                 ACM Trans     Graph     (ToG) 36 (4) (2017) 1–14
+      (CVPR (2023) 933–942                                                                                                         Dalva, S.F  Altındi¸s, A     Dundar, Vecgan: Image-to-image translation with
+[6]   X Hu, S Li, Q    Ying, W     Peng, X  Zhang, Z       Qian, Establishing robust generative                   interpretable latent directions, in: European Conference on Computer Vision,
+      image steganography via popular stable diffusion, IEEE Trans         Inf. Forensics Secur             [38]  Springer, 2022, pp                     153–169
+      19 (2024) 8094–8108                                                                                         M Kang, J.-Y                 Zhu, R      Zhang, J     Park, E Shechtman, S Paris, T     Park, Scaling up
+[7]   T Filler, J  Judas, J  Fridrich, Minimizing additive distortion in steganography                            gans for text-to-image synthesis, : Proc     IEEE/CVF Confer-ence Comput     Vis
+      using syndrome-trellis codes, IEEE Trans       Inf. Forensics Secur  6 (3) (2011)                     [39]  PatternC             Recognit     (2023) 10124–10134
+      920–935                                                                                                                      Szegedy, W       Liu, Y Jia, et al., Going deeper with convolutions[C], Proc    IEEE
+[8]   J Fridrich, T  Filler, Practical methods for minimizing embedding impact in                           [40]  Conf.L           Comput           Vis  Pattern Recognit   (2015) 1–9
+      steganography, in: in: Security, Steganography, and Watermarking of Multimedia                              .C               Chen, G          Papandreou, I   Kokkinos, et al., Deeplab: semantic image
+      Contents IX, 6505, SPIE, 2007, pp     13–27                                                                 segmentation with deep convolutional nets, atrous convolution, and fully
+[9]   V Holub, J Fridrich, T              Denemark, Universal distortion function for steganography         [41]  connectedH           crfs[J], IEEE Trans     Pattern Anal     Mach     Intell   40 (4) (2017) 834–848
+      in an arbitrary domain, EURASIP J         Inf. Secur 2014 (2014) 1–13                                                        Zhao, J   Shi, X      Qi, et al., Pyramid scene parsing network[C], Proc     IEEE Conf.
+[10]  V Holub, J           Fridrich, Designing steganographic distortion using directional filters,         [42]  ComputC              Vis     Pattern Recognit     (2017) 2881–2890
+      in:  2012 IEEE International workshop on information forensics and security                                                  Zhang, Y    Tao, K    Du, et al., Character-level street view text spotting based on
+      (WIFS), IEEE, 2012, pp     234–239                                                                          deep multisegmentation network for smarter autonomous driving[J], IEEE Trans
+[11]  B Li, M     Wang, J Huang, X     Li, A new cost function for spatial image                            [43]  Artif. Intell                3 (2) (2021) 297–308
+      steganography, in: 2014 IEEE International conference on image processing (ICIP),                           T.Y                Lin, P  Dollar, ´   R Girshick, et al., Feature pyramid networks for object
+      IEEE, 2014, pp   4206–4210                                                                            [44]  detection[C], Proc                     IEEE Conf. Comput     Vis Pattern Recognit    (2017) 2117–2125
+                                                                                                                  Liu S., Huang D., Wang Y                        Learning spatial fusion for single-shot object detection
+                                                                                                                  [J]              arXiv preprint arXiv:1911.09516, 2019
+
+                                                                                   12
+
+    J. Liang et al.                                                                                                                 Neurocomputing 632 (2025) 129838
+    [45]  S. Liu, L. Qi, H. Qin, et al., Path aggregation network for instance segmentation[C],      Haotian    Wu received the B.S.        in Information       and
+          Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (2018) 8759–8768.                          Computational Science and        the M.S. degree in Mathematics
+    [46]  C. Yang, M Chen, Y. Yuan, et al., Reinforcement shrink-mask for text detection[J],         from  Harbin University of Science and      Technology, Harbin,
+          IEEE Trans. Multimed. 25 (2022) 6458–6470.                                                 China, in  2019 and  2022, respectively, where is     currently
+    [47]  S. Woo, J. Park, J.-Y. Lee, I.S. Kweon, Cbam: Convolutional block attention                pursuing a Ph.D. in Mathematics. He is currently a Lecturer in
+          module, : Proc. Eur. Conf. Comput. Vis. (ECCV (2018) 3–19.                                 the Department of Applied Mathematics, Harbin University of
+    [48]  J. Hu, L Shen, G. Sun, Squeeze-and-excitation networks, : Proc. IEEE Conf.                 Science and Technology. His current research interests include
+          Comput. Vis. Pattern Recognit. (2018) 7132–7141.                                           digital image steganography and artificial intelligence security.
+    [49]  A. Pinkus, Approximation theory of the mlp model in neural networks, Acta
+    [50]  Numer. 8 (1999) 143–195
+          N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, R. Salakhutdinov, Dropout: a
+          simple way to prevent neural networks from overfitting, J. Mach. Learn. Res. 15 (1)
+    [51]  (2014) 1929–1958
+          P. Bas, T. Filler, T. Pevn`y, break our steganographic system”: the ins and outs of
+          organizing boss, in: International workshop on information hiding, Springer, 2011,
+    [52]  ppP  . 59–70.                                                                              Junfeng Zhao received the B.S. degree in computer science
+    [53]  Q.   Bas, T. Furon, Image database of bows-2, Access.: Jun. 20 (2017) 2016–2017.           and technology from Harbin University of Science and Tech-
+          for    Wang, B. Wu, P. Zhu, P. Li, W. Zuo, Q. Hu, Eca-net: Efficient channel attention     nology, in 2017, and      M.S degree in cybersecurity in Harbin
+deep convolutional neural networks, : Proc. IEEE/CVF Conf. Comput. Vis.                              Institute   of Technology in 2019. He is currently pursuing the
+          Pattern Recognit. (2020) 11534–11542.                                                      Ph.D. degree in cybersecurity with Harbin Institute    of Tech-
+                                                                                                     nology, Harbin, China. His current research interests include
+                           Jiaqi  Liang received  the   B.S.   degree   in    Mathematics    and     the image steganography, multimedia security.
+                           Applied Mathematics from                 Heilongjiang University in 2022.
+                           She is currently  pursuing a M.S. degree in Mathematics            at
+                           Harbin University  of Science     and  Technology. Her           research
+                           interests  mainly include image     steganography   and           machine
+                           learning.
+
+                                                                                                     Xianhua Song received her B.S. and M.S. degrees from Jilin
+                                                                                                     University and  the  Ph.D degree   from  Harbin Institute    of
+                                                                                                     Technology, respectively. She is currently an associate profes-
+                                                                                                     sor    with the School of Science, Harbin University of Science
+                                                                                                     and Technology, China. She is   a permanent             of Hei-
+                                                                                                     longjiang  Mathematical Society        and member of China Com-
+                                                                                                     puter  Society. Her  research   interests include    multimedia
+                           Wei    Xie received     her B.S.           in      Information    and     security, machine learning and quantum computation.
+                           Computing Science, M.S. degree in System Theory and                   PhD
+                           degree in Computer Applied Technology from the Harbin En-
+                           gineering University, Harbin, China, in 2008, 2011 and 2014,
+                           respectively. Currently, she is a lecturer in College of Science,
+                           Harbin University     of Science       Technology. Her           research
+                           interests include data  mining and                 machine learning，image
+                           processing and pattern recognition, and uncertainty theory.
+
+
+
+
+
+
+
+
+
+
+                                                                                          13

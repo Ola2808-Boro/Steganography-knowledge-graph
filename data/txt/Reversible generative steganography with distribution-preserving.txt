@@ -1,0 +1,606 @@
+    Tang et al. Cybersecurity  (2025) 8:18    Cybersecurity
+    https://doi.org/10.1186/s42400-024-00317-6
+
+
+ RESEARCH Open Access
+Reversible generative steganography
+with distribution‑preserving
+Weixuan Tang1, Yuan Rao1* , Zuopeng Yang1, Fei Peng1, Xutong Cui2, Junhao Huang3 and Peijun Zhu3
+
+
+                            Abstract
+                            Steganography aims to embed and extract secret information in digital media for enhancing information security,
+                            which is widely applied to covert communication, copyright and privacy protection, digital forensics, etc. To resist
+                            steganalysis detection, generative steganography is one of the most promising techniques with embedding secret
+                            information into a generated image. Although existing generative steganographic methods could perform well
+                            with low hiding capacity, most of them encode the secret information in non-distribution-preserving manners, lead-
+                            ing to poor security performance against steganalyzers when hiding more secret information. Meanwhile, the secret
+                            information tends to be difficult to be extracted with these methods because the secret-to-image transformations are
+                            irreversible. To tackle these issues, in this paper, we propose a reversible generative steganography with distribution-
+                            preserving scheme, which is mainly composed of a secret message mapping strategy with distribution-preserving
+                            and a reversible Glow model. To improve the anti-detectability against steganalyzers, the message mapping strat-
+                            egy with distribution-preserving is customized to encode the secret information into latent vectors which follow
+                            the Gaussian distribution as they are usually done in typical image generation models. The Glow model is then trained
+                            with reversible transformation to map the latent vectors into the generated stego-images with information hiding.
+                            Owing to the distribution-preserving and reversibility of the message mapping and Glow model, the proposed gen-
+                            erative steganographic method achieves superior security performance and accurate extraction of secret message.
+                            Extensive experimental results demonstrate that the proposed method outperforms several state-of-the-art methods
+                            in terms of information extraction accuracy and anti-detectability, especially for high hiding capacity (up to 4.0 bpp).
+                            Keywords Generative steganography, Distribution preserving, Reversible transformation, Information security
+
+    Introduction                                                                                  of media data, e.g., images, audio and videos, unauthor-
+    Image                   steganography is a     technology        that     hides       the     ized reproductions and malicious manipulations of such
+    secret                  information imperceptibly into the cover                   image,     data have been becoming great public concerns in copy-
+    wherein                 covert   communication can    be achieved                   with-     right integrity and information security. In light of this,
+    out raising any suspicion in social networks (Filler et al.                                   image steganography can be adopted to authenticate and
+    2011; Zhou et al.           2019).                          With the various applications     protect the copyrights with embedding copyright infor-
+                                                                                                  mation such as bitstream into images. Meanwhile, it is
+                                                                                                  widely applicable to privacy protection and digital foren-
+    *Correspondence:                                                                              sics for digital                                                   images, enhancing information security.
+    Yuan Rao                                                                                      Meanwhile, it is widely applicable to privacy protection
+    raoyuan@gzhu.edu.cn1                                                                          and digital forensics for digital images, enhancing infor-
+                            Institute of Artificial Intelligence, Guangzhou University,
+    Guangzhou2              510006, China                                                         mation security. Compared with image encryption which
+                            School of Software, Nanjing University of Information Science         usually encodes the secret information in an incompre-
+    and3                    Technology, Nanjing 210044, China                                     hensible     and meaningless way, image steganography                                                   is
+                            School of Computer Science and Cyber Engineering, Guangzhou
+    University, Guangzhou 510006, China                                                           able to conceal the occurrence of covert communication
+
+                                                                 © TheAuthor(s) 2025. OpenAccess Thisarticle is licensedunder a Creative Commons Attribution 4.0 InternationalLicense,which
+                                                                 permits use, sharing,adaptation, distribution and reproduction in anymedium orformat,aslong asyou give appropriate credit tothe
+                                                                 originalauthor(s)and the source,provide a link tothe Creative Commons licence,and indicate if changeswere made. The images or
+                                                                 other third party material in this article are included in the article’s Creative Commons licence,unlessindicatedotherwise in a credit line
+                                                                 tothe material. Ifmaterial is not included in the article’s Creative Commons licenceand your intended use is not permittedbystatutory
+                                                                 regulation orexceedsthe permitteduse, you will need toobtain permission directly fromthe copyrightholder.To viewa copy ofthis
+                                                                 licence,visit http://creativecommons.org/licenses/by/4.0/.
+
+Tang et al. Cybersecurity  (2025) 8:18    Page 2 of 11
+
+
+itself, which alleviates the risks of intercepting the secret          To address  the above    issues, a reversible    generative
+                 by attackers (Wan et al. 2020). Therefore, the     steganography    with     distribution-preserving       scheme
+information security of the transmitted secret          message     is proposed   for  improving   security performance        and
+can be ensured through image steganography.                         extraction   accuracy. The    key idea consists  in    custom-
+   Typically,  conventional   modification-based       stegano-     izing the secret         message mapping strategy to construct
+graphic methods rely on embedding secret information into           the   latent vectors   in a   distribution-preserving     man-
+existing  cover  images with slight  modifications.    The sub-     ner,  generating  stego-images    through    the   pre-trained
+tle image distortion artifacts, however, would be inevitably        Glow model reversibly.    In specific, to ensure    the  anti-
+left more or less in the cover image especially under high               detectability performance against steganalyzers, a secret
+hiding  capacities, degrading  the   anti-detectability perfor-     message mapping strategy     incorporated    with    distribu-
+mance against   well-designed  steganalyzers      (Ntivuguruzwa     tion-preserving is proposed to     encode the secret      mes-
+and Ahmad 2023). Alternatively,      instead    of modifying an         sages into latent vectors following Gaussian distribution,
+existing  cover  image, generative   steganographic     methods     which are then adopted     to  generate           stego-images
+have been recently adopted to improve the security perfor-          with    Glow model. In this way, due to            latent vec-
+mance through directly transforming a given secret informa-                 tors of the stego-images and the ones of the generated
+tion to a generated stego-image for covert communication            images  without information    hiding      simultaneously fol-
+(Islamy et al. 2023; Luo et al. 2020b). Taking advantages of              low the Gaussian distribution, the stego-images are hard
+the stego-image generation process without any modifica-            to be distinguished from               common generated images
+tion, generative steganography     could achieve      promising           visually and statically. On the other hand, to implement
+anti-detectability performance against the steganalyzers. In              high extraction accuracy, a flow-based generative model,
+addition, in despite that       existing AIGC detection methods     i.e.,     Glow model, is trained to construct a bijective-map-
+can classify the AI-generated images (Betker 2023; Rombach                  ping between the input high-dimensional latent vectors
+et al. 2022), it would be more challenging to distinguish the       and the generated    stego-images.        The pre-trained Glow
+generated stego-images from the images generated without            model   facilitates to achieve    reversible    transformation
+information hiding through common AIGC detectors.                   between the latent vectors           the generated stego-image
+   To achieve    secret-to-image   transformation,     existing           for information hiding and extraction, leading to better
+generative steganographic approaches commonly covert                     extraction accuracy. The main contributions of this paper
+the secret        messages into simple image labels (Liu et al.     are summarized as follows:
+2017; Zhang et al       2020; Luo et al. 2020a) or latent noise
+vectors (Hu et al. 2018; Jiang et al. 2020; Li et al. 2020;            (1)       To improve security performance, a secret message
+Arifianto et al.        2022), which are applied to the genera-                                                                 is    mapping strategy with distribution-preserving
+tive adversarial network (GAN) (Goodfellow et al. 2014)                         proposed to encode the secret messages into latent
+model for     image generation.  This, however,       manifests                                                             Unlike    vectors following Gaussian distribution.
+deficiency in the following aspects: (1) degrading security                     evaluating security with discriminators of GANs in
+due to encoding the secret message in a non-distribution-                   (Yu et al. 2021.; Li et al. 2021; Hu et al. 2018; Yang
+preserving manner. Attackers could detect the presence                                             proposed message mapping strat-  et al. 2019),
+of secret message with analyzing the distribution within                       egy ensures the latent vectors corresponding to the
+feature        domain, because the distributions of latent vec-                 stego-images and the generated ones without infor-
+tors for generating the normal images and stego-images                         mation hiding follow the identical Gaussian distri-
+are quite  different     The security of these      methods (Yu               butions. Theoretical analysis is also given to prove
+et al. 2021.; Li et al. 2021; Liu et al. 2022) depends on the                  the perfect security based on distribution-preserv-
+heuristic detection of stego-images through the discrimi-                   ing.
+nator adopted in GAN, which tends to be hard to guar-                   (2)      A Glow model is applied to construct a reversible
+antee perfect security theoretically. (2) undermining the                        transformation between the latent vectors and the
+information extraction accuracy due to         the irreversible                generated stego-images. The distortions in the pro-
+transformation from latent vectors to stego-images. The                         cesses of secret message hiding and extraction are
+extracted message will be distorted because only one-way                    alleviated due to the reversibility of the pre-trained
+mapping between the input vector space and image space to                                                              information  Glow     model, leading     accurate
+is leveraged   with           GAN. These two issues degrade the             extraction under high hiding capacity.
+anti-detectability performance against steganalyzers and                (3)                                                    the The     extensive experiments demonstrate that
+information extraction accuracy, especially in the case of                                                                    out-  proposed generative steganographic   method
+high hiding capacity.                                                          performs several state-of-the-arts methods not only
+                                                                              in the terms of information extraction accuracy, but
+
+Tang et al. Cybersecurity  (2025) 8:18    Page 3 of 11
+
+
+       also anti-detectability performance     against   well-     gradient penalty (WGAN-GP) was adopted to generate
+             designed steganalyzers which are trained with the     image from secret message for steganography (Li et al.
+       generated          stego-images and the images commonly     2020). In general, the involved GAN-based methods only
+                 without information hiding.                       allow irreversible  mappings from    the      low-dimensional
+                                                                   secret information to the high-dimensional stego-images,
+                                                                   increasing the difficulty to accurately extract secret infor-
+Related works                                                      mation,  especially under  high   hiding capacity.   Besides,
+Generative steganography                                           it is      noted that most of these methods encode the secret
+Different from   modifying    an existing cover image       to     message in a non-distribution-preserving manner for the
+hide   secret   information in   modification-based      steg-     stego-image generation. In this way, although the gener-
+anography, generative steganography typically generates            ated  stego-images  may be visually realistic,    steganalyz-
+the stego-image with image generation model driven by              ers  could easily detect  them in feature-domain,       where
+secret         message. Due to hiding information in a “cover-     the feature distribution  is different     from the generated
+less” manner, generative steganographic methods provide            images without information hiding. Therefore, the above
+promising anti-detectability against steganalyzers, which          generative  steganographic    methods    are only     able to
+is         applied in covert communication, copyright and pri-     ensure limited security performance.
+vacy protection and digital forensics      for digital images.
+Xu et al.   (2015) embedded the secret    message into      an     Theoretical definition of generative steganography
+intricate texture image for steganography. Li and Zhang            security
+(2018) transformed the secret message into a fingerprint           Cachin (1998) firstly    formalized the information-theoretic
+image by constructing a hologram phase from the secret             steganographic security model, where the relative entropy
+message. In general, these               synthesis-based meth-     was   adopted to   measure    the steganographic    security.
+ods generate meaningless texture images for steganogra-            Assume the random variables   xC  in the cover space C and xS
+phy, which could easily arouse the suspicion of attackers.         in stego space S follow the probability distributions  PC(xC)
+         To address the above issues, generative deep learning     and PS(xS), respectively. The distance between PC  and PS  is
+models such as GANs (Goodfellow et al. 2014), are uti-             computed by relative entropy as follows:
+lized  to generate    meaningful stego-images   that   closely                                        PC(xC)
+resemble    the authentic     images, i.e., “realistic-looking         fl
+                                                                                                                   (1) D(PC||PS)
+images”.  Therefore,    some   generative       steganographic         =     xC∈C,xS∈S          PC(xC)log   PS(xS) ,
+methods transformed the secret     messages to  the      real-
+istic-looking          images based on GANs. Cao et al. (2020)     where D(PC||PS)   represents the relative entropy, i.e., dis-
+encoded the     secret message   to   attribute labels  of the     tance between distributions    of cover  and stego    spaces.
+anime characters which were generated with GAN con-                When    D(PC||PS)  = 0,   the  steganographic    method    is
+strained  by the labels (Jin et al.   2017).  Illustration2Vec     defined  as distribution-preserving,    which   is  perfectly
+(Saito and Matsui 2015) was then applied to extract the            secure. In this context, denote as   PG   the distribution of
+labels of anime  characters    and    transform secret    mes-     commonly generated images without information hiding,
+sages              by long short-term memory network (LSTM). A     although generative    steganography   eliminates the    need
+mapping dictionary between binary message sequences                of cover images, the distribution of the generated stego
+and the image    object labels detected         by Faster RCNN     images  PS is expected to be the same as  PG    for achieving
+(Girshick 2015) was proposed to hide secret information            perfect security, i.e., D(PC||PS)= 0.
+(Luo et al. 2020a). GAN was then employed to generate
+stego-images    with    corresponding     labels.     However,     Glow model
+the hiding capacity of the above methods is quite limited,         Among the flow-based generative models which gener-
+because small amount of                      can be carried by     ally learn a bijective-mapping between latent space with
+simple labels    and semantic information.        To improving     simple distribution         and image space with complex dis-
+hiding capacity, some generative steganographic methods            tribution, the Glow model (Kingma and Dhariwal 2018)
+customized the message mapping between secret mes-                 was   superior to  generate  high-quality realistic    images
+sage and input noise vector of GAN. Taking advantages of           and still ensured bijective-mapping between latent vec-
+generating high-quality images with Deep Convolutional             tors  and  the generated  images.  Therefore,       we employ
+GAN (DCGAN) (Radford et al. 2016), Hu et al. (2018)                the Glow model to generate stego-images for generative
+and Jiang et al. (2020) adopted DCGAN to generate real-            steganography.
+istic-looking stego-images, where the noise vectors were                      Due to simple implementation and low computational
+directly encoded by secret messages. Wasserstein GAN               cost of the   Gaussian distribution,      Glow model utilizes
+
+    Tang et al. Cybersecurity  (2025) 8:18    Page 4 of 11
+
+
+Gaussian distribution to approximate the distribution of _construct a reversible transformation between the secret
+    latent vectors and capture complex dependencies in data,                     messages and the generated stego-images.
+    which is      effectively   applicable   to    generate   high-quality
+    images for practical        steganographic tasks.     Let z     be the       Our method
+    random variable in latent space following a            simple                The    framework  of  the proposed generative         stegano-
+    tribution pZ(z), i.e., spherical multivariate Gaussian dis-                  graphic           is illustrated in Fig. 1. In specific,   the
+    tribution, and x the variable in image space following a                     proposed   method    mainly     consists of two  stages, i.e.,
+    complex distribution            pX(x).   Assume the dimension        z    _  secret                   hiding and secret information extrac-
+    is the same as x,      pZ(z)          can be expressed as a product of       tion. In the secret information hiding stage, to encode the
+    independent        components     zd,    i.e., pZ(z) =      pzd  (zd),       secret message M, a message mapping strategy with dis-
+    where         is            one-dimensional Gaussian
+            pzd(zd)                 d                              distri-       tribution-preserving is adopted to map M to a latent vec-
+    bution. To achieve the      bijective-mapping,     the        training       tor z which follows the Gaussian distribution. Driven by
+    process of Glow model is        to learn     an invertible        map-       on z, the Glow model  Gθ (z)    is   then applied to generated
+    ping               fθ (x).  This mapping function     fθ (x)   and its           stego-image I for secret                  transmission. In
+    inverse function      fθ−1  (z)can be represented as follows:                the stage of secret information extraction, taking advan-
+            z = fθ (x),                                                (2)       tage of          reversibility of the Glow model, the receiver
+                                                                                 recovers the latent vector z′ from the received I through
+                                (z),                                             mapping strategy to decode the secret message M′ from
+            x = gθ (z) = f θ                                        (3) −1       G−1θ (z),  and adopts the inverse   operation       of message
+    Based on the above equations, given a training set               Pdata       z′.
+    including  a set       of image     samples x, and     values       of
+    their elements are normalized to [0, 1], the Glow model                      Secret information hiding
+    is          trained through learning fθ (x)    via maximum log-likeli-       The secret information hiding stage includes two          main
+    hood estimation as follows:                                                  steps:                    mapping and image generation. We map
+                                                     ∂fθ(x)                      the secret message to a latent vector, and then adopt
+            max Ex∼Pdata[log pX(x)]= max Ex∼Pdata[log pZ(fθ(x)) det                                  to generate the stego-image. We follow the
+            θ∈ffi                   θ∈ffi        fl    ∂x     fl],               Glow model (Kingma and Dhariwal 2018), where each
+                                                                       (4)       step of flow consists of a activation normalization layer,
+    Therefore,     with    the      pre-trained Glow   model,        which       an   invertible 1×1 convolution    and   an affine    coupling
+    consists     of a  pair of mapping functions     fθ (x)     and gθ (z)       layer.       To avoid arousing the suspicion of attackers, the
+    as    illustrated  in  Eqs. (2)         and (3), the bijective-mapping       stego-image should closely resemble the normal gener-
+    between image space and latent space can be achieved to                      ated image not only visually but also statistically. To this
+
+
+            (                             Information Hiding |
+            [i         Distribution-preserving Mapping}         Reversible Stego-image Generation                 }
+            Ii                                                                                                    i
+
+            li         Secret message     Latent veetor                          Pa )
+                                                            i}                                                    j )
+
+            1;    Extracted message       Latent vector     H                                      Im             :
+
+Information Extraction )
+    Fig. 1  The framework of the proposed reversible generative steganographic method with distribution-preserving
+
+ Tang et al. Cybersecurity  (2025) 8:18    Page 5 of 11
+
+
+ end, the secret    is encoded in a distribution-pre-     Glow model, if the input vector is randomly sampled with
+ serving manner for message mapping.                      Gaussian distribution, the visual quality of the generated
+ Algorithm 1 Secret Message Mapping.
+
+
+
+
+
+
+
+
+
+
+(1)                  Message mapping. Due to the “coverless” charac-     images would be better than those sampling          with non-
+ teristic   of generative   steganography,     which is     unneces-     Gaussian distribution. Therefore, denote as   xi  the decimal
+ sary to designate and modify a cover image to hide the                  value ofmi  and z ={z1, ··· , zi, ··· , zN},    we map M from
+ secret             information (Zhou et al. 2019; Chen et al. 2022;     uniform distribution to Gaussian distribution for generat-
+ Tang et al. 2024). We encode the secret message directly                ing more visually reasonable stego-images as follows:
+ in a  latent    vector for generating the     stego-image.      The
+ details of the secret            message mapping are illustrated in                                                            (6) fl
+                                                                         zi     = Rand   F−1(  xi ),F−1(  xi + 1      ffi
+ Algorithm 1.     In specific, denoted  as     Mori the     original                   2δ−1          2δ−1          )     ,
+ secret message, i.e., l-bit                    which needs to hide,
+ it is             encrypted as the random bitstream with the secret
+ key   sequence k generated     by cryptographically          secure     δ =                                              (7) fllen(M)ffi,
+ pseudo-random number generator (CSPRNG) as follows:                                 N
+                                                                         mi, and Rand(a, b)is          sampling function that randomly
+       M = Mori ⊕ k,                                             (5)     where   δ represents           number of bits of each segment
+ where     ⊕ represents the element-wise XOR operation.                  selects a value in the range of (a, b).  F(·) and F−1(·) rep-
+    Firstly,  to facilitate   message  mapping,     M is     equally     resent  the cumulative  distribution     function (CDF)    of
+ divided      into   N  segments,      which    is     denoted    as     Gaussian                and                           inverse distribution the corresponding
+ M ={m1, ··· , mi, ··· , mN }  .  To this     end,      zero-padding     function,               Finally,         generated    through respectively.    z is
+ is applied to      to ensure that its length is       a multiple of     implementing Rand(a, b)  in Eq. (6) as follows:
+ N. Due to M encrypted by Eq. (5) can be regarded as a                   a = F         xi
+                                                                                                                               (8) −1(
+ pseudo-random sequence, it follows                uniform distribu-                  2δ−1    ),
+ tion, i.e.,  M ∼ U(0, 1)  .  However, in the training   stage    of
+ image generation models, e.g., Glow model, the latent vec-              b = F        xi + 1
+                                                                                                                               (9) −1(
+ tor z is typically encoded to follow the standard Gaussian                           2δ−1     ),
+ distribution, i.e., z ∼ N(0, 1).     In this way, for a pre-trained
+
+    Tang et al. Cybersecurity  (2025) 8:18    Page 6 of 11
+
+
+                                                                  (10) fl     reconstruction    from     stego-image     and       secret              message
+   zi     = S(xi,yi) =       ayi,+ (b − a)yi, if yi ∈ (a, b)                  decoding from the latent vector.
+                                                otherwise                                              (1) Latent vector reconstruction. Firstly, the received
+    where y is                 sampled from a standard Gaussian distribu-     stego-image is applied to the pre-trained Glow model to
+    tion, i.e., y ∼ N(0, 1).           In this way, the encrypted message     reconstruct  the  latent     vector     z′ ={z′      1, ··· ,     , ···  ,z′N },
+   is                    mapped from the uniform distribution to Gaussian     where   the      length N         of    equals       to  the
+    mi                                                                                                           z′                     i                 num-
+    distribution by the sampling function        S(xi,yi).       The pro-     ber  of   segments     in the      encrypted         secret              message
+    cess of message mapping is illustrated in Fig. 2.                         M ={m1, ··· , mi, ··· , mN }       .
+    (2)                  Image generation. Unlike the traditional modifi-        (2)   Message decoding. Subsequently, with            the              shared
+    cation-based                  methods which modify the existing cover     length  l of original         secret    message  Mori,     the          receiver
+    images, the proposed generative steganographic method                     needs to accurately decode it from z′. To this end, since
+    achieves     secret information     hiding    through        generat-     zero-padding is conducted to M in the information hid-
+    ing new stego-images with the Glow model. In specific,                    ing process, the number of bits per segments                      δ is      com-
+    adopting the above message mapping process, the secret                    puted as follows:
+    message is encoded as a                      in a       distribution-
+    preserving manner. The latent vector is then transformed                      δ =      ffi                                                         (11) fll ,
+    to the stego-image with the Glow model for covert com-                                     N
+    munication. The Glow model is able to effectively con-                    For a  given δ, 2δ sampling intervals, i.e.,         (a, b),              can be
+    struct a stable bidirectional mapping between                  latent     computed with Eqs. (8) and (9). In specific, for an arbi-
+    vector and generated stego-image, leading to the revers-                  trary δ-bit mi, the domain of      xi    is              a set of decimal values
+    ible transformation for improving secret message extrac-
+    tion ability. In general, the message mapping strategy with               X = {0, 1, ···    ,2δ    − 1}.                 Denote as j the index of elements
+    distribution-preserving ensures        the         anti-detectability     in X, each corresponding           sampling interval     (aj, bj)            can
+    against steganalysis, and the stego-image generation with                 then be obtained through Eqs. (8) and (9). Let                     xi     be the
+                                                                                                                               i                        can be
+    the reversible Glow model improve extraction accuracy,                    j-th   element in X, it     is noted that            is also            randomly
+    as well as the imperceptibility of hidden information.                    sampled from      with Eq. (10). Therefore,
+                                                                              inversely        (aj, bj)                                         xi
+                                                                              as follows:                    computed according to the upper bound of        i aj
+    Secret information extraction                                                         aj
+    Secret  information    extraction     is the  inverse         process         xi = F(      ),                                                         (12)
+    of    information   hiding, which     includes     latent      vector                2δ−1
+
+                Divide  M equally into       Convert each     m  into        Generate from      Mapping with sampling
+                 several segments                        decimal value  Gaussian distribution
+
+                                             4                   fr                                                            a
+                               i                                 ‘Le |;                    i    Los]     :                     ‘Leal:
+                 -             :             :                   :                         7             H                                      :
+            2        Dividing  }                                      :                                  :                     :
+                                                                                           i
+            sis                H             :                   H    H                    H             :                     :                :
+            =                  i             H                   H    :                    H             i                     H                i
+                                 Lom}                                                      Ly~            NOD}                 Koz      f
+Segment of the                                                  Decimal value              Sampled value         Latent vector
+secret message
+    Fig. 2 The process of message mapping
+
+Tang et al. Cybersecurity  (2025) 8:18    Page 7 of 11
+
+
+Then, xi  is transformed to         the  binary bits mi. All the     Therefore,      latent vector z in our method is elaborated
+binary segments      {m1, ··· , mi, ···  , mN } are concatenated     to follow the Gaussian distribution as follows.
+to obtain    the extracted       secret  message M′.   For  cov-     Let    mi be the i-th segment of δ bits in    the encrypted
+ert communication, the receiver          and sender  will  share     secret message M, the    corresponding decimal     variable
+the secret key sequence k beforehand. In this way, M′ is             xi ∈{0, 1, ··· ,2δ − 1}.  Due to M follows the uniform dis-
+finally decrypted through k to recover the original secret           tribution,xi  also follows uniform distribution as follows:
+bitstream   Mori .     The details of secret information extrac-
+tion are illustrated in Algorithm 2.
+Algorithm 2  Secret Message Extraction.
+
+
+
+
+
+
+
+
+
+
+Security analysis                                                    p(xi = j) =        2δ1 ,   j = 0, 1, ··· ,2δ − 1,              (13)
+Before proceeding to          comparative experiments, we con-       With the proposed          secret message    mapping       strategy
+duct security analysis to investigate    the distribution-pre-       between xi and zi, the probability distribution of   zi        when
+serving in the proposed generative steganographic method.            xi = jis formulated as follows:
+Compare with other   typical  image      generation    methods
+without information hiding, the only discrepancy of stego-           p(zi|xi = j) = fl  2δf    (zi), F−1(2δ−1j )< zi <    F−1( j+1  )
+image generation in the proposed method is the construc-                                0,          otherwise        2δ−1
+tion of latent vector z ={z1, ··· , zi, ··· , zN }.  In  image                                                                      (14)
+generation methods without information hiding, z is gener-           where   f(zi)        represents the probability density function of
+ated by randomly sampling from the Gaussian distribution.                      standard Gaussian distribution, and F−1(·) is the inverse
+In our method, however, z is mapped from the encrypted               function of the CDF of Gaussian        .                   Based on
+secret message     M with the message    mapping      strategy               the total probability formula, the probability distribution
+as shown in Algorithm 1. To ensure       that                        ofzi is computed as:
+stego-images are     undistinguishable   from  the   generated
+ones without information hiding, the corresponding latent
+vectors are expected to be resembled statistically as well.
+
+Tang et al. Cybersecurity  (2025) 8:18    Page 8 of 11
+
+
+    p(zi)     2δ−1 p(xi     j)p(zi|xi  j) = f(zi),                   message M and the extracted secret message M′. We
+    =                    =      =                          (15)      evaluate the information extraction accuracy in terms
+    j=0                                                              of  IEA defined as follows:
+In Eq. (15), it is   ready to see that the latent vector z fol-                           ED(M,     M′  )                        (17)
+lows the Gaussian distribution adopted in normal image                   IEA = 1 −  max(len(M), len(M′    )),
+generation without     information     hiding, indicating  that
+the secret message is mapped in a distribution-preserv-              where   ED(·)  and  len(·) represent          functions for com-
+ing manner. Therefore, the distribution of the                       puting the   Edit   Distance and   the  length     of bitstream,
+stego-images  PS   and that of          image generated without      respectively. The higher   IEA      indicates the higher extrac-
+information hiding PG        follow the same Gaussian distribu-      tion accuracy.
+tion, i.e., D(PG||PS)      = 0 according to Eq. (1), leading to                (3) Anti-detectability. The anti-detectability perfor-
+better security in feature domain.                                   mance against steganalyzers      is     evaluated in  terms   of
+                                                                     detection error rate PE    defined as follows:
+                                                                                                                             (18) PFA
+Experiments                                                              PE = min   1
+Experiment settings                                                      2    (PFA + PMD),
+To evaluate the    proposed     method,   we train the     Glow      where   PFA is      the false-alarm (FA) probability of stegana-
+model on CelebA-HQ dataset (Karras et al. 2018) con-                 lyzer and   PMD is         the missed-detection (MD) probability
+taining 30,000 high-resolution     celebrity   face   images of      of steganalyzer. The larger  PE    indicates the better    anti-
+1024×1024×3  pixels.     These    face images  are    generated      detectability performances   against a  steganalyzer       (Peng
+with the in-the-wild JPEG images, processed with a con-              et al. 2012).
+volutional autoencoder      to remove JPEG artifacts,       and
+resampled with a super-resolution      to              generate
+photo-realistic          .   To facilitate network training, we      Performance evaluation and comparison
+resize all the images    to the size     of 64×64×3 pixels. The      In this  subsection, to evaluate     the superiority      of the
+initial learning rate is set to 0.001 and the Glow model is          proposed generative steganographic method, we com-
+trained with Adam optimizer of 300,000 iterations. The               pare   the  performances  with     various      state-of-the-art
+batch size and temperature of sampling are set to 16 and             methods listed as follows.
+0.7, respectively We implement the proposed method in                                 S-UNIWORD (Holub et al. 2014): This is a famous
+Pytorch. To comprehensively evaluate the superiority of              conventional        modification-based            steganographic
+our method, we evaluate the hiding capacity, extraction              approach,              which is implemented based on a heuristi-
+accuracy and anti-detectability against different stegano-           cally  defined  distortion  function.              S-UNIWORD can
+graphic methods by adopting the following metrics.                   be applied for embedding in an arbitrary domain. The
+(1) Hiding     Capacity.    We evaluate    the      information      embedding distortion is computed     as a           sum of rela-
+hiding capacity         terms of bits per pixel (bpp), which is      tive  changes      coefficients in     a directional filter bank
+generally used in the previous studies. bpp measures the             decomposition of the cover image.
+number of secret bits hidden in per pixel per channel of             UT-6HPF-GAN (Yang et al.         2019):     It  is  a    conven-
+an image, which is defined as follows:                               tional   modification-based         steganographic     approach,
+                                                                     which   exploits   a GAN model to learn        the    distortion
+    bpp =     H ×                                       (16) lT,     function. The distortion function generating framework
+                   W × C                                             is composed of a generator with U-Net architecture,
+where lT, W, H, and C represents the total                 hid-      no-pre-training-required    double-tanh     function     and   a
+den secret bits, the width, height, and number of chan-              CNN-based steganalyzer.
+nels of the image, respectively.                                     SWE (Hu et al. 2018): This is a     generative          stegano-
+(2) Extraction accuracy. Due to                   hiding manner      graphic    approach  named     as     steganography      without
+of the  steganographic      methods,   the length of     origi-      embedding     (SWE), where     the     secret information     is
+nal secret                    may be different from that of the      directly   encoded as the   noise     vector        of DCGAN for
+extracted secret bitstream. Since            Edit Distance (ED)      stego-images    generation. Modification     or        embedding
+is commonly adopted to measure the similarity between                operations are not   required during                 generation,
+two strings,  we evaluate the           accuracy of information      and the secret message concealed in the image can be
+extraction based on the ED between the original secret               extracted by another neural network after training.
+
+Tang et al. Cybersecurity  (2025) 8:18    Page 9 of 11
+
+
+Information extraction accuracy                                                         Anti‑detectability
+To evaluate the information extraction accuracy of the                                  To evaluate the    anti-detectability         performance of the
+proposed method with different hiding capacities, we                                    proposed     method,     the    steganalyzers   based  on    SRM
+compare it with SWE in terms of                   IEA             as illustrated in     (Fridrich     and Kodovsky      2012)    and    XuNet (Xu et al.
+Table 1. It is noted that the proposed method achieves                                  2016) which are widely used in image steganalysis, are
+superior information extraction accuracies (IEA                     ≈          1.0)     generalized to detect the presence of hidden informa-
+consistently   with      the     hiding     capacities    ranging              from     tion in the                  .   In specific, SRM classifies the
+0.1 to                               4.0 bpp. In addition, the proposed method out-     stego-images based on a set of high-dimensional hand-
+performs SWE by a clear margin under different hid-                                     crafted features, while XuNet resorts to     the        modified
+ing capacities, e.g., the cases of 0.5, 1.0, 2.0 and 4.0 bpp.                           CNN structure for steganalysis. For conventional stega-
+The main reason is that the             proposed                       method takes     nalysis  methods, the training     set     of the  steganalyzers
+advantage of the reversibility in secret-to-image trans-                                typically includes 5,000           natural images (cover images)
+formation process, where the secret message encoding                                    and  5,000     stego-images        generated by   hiding  secret
+with the pre-trained Glow model facilitates to conduct                                  messages into these      natural   ones. Note that,      genera-
+robust and bijective mapping between                                 latent vectors     tive steganographic     approaches       directly generate   the
+and     generated     images.     Therefore,      the    proposed              gen-     stego-images with the secret-to-image transformation,
+erative                                steganographic method not only achieves high     irrespective     of the    natural images. In light of this, for
+hiding capacity (up to       4.0       bpp), but also         the          accurate     comparing the anti-detectability performances of gen-
+extraction (almost 100% accuracy)                       of secret          message.     erative steganographic approaches, as both the natural
+In contrast, with the increase of hiding capacity, IEA                           of     images and the generated images without information
+SWE decreases because the secret message is encoded                                     hiding can be regarded          as cover images     (Chen et al.
+as a                                low-dimensional noise signal of GAN to generate     2022),   the    training set    of the steganalyzers    includes
+the stego-image. However, GAN model only allows uni-                                    5,000                  without information hiding (2,500 natural
+directional    mapping from the input              latent     vectors            to     images and     2,500                         without
+the generated stego-images, which is hard to extract the                                                hiding) and 5,000 generated images with informa-
+hidden secret messages within the stego-images.                                         tion hiding.
+                                                                                           To verify the anti-detectability against          steganalyz-
+                                                                                        ers                 of SRM and XuNet, we compare the performance
+                                                                                        of the   proposed           method with several state-of-the-art
+Table 1 The information extraction accuracy comparisons of the                          methods including S-UNIWORD, UT-6HPF-GAN and
+proposed method with SWE in terms of           IEA                                      SWE in terms of detection error rate         PE   as illustrated
+Method                   Hiding capacity (bpp)                                          in  Table 2. It is         observed that the generative stegano-
+                                                                                        ently outperform the conventional modification-based
+                         0.1        0.5        1.0        2.0        4.0                graphic     methods, i.e., SWE and     our      method, consist-
+SWE (Hu et al. 2018)     0.9983     0.8323     0.7096     0.6981     0.6844             steganographic ones, including S-UNIWORD and UT-
+Ours                     1.0000     1.0000     1.0000     1.0000             0.9943     6HPF-GAN, when the hiding capacities ranges from 0.1
+Bold represents our proposed method                                                     to  0.5         bpp. This is because that these generative steg-
+                                                                                        anographic approaches directly generate new images as
+
+Table 2 The anti-detectability performance against SRM and XuNet steganalyzers with different hiding capacities in terms of          PE
+Steg-analyzer           Method                                              Hiding capacity (bpp)
+                                                                            0.1                  0.5             1.0             2.0              4.0
+SRM                     S-UNIWORD (Holub et al. 2014)                       0.4229               0.1824          0.0493          –                –
+                        UT-6HPF-GAN (Yang et al. 2019)                      0.4414               0.2489          0.0615          –                –
+                        SWE (Hu et al. 2018)                                0.4987               –               –               –                –
+                        Ours                                                0.5007               0.5011          0.4998          0.5002           0.5001
+XuNet                   S-UNIWORD (Holub et al. 2014)                       0.4461               0.1925          0.0712          –                –-
+                        UT-6HPF-GAN (Yang et al. 2019)                      0.4690               0.2971          0.0787          –                –
+                        SWE (Hu et al. 2018)                                0.4991               -               –               –                –
+                        Ours                                                0.5001               0.4997          0.4986          0.5008           0.5002
+Bold represents our proposed method
+
+Tang et al. Cybersecurity  (2025) 8:18    Page 10 of 11
+
+
+the  stego-images without modification, which         is     hard     accuracy. Extensive experiments are carried out to dem-
+to detect               existence of hidden information in stego-     onstrates the     superior     anti-detectability                     performance
+images for the steganalyzers.                                         against steganalyzers and extraction accuracy of the pro-
+          On the other hand, for the high hiding capacities rang-     posed  method over other state-of-the-art     methods.                         In
+ing from 1.0 to 4.0 bpp, it is        ready to see that the anti-     addition,                             the proposed method also achieves promising
+detectability     performances     of our      method remain at a     hiding capacity (up to 4.0 bpp). In the era where media
+high-level, where     PE is     about 0.5 as shown in Table 2. On     data are appearing with a growing frequency and sophis-
+the contrary,     the performances              of S-UNIWORD, UT-     tication, the proposed generative steganographic method
+6HPF-GAN and SWE degrade significantly. For S-UNI-                    is                        beneficial to various applications of information secu-
+WORD and UT-6HPF-GAN, due to the secret messages                      rity, such as                            covert communication, copyright and pri-
+are embedded by modifying the existing cover images,                  vacy protection, and digital forensics for digital images.
+more distortions would be caused by hiding more infor-                In the future, we intend to extend the proposed method
+mation. As a result, it is     easier for the steganalyzers    to     by adopting other improved flow-based model to gener-
+successfully      defeat these     steganographic     approaches,     ate face photos and landscape images for steganography.
+especially     under  high   hiding   capacities.  Due   to   UT-
+6HPF-GAN and S-UNIWORD cannot achieve the hid-                        Acknowledgements
+ing capacities that are larger than 1.0 bpp, it is noted that         This research was supported and funded by the Liaoning Collaboration
+                                                                      Innovation Center For CSLE. The authors would like to thank all the lab and
+    PE          of these methods are not included in Table 2 when     research group members.
+the hiding capacity             larger than 1.0 bpp. For SWE, the     Author contributions
+hidden information      also not able to        be extract   when     WT: conceptualization, methodology, formal analysis, writing original draft.
+the hiding capacity is larger than 0.1 bpp, thus the cor-             YR: conceptualization, writing review and editing, supervision. ZY: software,
+responding     PE     values are not reported in Table 2. This is     visualization, supervision. FP: supervision, project administration, funding
+due to the irreversibility of the DCGAN adopted in SWE.               acquisition. XC: methodology, visualization, software. JH: visualization, data
+                                                                      collection. PZ: data collection, visualization. All authors read and approved the
+It encodes the secret message as a low-dimensional noise              final manuscript.
+signal of DCGAN to generate the stego-image, and then                 Funding
+an extra information extractor is     trained      to extract the     This work was supported in part by the National Natural Science Founda-
+secret            message from the stego-image. Such irreversible     tion of China under Grant 62302117, 62372128, in part by Guangdong Basic
+transformation of SWE tends to be difficult to            achieve     and Applied Basic Research Foundation under Grant 2024A1515010666,
+high  hiding      capacity with accurate      information extrac-     2023A1515011428, 2023A1515011575, and in part by Science andTechnol-
+                                                                      ogy Foundation of Guangzhou under Grant 2024A04J4143, 2023A04J1723,
+tion,  undermining     the     anti-detectability  under     high     2024A03J0092.
+hiding capacities.    In     general,  the  proposed   generative     Data availibility
+steganographic approach achieves            the best anti-detect-     The data that support the findings of this study are openly available in Karras
+ability performance against        detections          of SRM and     et al. 2018 at https://paperswithcode.com/dataset/celeba-hq.
+XuNet    steganalyzers     among     the    competing    methods,     Declarations
+especially under high hiding capacities of 2.0 and 4.0 bpp.
+                                                                      Competing interests
+Conclusion                                                            All authors have no competing interests.
+In  this paper,   a   reversible    generative     steganographic
+method    with    distribution-preserving       is proposed    to     Received: 14 June 2024 Accepted: 7 August 2024
+improve the anti-detectability performance and informa-
+tion  extraction     accuracy for     generative   steganography.
+Instead       of encoding the  secret information     in     non-
+distribution-preserving manner,     we customize a         secret     References
+message mapping strategy to        map the secret        messages     Arifianto A, Maulana MA, Mahadi MRS, et al. (2022) EDGAN: disguising text as
+into latent vectors that follows Gaussian distribution. In                  image using generative adversarial network. In: International Conference
+                                                                            on Information and CommunicationTechnology, pp. 1–6
+this way,         encoded latent             follow the same dis-     Cachin C (1998) An information-theoretic model for steganography. Int Work-
+tribution as the latent vectors adopted            generate image     CaoY, shop Inf Hiding 1998:306–318
+without    information     hiding,    leading to  better security           Zhou Z, Wu Q et al (2020) Coverless information hiding based on
+                                                                            the generation of anime characters. EURASIP J Image Video Process
+performance in feature domain. A reversible Glow model                      1(2020):1–15
+is         then trained to generate stego-images from latent vec-     Chen K, Zhou H, Zhao H et al (2022) Distribution-preserving steganography
+tors.     The  reversibility of the   pre-trained      Glow model           based on text-to-speech generative models. IEEE Trans Dependable
+                                                                            Secure Comput 19(5):3343–3356
+facilitates    to reduce the distortions in                  hid-
+ing and extraction, improving the information extraction
+
+Tang et al. Cybersecurity  (2025) 8:18    Page 11 of 11
+
+
+
+
+
+Filler T, Judas J, Fridrich JJ (2011) Minimizing additive distortion in steg- Wan S, Gu R, UmerT et al (2020)Toward offloading internet of vehicles appli-
+anography using syndrome-trellis codes. IEEE Trans Inf Forensics Secur cations in 5g networks. IEEE Trans Intell Transp Syst 22(7):4151–4159
+6(3):920–935 Xu G, Wu H, Shi YQ (2016) Structural design of convolutional neural networks
+Fridrich J, Kodovsky J (2012) Rich models for steganalysis of digital images. IEEE for steganalysis. Signal Process Lett 23(5):708–712
+Trans Inf Forensics Secur 7(3):868–882 Xu J, Mao X, Jin X et al (2015) Hidden message in a deformation-based texture.
+Girshick RB (2015) Fast R-CNN. In: Proceedings of the IEEE International Vis Comput 31(12):1653–1669
+Conference on ComputerVision, Santiago, Chile, December 7–13, pp. Yang J, Ruan D, Huang J et al (2019) An embedding cost learning framework
+1440–1448 using GAN. IEEE Trans Inf Forensics Secur 15:839–851
+Goodfellow I, Pouget-Abadie J, Mirza M, et al. (2014) Generative adversarial Yu C, Hu D, Zheng S et al (2021) An improved steganography without embed-
+nets. In: Proceedings of Advances in Neural Information Processing ding based on attention GAN. Peer-to-Peer Netw Appl 14(3):1446–1457
+Systems (NIPS), pp. 2672–2680 Zhang Z, Fu G, Ni R et al (2020) A generative method for steganography
+Holub V, Fridrich J, Denemark T (2014) Universal distortion function for by cover synthesis with auxiliary semantics. Tsinghua Sci Technol
+steganography in an arbitrary domain. EURASIP J Image Video Process 25(4):516–527
+2014(1):1–13 Zhou Z, Mu Y, Wu QMJ (2019) Coverless image steganography using partial-
+Hu D, Wang WL, Jiang Zheng S et al (2018) A novel image steganography duplicate image retrieval. Soft Comput 23(13):4927–4938
+method via deep convolutional generative adversarial networks. IEEE
+Access 6:38303–38314 Publisher’s Note
+Islamy CC, Ahmad T, Ijtihadie RM (2023) Reversible data hiding based on histo- Springer Nature remains neutral with regard to jurisdictional claims in pub-
+gram and prediction error for sharing secret data. Cybersecurity 6(1):1–12 lished maps and institutional affiliations.
+Jea B (2023) Improving image generation with better captions. https://cdn.
+openai.com/papers/dall-e-3.pdf
+Jiang W, Hu D, Yu C, et al. (2020) A new steganography without embedding
+based on adversarial training. In: Proceedings of the ACM Turing Celebra-
+tion Conference, pp. 219–223
+Jin Y, Zhang J, Li M, et al. (2017)Towards the automatic anime characters
+creation with generative adversarial networks. ArXiv preprint, arXiv:1708.
+05509
+Karras T, Aila T, Laine S, et al. (2018) Progressive growing of gans for improved
+quality, stability, and variation. 6th International Conference on Learning
+Representations (ICLR), Vancouver, BC, Canada, Apr. 30–May. 3
+Kingma DP, Dhariwal P (2018) Glow: Generative flow with invertible 1×1 con-
+volutions. In: Proceedings of Advances in Neural Information Processing
+Systems (NIPS), pp. 10215–10224
+Li J, Niu K, Liao L, et al. (2020) A generative steganography method based on
+WGAN–GP. In: International Conference on Artificial Intelligence and
+Security, pp. 386–397
+Li Q, Wang X, Wang X et al (2021) An encrypted coverless information hiding
+method based on generative models. Inf Sci 553:19–30
+Li S, Zhang X (2018)Toward construction-based data hiding: from secrets to
+fingerprint images. IEEE Trans Image Process 28(3):1482–1497
+Liu M, Zhang M, Liu J, et al. (2017) Coverless information hiding based on
+generative adversarial networks. ArXiv preprint, arXiv:1712.06951
+Liu X, Ma Z, Ma J, et al. (2022) Image disentanglement autoencoder for steg-
+anography without embedding. In: Proceedings of the IEEE/CVF Confer-
+ence on ComputerVision and Pattern Recognition (CVPR), New Orleans,
+LA, USA, June 18–24, pp. 2303-2312
+Luo Y, Qin J, Xiang X et al (2020) Coverless image steganography based
+on multi-object recognition. IEEE Trans Circuits Syst Video Technol
+31(7):2779–2791
+Luo Y, Qin J, Xiang X et al (2020) Coverless image steganography based on
+image segmentation. Comput Mater Continua 64(2):1281–1295
+Ntivuguruzwa JDLC, Ahmad T (2023) A convolutional neural network to detect
+possible hidden data in spatial domain images. Cybersecurity 6(1):1–23
+Peng J, Sun P, Zhang L, et al. (2012)Timing synchronization for ofdma femto-
+cells in the presence of co-channel interference. In: International Wireless
+Communications and Mobile Computing Conference (IWCMC). Limassol,
+Cyprus, August 27-31, pp. 1215–1220
+Radford A, Metz L, Chintala S (2016) Unsupervised representation learning
+with deep convolutional generative adversarial networks. In: Interna-
+tional Conference on Learning Representations (ICLR), San Juan, Puerto
+Rico, May 2–4
+Rombach R, Blattmann A, Lorenz D, et al. (2022) High-resolution image
+synthesis with latent diffusion models. In: Proceedings of the IEEE/CVF
+Conference on ComputerVision and Pattern Recognition (CVPR), New
+Orleans, LA, USA, pp. 10674–10685
+Saito M, Matsui Y (2015) Illustration2vec: a semantic vector representation of
+illustrations. In: SIGGRAPH Asia Technical Briefs, Kobe, Japan pp. 5:1–5:4
+TangW, Zhou Z, Li B et al (2024) Joint cost learning and payload allocation
+with image-wise attention for batch steganography. IEEE Trans Inf Foren-
+sics Secur 19:2826–2839

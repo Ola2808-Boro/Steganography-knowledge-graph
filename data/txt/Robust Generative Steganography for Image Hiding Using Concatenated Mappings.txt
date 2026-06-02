@@ -1,0 +1,848 @@
+    5952    IEEE TRANSACTIONS ON INFORMATION FORENSICS AND SECURITY, VOL. 20, 2025
+
+              Robust Generative Steganography for Image Hiding
+                         Using Concatenated Mappings
+
+Liyan Chen , Bingwen Feng , Zhihua Xia , Member, IEEE, Wei Lu , Member, IEEE,
+                     and Jian Weng , Senior Member, IEEE
+
+
+
+
+                              Abstract—Generative steganography stands as a promising     This technique holds paramount importance in the realm
+    technique for information hiding, primarily due to its remarkable                     of multimedia security and privacy preservation. Given the
+    resistance to steganalysis detection. Despite its potential, hiding                   pervasive use of digital images for conveying vital information
+    a secret image using existing generative steganographic models                        across various sectors, including military, medical, and com-
+    remains a challenge, especially in lossy or noisy communication
+    channels. This paper proposes a robust generative steganography                       mercial domains, image steganography that can hide secret
+    model for hiding full-size image. It lies on three reversible con-                    images has emerged as a pivotal subset within this field. It
+    catenated mappings proposed. The first mapping uses VQGAN                             calls for that a steganographic method can integrate the secret
+    with an order-preserving codebook to compress an image into a                         image into the stego image without degrading its visual quality
+    more concise representation. The second mapping incorporates                          or introducing detectable anomalies.
+    error correction to further convert the representation into a
+    robust binary representation. The third mapping devises a                             Traditional steganography modifies a natural cover image to
+    distribution-preserving sampling mapping that transforms the                          embed a secret message, yielding a stego image that closely
+    binary representation into the latent representation. This latent                     mirrors the cover for covert communication. Early techniques,
+    representation is then used as input for a text-to-image Diffusion                    for instance, embedding message bits in the least significant
+    model, which generates the final stego image. Experimental                            bits (LSBs) of pixels [1], [2], often led to noticeable changes in
+    results show that our proposed scheme can freely customize the
+    stego image content. Moreover, it simultaneously attains high                         the statistics of natural images. To mitigate this issue, content-
+    stego and recovery image quality, high robustness, and provable                       adaptive steganographic methods such as Syndrome-Trellis
+    security.                                                                             Codes (STC) [3], [4] and Steganographic Polar Codes (SPC)
+                           Index Terms—Generative steganography, reversible mappings,     [5] were developed. These methods encode messages in a way
+    customizability, robustness, provable security.                                       that minimizes heuristically defined distortion functions. With
+                                                                                          the advent of deep learning, numerous approaches have lever-
+   I.  INTRODUCTION                                                                       aged various network models to conceal secret data [6], [7],
+    I                              MAGE steganography aims to conceal secret messages     [8]. By acknowledging that perfect encoding of secret images
+                           within unassuming stego images, ensuring that no suspicion     is not necessary, Baluja [9] pioneered the successful hiding
+    is aroused among unauthorized individuals. Only those with                            of an image within another using neural networks. Recently,
+    the proper authorization can retrieve the hidden information.                         Invertible Neural Network (INN)-based image steganography
+                                                                                          models [10], [11], [12], [13], [14] have emerged, effectively
+               Received 9 December 2024; revised 30 April 2025; accepted 16 May 2025.     harnessing the capabilities of INNs to establish invertible
+    Date of publication 29 May 2025; date of current version 20 June 2025. This           mappings between cover+secret and stego images. Despite
+    work was supported in part by the National Key Research and Development               these advancements, all aforementioned methods still require
+    Program of China under Grant 2022YFB3103100; in part by the National
+    Natural Science Foundation of China under Grant 62472199, Grant 62441237,             modifying cover images, inevitably introducing statistical
+    Grant 62261160653, and Grant U23B2023; in part by the Natural Science                 anomalies. Consequently, the attackers can develop stegan-
+    Foundation of Guangdong Province, China, under Grant 2025A1515011601;                 alytic tools to discern the distributions of cover and stego
+    in part by Guangdong Key Laboratory of Data Security and Privacy Preserving
+    under Grant 02023B1212060036; and in part by the Opening Project of MoE               images [15], [16], [17].
+    Key Laboratory of Information Technology (Sun Yat-sen University) under               In contrast, generative steganography eliminates the draw-
+    Grant 2024ZD001. The associate editor coordinating the review of this article         backs of modification-based methods by directly synthesizing
+    and approving it for publication was Dr. Jan Butora. (Corresponding author:
+    Bingwen Feng.)                                                                        stego images driven by secret messages. This characteristic
+                         Liyan Chen, Bingwen Feng, and Jian Weng are with the College     theoretically enhances the security of steganography. Wei et al.
+    of Cyber Security, Jinan University, Guangzhou 510632, China (e-mail:
+    chenliyan@stu.jnu.edu.cn; bingwfeng@gmail.com; cryptjweng@gmail.com).                 [18] hide secret data in feature maps using StyleGAN [19].
+               Zhihua Xia is with the College of Cyber Security, Engineering Research     Su et al. [20] develop a distribution-preserving secret data
+    Center of Trustworthy AI, Ministry of Education, Jinan University, Guangzhou          modulator to achieve provable security. Liu et al. [21] exploit
+    510632, China (e-mail: xia zhihua@163.com).                                           the stability of structural features to robustly hide secret
+                       Wei Lu is with the School of Computer Science and Engineering,
+    Guangdong Province Key Laboratory of Information Security Technology,                 messages. However, these methods may require extensive and
+    Ministry of Education Key Laboratory of Machine Intelligence and Advanced             costly training due to their intricate adversarial objectives [22].
+    Computing, Sun Yat-sen University, Guangzhou 510006, China (e-mail:                   Some approaches have employed Flow models [23], [24]. Wei
+    luwei3@mail.sysu.edu.cn).
+    Digital Object Identifier 10.1109/TIFS.2025.3573669                                   et al. [23] establish a reversible bijective mapping between
+      1556-6021 © 2025 IEEE. All rights reserved, including rights for text and data mining, and training of artificial intelligence and
+                  similar technologies. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                 See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+CHEN et al.: ROBUST GENERATIVE STEGANOGRAPHY FOR IMAGE HIDING USING CONCATENATED MAPPINGS                                                 5953
+
+secret data and generated stego images using Glow [25], while       • A robust generative image steganography scheme that
+Zhou et al. [24] design a reversible mapping between secret                            is founded on three reversible concatenated mappings is
+bits and latent vectors. Recently, thanks to their powerful                              presented. It enables the hiding of an image within a
+generative capabilities, Diffusion models have been adopted                             user-customizable AI-generated image of the same size,
+as the foundation. Yang et al. [26] map the watermark to                           fulfilling the desirable properties of security, diversity,
+latent representation following a standard Gaussian distribu-       robustness, and capacity, simultaneously.
+tion, while Hu et al. [27] design an orthogonal transformation                                                         introduced in the first  • An order-preserving codebook is
+kernel to transform binary messages into Gaussian-distributed                            mapping. It is constructed using the proposed hierar-
+latent vectors. These methods create diverse mappings capa-                             chical clustering-based index assignment algorithm. By
+ble of maintaining the input distributions within the utilized                             leveraging the capabilities of VQGAN in conjunction
+generative models, thereby ensuring provable steganographic                           with this codebook, the first mapping achieves efficient
+security. However, they may not provide sufficient capacity to      compression efficiency and robustness.
+conceal entire secret images. Yu et al. [28] build a secret-                         • A distribution-preserving noise sampling method is sug-
+stego invertible mapping known as CRoSS, and DiffStega                                   gested in the third mapping. This method ensures that
+[29] further employs pre-determined passwords instead of text                           only the coefficients with the largest absolute ampli-
+prompts alone to ensure security. Nevertheless, these methods                             tude are used to carry message bits. Additionally, a
+can only conceal a portion of a secret image, leaving a                                  dual-sample strategy is employed to append the secret
+significant part unchanged.                                                                information. The third mapping can provide provable
+The mapping between message and latent representation               security while further enhancing the robustness.
+space is pivotal in generative methods. However, existing
+mappings often fall short in accommodating a message space          II. RELATED WORK
+with sufficient dimension to represent secret images. Fur-  A. Diffusion Models
+thermore, the inherent numerical instability and sensitivity to
+perturbations in generative models pose significant challenges                          Diffusion models [34], [35] have emerged as a powerful
+for achieving robustness [12], [27]. Consequently, it is often                       framework for generative tasks, enabling the synthesis of
+necessary to sacrifice limited capacity to enhance robustness.                     high-quality images from Gaussian noise through progressive
+Given that images inherently contain significant redundancy,                      denoising. The training procedure consists of two processes:
+compressing the image before mapping it to the latent rep-                            the forward diffusion process and the backward denoising
+resentation presents a prudent approach. Techniques such as                         process. In the forward process, Gaussian noise of varying
+vector quantization [30], [31], image degradation model [32],                    scales is gradually added to the training image at each step.
+and dictionary learning [33] can learn compact representa-                         In the backward process, the original image is recovered by
+tions of high-dimensional data. Among them, VQGAN [31]                         sequentially removing the noise, which is estimated by a neural
+stands out as a formidable learned image compression archi-                       network based on U-Net architecture [36]. To reduce computa-
+tecture, integrating a learnable vector-quantization codebook                tional costs of directly operating in pixel space while retaining
+with compressive VAEs. By leveraging this technique, we                            the quality and controllability, the Latent Diffusion Model
+can significantly reduce the amount of information that needs                       (LDM) [37] applies diffusion processes in the latent space
+to be concealed. However, the compressed representations                           of pretrained autoencoders. By using deterministic sampling
+generated by VQGAN are sensitive to distortions. To address                           such as DDIM [34] and EDICT [35], Diffusion can identify
+this issue, we propose an order-preserving coding to bolster                   the initial noise that generates the image during the diffusion
+the robustness of VQGAN.                                                        process. In this paper, we use Stable Diffusion to construct a
+In this paper, we propose a robust generative stegano-              novel covert channel for transmitting secret images.
+graphic scheme that can hide an image within a stego
+image of the same size. We utilize the concepts of neural           B. Diffusion-Based Generative Image Steganography
+image compression to craft a series of robust mappings that         Compared to other generative models, Diffusion-based
+not only enhance capacity but also guarantee robustness.                               image steganography models have become a focal point in
+Specifically, three invertible mappings are designed. The first                   generative steganography due to their exceptional image gen-
+mapping compresses an image into a more concise repre-                               eration quality. Most of them are based on DDIM Inversion
+sentation by leveraging a robust version of VQGAN. The                            [34] to achieve reversible mapping between the initial noise
+second mapping introduces an error correction mechanism by                      distribution and the generated image distribution. Yang et al.
+appending check codes. In the third mapping, we devise a                            [26] and Hu et al. [27] embed secret bits into the initial
+distribution-preserving sampling mapping that transforms the                     noise latent, achieving great robustness and diversity in the
+secret information into a latent representation that follows a                      stego image. However, constrained by the limited embedding
+standard Gaussian distribution. Finally, by employing a text-to-                 size of the initial noise latent, [26] can only hide 256 bits
+image Diffusion model, users can freely customize the content                 (capacity is 0.000975 bpp (bits per pixel)), while [27] can hide
+of stego images. The proposed scheme can generate stego                         16384 bits (capacity is 0.0625 bpp). For high-capacity models,
+images that are indistinguishable from typical AI-generated                        CRoSS [28] creates a mapping between secret and stego image
+ones, which also present remarkable robustness. Our contri-                            of the same size by using two DDIM Inversion loops with
+butions can be summarized as follows:                                            different prompts to achieve dual-direction image translation
+
+Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+5954                                                                               IEEE TRANSACTIONS ON INFORMATION FORENSICS AND SECURITY, VOL. 20, 2025
+
+                                                                                               between the styles and content of Isecret and Istego, par-
+                                                                                              ticularly in generative methods, often resulting in limited
+                                                                             diversity.
+                                                                                                  • Robustness: Bob must be able to retrieve a high qual-
+                                                                             ity approximation of the secret image I    secret     0            ≈ Isecret
+                                                                             from the degraded stego image Istego0                    . This necessitates
+                                                                                                 steganographic strategies that can withstand common sig-
+                                                                                                     nal manipulations like JPEG compression and Gaussian
+                                                                                                  noise. However, achieving robustness often comes at the
+              Fig. 1.     Application scenario.                                               sacrifice of hiding capacity, exacerbating the challenge of
+                                                                             concealing an entire image.
+                                                                                                  • Capacity: The scheme must possess sufficient capacity
+                   between them. Based on CRoSS, DiffStega [29] overcomes                       to hide a secret image. However, preserving the diversity
+               the risk of text prompts leakage in CRoSS by incorporating                         of Istego necessitates a one-to-many mapping within the
+                  pre-determined passwords. However, even though they can                            generative model. This introduces a constraint where
+                 formally achieve image-in-image concealment (capacity is                           the space of secret images is inherently smaller than
+             24 bpp), they struggle to conceal the overall content of the                        that of stego images, conflicting with the aspiration of
+                 secret image. This is because image translation in CRoSS                       maintaining equal-sized spaces for hiding image in image.
+                and DiffStega can only replace specific components of the
+             secret image, leaving noticeable overlaps between the secret    B. Network Framework
+               and stego images. In this paper, we propose a controllable
+               and robust generative steganography method that is capable                       We introduce a generative steganographic network designed
+               of hiding full-size images and overcoming the shortcomings                to fulfill the four properties mentioned above. The architecture
+related to the similarities between secret and stego images.                             of the proposed network is illustrated in Figure 2. It comprises
+                                                                                                two primary components: an embedder and an extractor. The
+                                                                                            embedder takes a secret image and a prompt as inputs. It then
+              III.     PROPOSED METHOD                                                       generates a stego image that is in harmony with the provided
+A. Application Scenario                                                                          prompt. The extractor, on the other hand, is tasked with
+                  This paper considers a covert communication application                recovering the secret image from the potentially distorted stego
+                  based on AI-generated images. As shown in Fig. 1, there                      image. Both the embedder and the extractor are constructed
+          are three roles in the scenario: the sender Alice, the receiver                      as compositions of three concatenated invertible mappings,
+           Bob, and the potential attacker Eve. Alice synthesizes a stego    followed by a generative Diffusion model.
+          image Istego with the secret image Isecret hidden in it. Istego                                Mapping Γ1 for Perceptual Image Compression com-
+              is then transmitted through a public channel without arous-                      presses an RGB image into a more concise representation by
+                ing Eve’s suspicions. Note that the channel may introduce                   leveraging a robust vector-quantized codebook. This transfor-
+               distortions, such as noise and compression, leading Bob to                 mation creates a favorable representation for subsequent robust
+                receive a degraded version of the stego image, denoted as    coding endeavors.
+Istego0     . Consequently, there is a need for Bob to be able to                                     Mapping Γ2 for Error-Resilient Presentation further
+recover an approximate secret image Isecret from I0    stego0    .                                enhances the robustness by appending check codes to the
+             To achieve this, the generative image steganography requires                  output of Γ1. This step imparts error correction capabilities,
+the following four essential properties:                                     mitigating potential transmission errors.
+           • Security: We consider security from three        dimensions:                          Mapping Γ3 for Distribution-Preserving Sampling trans-
+                  1) provable steganographic security, ensuring that Eve,                 forms the obtained codes into a latent space whose distribution
+                regardless of her steganalysis prowess, cannot detect the                 aligns with the input requirements of the Diffusion model, thus
+                presence of secret information. 2) perfect secrecy, which                  enabling its utilization as input for generating stego images.
+                 mandates that the stego image Istego cannot be recovered                        This mapping not only reinforces the robustness but also
+               without the decryption keys, even if Eve has access to the    ensures the provable steganography security.
+                secret extractor. 3) undetectability, where the generated    Consequently, the embedder can be articulated as:
+            Istego maintains high visual fidelity, rendering it indistin-             Istego = Diff(Γ3(Γ2(Γ1(Isecret))))                              (1)
+                   guishable from the output produced by comparable image
+            synthesis tools.                                                             Here, Diff represents a Diffusion model that translates a latent
+                • Diversity: Alice must have the liberty to customize the                representation into an image. For the realization of this model,
+                 stego image Istego to suit various application contexts,                   we employ a pre-trained, shared text-to-image Diffusion model
+                   unfettered by any particular stylistic or content con-                   [37], leveraging its capabilities to synthesize high-fidelity
+                     straints. It is in fact a one-to-many mapping, where    images. Correspondingly, the extractor can be formed as:
+                  a single secret image corresponds to multiple potential    Isecret = Γ−10    (Γ −1   (Γ −1(Diff−1 (Istego))))0                      (2)
+                candidates. Nevertheless, the large volume of information        1                2    3
+                  in Isecret poses challenges in maintaining independence    The three mappings are detailed in the following sections.
+
+           Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+    CHEN et al.: ROBUST GENERATIVE STEGANOGRAPHY FOR IMAGE HIDING USING CONCATENATED MAPPINGS    5955
+
+
+
+
+
+
+
+
+
+
+    Fig. 2. The proposed generative image steganography framework.
+
+
+    C. Mapping Γ1 for Perceptual Image Compression                                                2) Robust Codebook Generation: The inversion of Γ1,
+                      1) Compression Based on VQGAN: The first mapping is     denoted as Γ −11 , maps an index xi, j            in a compact space to
+    implemented by Perceptual Image Compression based on                      an image block in a much larger space. Consequently, any
+    VQGAN [31], which consists of an encoder EVQ, a decoder                   errors present in xi, j undergo significant amplification in the
+    DVQ, and a discrete codebook C = {zl}l=1 ⊂2    nc  R      nz with 2nc     recovered image I  secret0        . To enhance the robustness of Γ1, we
+    codewords, where nz                is the dimension of each codeword.     devise an order-preserving codebook Co, ensuring that indices
+    An image I ∈ R nH×nW×3              is represented by a collection of     with close proximity are mapped to codewords exhibiting
+    codewords Z ∈ Rnhb×nwb×nz         . The (i, j)-th entry of Z, denoted     small differences. Specifically, for any zl ∈ Co          indexed by l,
+    as zi, j, is obtained by quantizing the (i, j)-th entry of Zˆ       =     the following property holds:
+    EVQ(I) ∈ Rnhb×nwb×nz  to the closest codeword in C:                                        Lz(zl1 ,zl2 ) < Lz(zl1,zl3 )                       (7)
+                
+        zi, j =           arg min zˆi, j − zl  ∈ R    nz              (3)    if Ll(l1, l2) < Ll(l1, l3)                                           (8)
+                             zl∈C
+                The decoder DVQ maps Z back to the image space to realize     where Ll(l1, l2) denotes a distance metric between l1 and l2,
+    high quality reconstruction ˆI ≈ I:                                       and Lz(zl1 ,zl2 ) denotes a distance metric between zl1        and zl2.
+                                                                              Since l will be encoded in binary form via Γ2, we adopt the
+ˆI = DVQ(Z)                                                           (4)     Hamming distance as Ll, measuring the difference between the
+               In the original VQGAN, each nH × nW       size image block     binary representations of l1 and l2. This design of the codebook
+        nhb                                    nwb                            ensures that minimal errors in indices translate into minimal
+    is represented by a floating-point codeword zi, j of length nz.           disturbances in codewords, thereby mitigating degradation in
+    However, the volume of zi, j is still too large to be hidden. As          the recovered image.
+    a result, we use the index x of the codeword to represent the                             To construct Co, we introduce an index assignment algo-
+    image block, which is given by:                                           rithm based on hierarchical clustering. It groups all the
+        !                                                                     codewords from the original codebook in a top-down, divisive
+        xi, j =  arg min    zˆi, j − zl    ∈ {0, 1, · · · , 2nc − 1}  (5)     fashion, iteratively assigning unused indices to the central
+            l∈{0,1,··· ,2nc }                                                 codeword of each formed cluster. The index assignment
+    Consequently, each decimal index xi, j can represent an image             is detailed in Algorithm 1, which operates recursively. To
+    block of size nH × nW       , which serves as the output of Γ1. Then,     tackle the challenge posed by the curse of dimensional-
+        nhb            nwb
+    the image-to-indices bijective mapping Γ1 can be formed as:               ity in high-dimensional data, which frequently undermines
+        Γ1 : I ∈ RnH×nW×3     7→ X ∈ {0, · · · , 2nc − 1}nhb×nwb      (6)     clustering performance, we utilize dimensionality reduction
+                                                                              algorithms, such as UMAP [38]. It maps codewords into two-
+    The codebook C is shared by both sender and receiver.                     or three-dimensional space, while meticulously preserving
+    Therefore, with the index collection X, the original image I              their intricate patterns. Our algorithm then operates within
+    can be reconstructed with high quality.                                   this dimensionality-reduced codebook. At each iteration, the
+
+    Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+5956    IEEE TRANSACTIONS ON INFORMATION FORENSICS AND SECURITY, VOL. 20, 2025
+
+
+Algorithm 1 Index Assignment                                C, Z, nf    
+     Input:      Cluster        set €     =  {C1,     C2,   ...,Cn}, central          codewords for each                cluster  3     =       ++                  $s       of flipping
+                 bits     ny
+     Output:                       codebook C’
+1    for        — 1   ton
+2         if the     number of clusters                 n   =     1 then
+3         |      Set      the number of clusters for the next           clustering:       n!                 <—     2.
+4
+5         |      Set      n’   —                         min (number of codewords in  Cj,    permutation                          7    /)).
+6
+7    |                             <—            Clustering(G,n')
+8         £*     <—   Index_Generation                                                where ct; is        the index       of
+9    |    Initialize          distance     set     D  <—
+1         for <1 ton’
+                 Find           €   Cj     closest    to    the center of Cj.         and set   it        as   the central   codeword of Cj. namely
+2                Find the          nearest     uncle codeword           of            by Zunj   —         zen       arg min            Lz     («
+B                Set      dj   —    Lz                          then     D      —  DU {(dj, Zun;)}-
+4         end
+1s   |    Rearrange            D in ascending order based               on     the values     of dj.
+16        foreach         (dj,     Zun,)    in   D do
+17               Set      cf?   <—                    (If,  unj)        where     un; is     the index              Zun;- of
+18               Assign the index                of            with cr, yielding          Sip:
+19               Update C?         <—     C° U
+20        end                                             i
+          if number of elements in Cj                       > ne        then
+2         |      Index_Assignment                                       CE}. 28+                                                              D)
+2B   end
+
+number of subclusters n            0                            is first estimated. Then a clustering        Algorithm 2 Index Generation l, nf, n, Co                    
+method, such as K-Means [39], is employed to obtain these                                                           Input: Seed index          /, Number of flipping        bits nf,
+subclusters. Subsequently, the Index Generation function                                                                  Number of generated indices                  n, Set of correct
+(detailed in Algorithm 2) generates n                                     0  unused indices L       ∗,                    robust       codebook C?
+ensuring that for any l            ∗    , l ∗    ∈ L    ∗  , it satisfies that Ll(l       ∗  , l∗ ) ≤
+2 × nf                                 i    j                                             i     j                   Output: The set of unused              indices  £*    = {I*,    13,---
+          .                                        Finally, these indices are assigned to the central                           —          1.
+codeword of each subcluster.                                                                                   2    while true  do
+                                               In Algorithm 1, nf serves to regulate the Hamming dis-          3      Generate all            the indices  £ that   can   be obtained by
+tance among the assigned indices. Empirically, we find that                                                           flipping   ny        bits  of 1.
+semantically related codewords can be effectively clustered                                                    4      foreach              in £ do
+and mapped to contiguous indices during the early stages of                                                    5          if  1;          ¢C? then
+the algorithm. Two constraints should be observed in order to                                                  ¢                           *    — 1;    and update  £*    — £*   U {I}.
+maintain a good order-preserving property.                                                                     7
+                                             (1) Intra-cluster distance constraint. The codeword in a          8                if     i   =n    then
+          subcluster C          i∗                           should be closer to the central codeword          9                  |        return    £*.
+          of its parent cluster Cj                                  than to any other uncle cluster’s         10
+                                              central codeword. Mathematically, this can be expressed         11          end
+          as                                                                                                   2      end
+                                                                                                              13                    tle
+          Ll      l ∗, ctj     < Ll     l  ∗, ctj         ∀z        ∈ C∗∗ , ∀Cj        ∈ C/{Cj} (9)        Mend
+                  i                i               0  ,      li∗        i       0
+
+          where l    ∗                         denotes the index of z     . zctj and zctj      denote
+                     i                                              li∗               0                               following distance constraint should be maintained:
+                                             the central codewords of Cj and Cj0 , respectively, with
+          ctj and ctj         0                             being their indices. To achieve this, the                     Ll ct∗              < 4 × Ll               ∀Cj  ∈ C/{Cj}
+                                                                                                                                 i    , ctj      ctj, ctj  0        ,       0      (10)
+
+     Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+CHEN et al.: ROBUST GENERATIVE STEGANOGRAPHY FOR IMAGE HIDING USING CONCATENATED MAPPINGS                                                                                                                                                                                                            5957
+
+                                                                                                                                                                                                           used to validate each x  i, j0                             derived through the inverse mapping
+                                                                                                                                                                                                           Γ−1.  If x 0         is recovered as l0   yet the l       0-th bit of m            0 chk is 0,
+                                                                                                                                                                                                           2          i, j
+                                                                                                                                                                                                           an extraction error is flagged. Given the assumption that the
+                                                                                                                                                                                                           majority of M0 has been accurately extracted, we posit that
+                                                                                                                                                                                                           there is at most one single bit error in either x              i, j      0  or m    0  chk. As
+                                                                                                                                                                                                           a result, we iterate through all possible nc indices by flipping
+                                                                                                                                                                                                           a single bit in xi, j0                             and ascertain whether there exists an index
+                                                                                                                                                                                                           value l00     for which the l   00-th bit                 0chk is of m           1. If such an
+                                                                                                                                                                                                           index is identified, we conclude that the error lies in x                            i, j0 and
+                                                                                                                                                                                                           accordingly set xi, j = l0  00                        . Conversely, if no such index is found,
+                                                                                                                                                                                                           we deduce that the l    0                 0-th bit of m        chk is erroneous and proceed to
+                                                                                                                                                                                                           flip it, while retaining xi, j = l0  0                        . Through this correction logic,
+Fig. 3.                                                                                                                            Example of index assignment process: After the first iteration, all     we address potential errors in both the message and the check
+                                                                                                                           the codewords C have been clustered into 3 subclusters C1, C2, C3 and their     code itself.
+                                                                                                  ∗      ∗          ∗central codewords zct1, zct2, zct3 have been assigned with indices. In the second
+iteration, C1 have been clustered into C ∗  ∗          ∗                                          1  , C 2  , C     3                                                      and their central codewords
+z                                        ct1, zct2 , z ct3  need to be assigned. Denote d1 = Ll                               1, ct1, d2 = Ll      1, ct3                                          ,     E. Mapping Γ3 for Distribution-Preserving Sampling
+d3 = Ll                                                2, ct2, d4 = Ll      3, ct3                                                                     . The Intra-cluster distance constraint is to                                               The third mapping Γ3 transforms the binary code M to
+assure d1 < d2, the Inter-cluster distance constraint is to assure d4 < d3.                                                                                                                                the final sampled noise S ∼ N (0, 1) that can be used as the
+                                                                                                                                                                                                           input to the designated Diffusion model. Moreover, Γ3 plays
+                                                   where ct∗i        is the index of z                      ∗ct∗i   ,                                                             which is the central     a pivotal role in enhancing robustness and ensuring perfect
+                                                   codeword of C    i∗                                                                                        . This requires that the nf used for the     secrecy.
+                                                                                                                                                  next iteration of Index Assignment should be smaller                                            To address the Diffusion model’s sensitivity to diverse
+                                                   than dnf /4c (See Line 22 in Algorithm 1).                                                                                                              distortions, we employ a dual-sample strategy within the set Z
+                                                                                                                                         (2) Inter-cluster distance constraint. If a cluster is closer     as a cover to embed each bit of M. Initially, M is augmented
+                                                                                                                                         to one of its uncle clusters than to others, the index of its     twofold via the following transformation:
+                                                                                                                                             central codeword should reflect this proximity. Formally,                    m˜
+                                                   for C    i∗∗ ⊂ Cj and its uncle clusters Ck, Ck                            0        ∈ C/{Cj},                                                                          2i−1 = mi                                                                  (15)
+                                                                            Ll      ct∗   i, ctk      < Ll               i ct∗, ctk0                                                            (11)                    m˜2i = mi ⊕ 1                                                              (16)
+                                                                                                                                                                                                               mi represents the i-th bit in the expanded M˜
+                                                                                                                                                                                                       where ˜                                                                                      ∈
+                                                                if Lz      z        ∗ct∗i ,zctk        < Lz             z ∗ct∗i  ,zctk 0                                                          (12)     {0, 1}2×(nhb×nwb×nc+2nc). Subsequently, M˜                                will be encrypted to
+                                                                                                                                              Line 9 to 20 in Algorithm 1 is used to assign indices so     M~ with a secret key K    (1)     ∈ {0, 1}    2×(nhb×nwb×nc+2nc)                       using a
+                                                   that they can satisfy Eq. (11).                                                                                                                         stream cipher:
+                                                                                                                                             Figure 3 illustrates an example of these two constraints.                    m~ i = m˜i ⊕ k                 i    (1)                                    (17)
+                                                                                                                                                                                                           It can be noted that the encrypted bit m~ i follows a uniform
+D. Mapping Γ2 for Error-Resilient Presentation                                                                                                                                                             distribution:
+                                                                                                                                                 The second mapping Γ2 converts the decimal index col-                    p(m~ i = 0) = p(m~ i = 1) =                           1                    (18)
+                                                                                                                                         lection X into its robust binary presentation M. Note that in                                                                          2
+its inverse mapping Γ                                                       −12   ,                                                                                 even a slight dispersion of errors        Next, a latent representation S                                 ∈ Rnhi×nwi×nci      will be
+                                                                                                                                       across the extracted binary indices can significantly perturb a     sampled as the input of the Diffusion model. Coefficients
+                                                                                                                                          substantial portion of indices upon their conversion back to     possessing larger absolute amplitudes exhibit a heightened
+                                                                                                                                          decimal form. To mitigate this issue, we append a check code     capacity to accommodate numerical shifts, thereby diminish-
+that serves to detect and correct potential errors.                                                                                                                                                        ing the likelihood of message extraction errors. Leveraging
+                                            Given the index collection X ∈ {0, · · · , 2nc − 1}                                                                                        nhb×nwb , it is     this principle, the dual-sample strategy employs two substan-
+first converted into its binary presentation by:                                                                                                                                                           tial coefficients with opposite signs for message mapping,
+                                                           mi, j,k = bxi, j/2(k−1)c      mod 2, k ∈ {1, · · · , nc}                                                                               (13)     significantly enhancing its robustness. As a result, we use
+                                                                                                                                                                                                           2 × (nhb × nwb × nc + 2nc) coefficients with the largest
+After that, a binary check code of length 2nc                                                                                                                                            is generated,     absolute amplitudes to carry message bits. First, the positions
+                                                                                                                                       which is denoted as mchk. Specifically, the l-th bit of mchk is     of these coefficients are selected in S using a pseudorandom
+                                                                                                                                      set to 1 if and only if there is an xi, j whose value is exactly     permutation with secret key K(2)                                 . It is executed by permuting
+                                                                                                                                        l. Otherwise, it is set to 0. This check code is then appended     S through a chaotic pixel shuffle [40], followed by selecting
+                                                                                                                                         to the end of M, constituting the output of Γ2. Formally, the     the first specified length of positions from the permuted S. Let
+decimal-to-binary mapping Γ2 can be described as:                                                                                                                                                          ps denote the probability that the position s in S is selected.
+                                         Γ2 : X ∈ {0, · · ·  , 2    nc − 1}nhb×nwb 7→ M ∈ {0, 1}nhb×nwb×nc+2nc                                                                                    (14)     This probability, ps, is equivalent to that of a simple random
+                                                                                                                                                                                                           sampling in S:
+                                            At the receiver, the binary code M0                                                                                                  is extracted from the                    2 × (nhb × nwb × nc + 2nc)
+received image I                                                stego0    . The extracted indicator code m                                      0                                          chk is then                    ps =      nhi × nwi × nci                                                  (19)
+                                            Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+    5958                                                                      IEEE TRANSACTIONS ON INFORMATION FORENSICS AND SECURITY, VOL. 20, 2025
+
+                                                                                      Algorithm 3 Distribution Preserving Sampling  (2)
+    By combining Eq. (18), it can be derived that the probability                          M~    , K
+    of a position being selected to carry m~ i = 0 or m~ i = 1 is equal
+    to:
+
+                    p(si, m~ i = 0) = p(si, m~ i = 1)
+                                      = ps · p(m~ i = 0) = ps                 (20)
+                                                       2
+                         We then sample a coefficient in N (0, 1) according to the
+    following rule. Let pd f(x) denote the probability density
+    function of the Gaussian distribution N (0, 1), and ppf denote
+    its corresponding quantile function. We divide pd f(x) into
+    three cumulative probability portions by using thresholds
+    τ = pp f(ps/2) and −τ = pp f(1− ps/2). When a coefficient si
+    is selected to represent m~ i = 0, si should fall into the interval
+    (−∞, pp f(ps/2)]. When si                is selected to represent m~ i = 1, si
+    should fall into (pp f(1 − ps/2), +∞). Otherwise, si falls into
+    (pp f(ps/2), pp f(1− ps/2)]. This implies that si should follow
+    the conditional distribution:
+                         (2pd f(s)     if si ∈     −∞, pp f    ps 
+     p si | m~ i = 0  =     0     ps otherwise                2              (21)
+                     pd f(s)(      if si ∈ pp f    ps , pp f 1 −   ps 
+     p (si |⊥) =     1−ps                          2                2         (22)
+                     0             otherwise
+                         (2pd f(s)     if si ∈     pp f 1 −   ps   , +∞ 
+     p si | m~ i = 1  =     0     ps otherwise               2               (23)
+    where ⊥ denotes that s is not selected to carry message bits.
+                          This sampling can be carried out by a rejection sampling
+    similar to that in [26] and [41]. The suggested sampling
+    algorithm is detailed in Algorithm 3. The distribution of s
+    can be computed as:
+
+p(si) = p(si|m~ i = 0)· p(si, m~ i = 0)+p(si|m~ i =⊥)· p(si, ⊥)
+                 + p(si|m~ i     = 1) · p(si, m~ i = 1) = pd f(si)            (24)
+    That is, si follows the same distribution as that directly
+    sampled from N (0, 1). Therefore, the suggested sampling
+    method can effectively preserve the input distribution.
+                          This noise S serves as the input to the Diffusion model.
+    Mathematically, the code-to-sampling mapping Γ3 can be
+    expressed as:
+         Γ3 : M ∈ {0, 1}    nhb×nwb×nc+2nc     7→ S ∈ R nhi×nwi×nci           (25)     Fig. 4. Demonstrations of the recovered images obtained by different schemes.
+     It can be observed that without the secret keys K                     (1) and     IV. EXPERIMENTS
+    K                 (2), the receiver is incapable of recovering M. Furthermore,
+    Eq. (24) has proved that the generated S precisely mirrors                                             This section presents an experimental analysis, including
+    the input distribution employed within the specified Diffusion                     details of the experimental setup, comparisons to baseline
+    model, thereby establishing Γ3 as a provably secure stegano-                       methods, and ablation studies.
+    graphic mechanism with exceptional undetectability.
+     During the extraction process, upon obtaining S                 0     through     A. Experimental Setup
+    the inverse mapping of the Diffusion model, we select the
+    2×(nhb×nwb×nc+2nc) elements from S 0 using the permutation                                                 1) VQGAN: We choose FFHQ dataset [42], which includes
+    key K   (2), denoted as S 00. Then M0             can be estimated by applying     70, 000 high-quality faces, and resize them into 512 × 512
+    the inverse transformation and decryption processes, expressed                     as the secret images set. We follow the setting of VQGAN
+    as:                                                                                [31] to train the encoder EVQ, decoder DVQ, and codebook C
+         (                                                                             with 210 codewords, where the dimension of each codeword
+    0        1,     if s    002i−1 × (1 − 2 × k(1) ) > s002i × (1 − 2 × k(1))
+     mi =                              2i−1                             2i             is 256. That is, nc = 10 and nz = 256. The parameter nf in
+             0,     otherwise                                                          Algorithm 1 for robust codebook generation is set to 8, a value
+                                                                              (26)     that has been found to yield good performance.
+
+         Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+CHEN et al.: ROBUST GENERATIVE STEGANOGRAPHY FOR IMAGE HIDING USING CONCATENATED MAPPINGS    5959
+
+
+
+
+
+
+
+
+
+
+Fig. 5. Demonstration of stego images generated by three generative-based schemes.
+
+
+         2) Diffusion Model: As a demonstration, we utilize text-to-                                TABLE I
+image Diffusion models, specifically selecting Stable Diffusion            VISUAL COMPARISON OF STEGO IMAGES GENERATED BY DIFFERENT
+V2 [37] provided by HuggingFace as the baseline. The size                   GENERATIVE-BASED SCHEMES. THE BEST RESULTS ARE BOLD AND
+of the generated images is 512 × 512, and the dimension of                          THE SECOND-BEST RESULTS ARE UNDERLINED
+the latent space is 64 × 64 × 4. That is, nH = nW = 512,
+nhi = nwi = 64, and nci = 4.
+           During inference, we randomly select prompts from Stable-
+Diffusion-Prompts [43], with a guidance scale of 7.5. We
+sample 50 steps using DPMSolver [44]. Considering the
+scenario that users only need to transmit the generated images
+without using the corresponding prompts, we simply use an
+empty prompt for inversion, with a scale of 1. We perform 50
+steps of inversion using EDICT Inversion [35].
+                3) Baseline Methods: In our experiments, we focus on      assessment of these techniques. Specifically, we calculate
+high-capacity image steganography, selecting six state-of-the-             NIQE score [45] for the generated stego images, Frechet ´
+art baseline methods. These encompass modification-based                 Inception Distance (FID) [46] between the set of stego images
+image hiding schemes, including HiNet [10], ISN [11], Cs-                and a set of images generated independently of secret images,
+FNNS [8], and RIIS [12], as well as generative-based image                as well as CLIP score [47] between the generated image and
+hiding schemes including CRoSS [28] and DiffStega [29].                  the given prompt. NIQE serves as a no-reference image quality
+For the modification-based models, the cover image set is                  assessment method, evaluating the naturalness of an image
+generated using the aforementioned Diffusion model. The                   without a comparator. FID, on the other hand, compares the
+secret image set consists of the same FFHQ dataset referenced              distribution of features from two sets of images to gauge
+previously. The embedding capacity for all baselines is set at              the quality of the generated images. Herein we computed
+24 bpp (bits per pixel), enabling one image to be hidden within             FID score for each baseline model using respective sets
+another of the same resolution, specifically 512 × 512 pixels.              of 10, 000 images. Lower NIQE and FID scores indicate a
+                                                                         higher resemblance of the stego images to benign images. The
+                                                                         three generative-based models are rooted in the text-to-image
+B. Visual Quality Comparison                                             Diffusion model, prompting us to utilize CLIP score to assess
+          We first compare the visual quality of stego images. Given    the alignment of the stego image with the intended text prompt.
+that modification-based schemes can attain a high level of                A higher CLIP score underscores the superior consistency of
+stego image quality, comparable to that of the covers, our focus        the proposed method with the customized target prompt.
+in the comparison is solely on stego images produced through            The comparison results are summarized in Table I. It can
+generative-based approaches.                                              be observed that our scheme boasts the lowest NIQE and FID
+           Figure 5 exhibits several stego images created by differ-      scores, confirming that the quality of the generated images
+ent generative-based schemes. It is evident that all these                remains unaffected by the secret-driven process. Moreover,
+schemes yield stego images of commendable visual quality.                our scheme attains the highest CLIP scores, highlighting its
+To delve deeper, we employ various metrics for a quantitative           impressive customization capabilities. To further validate our
+
+Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+    5960    IEEE TRANSACTIONS ON INFORMATION FORENSICS AND SECURITY, VOL. 20, 2025
+
+
+
+
+
+
+
+
+
+
+  Fig. 6. Comparison of undetectability among different baseline schemes using (a) StegExpose, (b) SRNet, and (c) XuNet.
+
+                                                         TABLE II
+PSNR/SSIM RESULTS OF ALL THE BASELINE SCHEMES UNDER DIFFERENT DEGRADATIONS, INCLUDING GAUSSIAN NOISE AND JPEG COMPRESSION.
+                           THE BEST RESULTS ARE BOLD AND THE SECOND-BEST RESULTS ARE UNDERLINED
+
+
+
+
+
+
+
+
+
+
+    findings, we calculated these scores using the native Stable                                      TABLE III
+    Diffusion V2 model. Two sets of images, both uninfluenced                FID SCORES BETWEEN SECRET AND STEGO IMAGE SETS OBTAINED BY
+    by secret images, were generated by this model and used                              DIFFERENT GENERATIVE-BASED MODELS.
+    to compute the aforementioned metrics. The results, also                                  THE BEST RESULTS ARE BOLD
+    presented in Table I, reveal that our proposed method performs
+    on a par with the native Stable Diffusion V2. In conclusion,
+    the proposed method exhibits performance nearly identical to
+    that of public image synthesis techniques.
+    We further evaluate the visual quality of the recovered
+    images. Figure 7 presents a visual comparison of all baseline              The two generative-based schemes, CRoSS and DiffStega,
+    schemes. All schemes manage to restore the overall content                achieve steganography by substituting a key object in the
+    of the secret images. However, a closer inspection reveals             secret image with another, excelling in local modifications but
+    discernible differences in image details. Specifically, the recov-    struggling with global alterations. Consequently, as illustrated
+    ery quality of the generative-based schemes in the last three          in Figure 5, these schemes may inadvertently retain significant
+    columns falls short compared to that of the modification-                overlap between the content of the secret and stego images,
+    based schemes in the first four columns. To quantify this                compromising confidentiality. Additionally, an observer who
+    disparity, we utilize Peak Signal-to-Noise Ratio (PSNR) and            is privy to some content of the secret images could potentially
+    Structural Similarity (SSIM) metrics [48], with the results           distinguish between stego and innocent images.
+    tabulated in the “Clean” column of Table II. These met-               In contrast, our proposed scheme transcends the limitations
+    rics further confirm that the generative-based schemes lag              imposed by the content of the secret images. It grants users
+    behind the modification-based ones. This disparity could be           the liberty to specify the content of the generated stego images
+    attributed to the inherent capacity advantage enjoyed by the              through customizable prompts. As evident in Figure 5, our
+    modification-based schemes, which do not have to grapple                  scheme ensures independence between the secret and stego
+    with the undetectability demands, thereby affording more                   images. Furthermore, when we calculated the FID scores
+    space for concealing secret images. Nevertheless, it is worth           between the secret and stego image sets for three generative-
+    noting that our scheme still leads among the 3 generative-based           based schemes, our scheme exhibited significantly higher
+    approaches.                                                            scores, as listed in Table III, indicative of greater diversity
+                                                                           between the secret and stego images. This implies the superior
+    C. Undetectability Comparison                                         undetectability and confidentiality offered by our scheme.
+    Undetectability is critical for steganography applications.           We then adopt three popular image steganalytic tools,
+    It is paramount that the observer remains oblivious to the                including StegExpose [15], SRNet [17], and XuNet [16], to
+    presence of hidden information within the transmitted images.           quantitatively evaluate the undetectability of these baseline
+
+    Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+CHEN et al.: ROBUST GENERATIVE STEGANOGRAPHY FOR IMAGE HIDING USING CONCATENATED MAPPINGS    5961
+
+
+
+
+
+
+
+
+
+
+Fig. 7. Demonstration of robustness of different schemes under Gaussian noise with σ ∈ {0.035, 0.015} and JPEG compression with QF ∈ {30, 70}.
+
+
+schemes. StegExpose is a well-established steganalytic tool                                When it comes to SRNet and XuNet, we randomly split
+that incorporates various statistical methods such as RS anal-       the 2, 000 cover/stego-image pairs into two equal sets for
+ysis, Chi Square Attack, and so on. SRNet and XuNet, on              training and testing. By adhering to the settings outlined in
+the other hand, represent the pinnacle of deep learning-based        [16] and [17], we gradually increase the number of leaked
+steganalytic techniques. Cover/stego-image pairs are required        sample pairs for training and record the corresponding detec-
+to train these steganalytic tools. Due to the lack of cover          tion accuracy on the test set. The comparison results are
+images, we utilize images generated by the same Diffusion            illustrated in Figs. 6 (b) and 6 (c). A consistent trend can
+model and prompts from the same library, but which are not           be observed that, as the number of training pairs increases,
+driven by secret images, as the cover images for the generative-     the detection accuracies of all schemes improve. However, our
+based schemes. For a thorough evaluation, we provide 2, 000          scheme maintained a detection accuracy hovering around 0.5,
+cover/stego-image pairs for each steganalytic tool and each          suggesting that it remains largely undetectable even as the
+baseline scheme.                                                     steganalytic tools become more informed. This underscores
+We use all the cover/stego image pairs for testing via               the superior undetectability of our proposed method.
+StegExpose. Figure 6 illustrates the receiver operating char-
+acteristic (ROC) curves for different detection thresholds           D. Robustness Comparison
+in StegExpose. Ideally, a perfect steganographic method
+would yield an ROC curve that mirrors the diagonal ref-                            To evaluate the robustness of our scheme, we conduct exper-
+erence line, suggesting that steganalytic tools would be             iments under various distortions, including Gaussian noise and
+reduced to random guessing. The proximity of the ROC                 JPEG compression. For all baseline schemes, we intentionally
+curves for the generative-based schemes to this ideal diag-          degraded the stego images and attempted to retrieve the secret
+onal line is remarkable. This performance surpasses that             images from these degraded versions. By computing the PSNR
+of modification-based approaches, indicating that generative-        and SSIM between the recovered images and the original
+based schemes offer greater resilience against detection by          secret images, we are able to gauge the resilience of each
+StegExpose.                                                          scheme against these specified distortions.
+
+Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+5962                                  IEEE TRANSACTIONS ON INFORMATION FORENSICS AND SECURITY, VOL. 20, 2025
+
+                      Figure 7 provides a visual representation, showing the
+original secret images alongside their corresponding recovered
+versions after undergoing different levels of distortion. Our
+scheme demonstrates remarkable fidelity in recovering the
+content of the secret images, whereas the images recovered
+from other baseline schemes exhibited notable distortions in
+both color and content, or even failed to recover the secret
+images.
+                 Table II presents a quantitative analysis of the quality of
+recovered images under various distortion scenarios. It is
+evident that when stego images are subjected to attacks, the
+modification-based schemes experience a significant decline
+in fidelity metrics. In stark contrast, generative-based schemes
+maintain relatively stable scores, showcasing their resilience.                  Fig. 8. Visual comparison of the recovered images using keys with varying
+                         The robustness demonstrated by CRoSS and DiffStega,     degrees of leakage.
+despite the absence of specialized robustness designs, is
+intriguing. This phenomenon can be ascribed to the inherent        TABLE IV
+stability of the Diffusion model. Furthermore, the approach of
+modifying only a fraction of the secret images while leaving                     PSNR SCORES OF THE RECOVERED IMAGES USING CONSTRUCTED KEYS,
+                                                      WHERE THE PERCENTAGE OF LEAKED BITS
+the remainder unchanged enhances their robustness. Among    RANGES FROM 100% TO 96%
+the generative-based schemes, our proposed method emerges
+as the superior performer, thereby validating the efficacy of
+our robustness mechanism.
+
+E. Evaluation of the Sensitivity of Encryption Keys
+The proposed scheme employs two encryption keys, K                       (1)
+and K   (2),              to protect confidentiality against potential unau-
+thorized access. To assess the sensitivity of the encryption
+algorithms to these keys, we simulate a scenario where an                        six configurations of our scheme. Our focus is on three
+attacker can obtain parts of these keys.
+Given an authentic key K(i),                      we disclose p% of its bits     crucial components: the robust codebook in Γ1, the check
+through the following process. We create a binary mask M(i)                      code in Γ2, and the dual-sample in Γ3.                 The six configura-
+of the same length as the key. Within this mask, p% of the                       tions encompass: the baseline devoid of the three mappings,
+                                                                                 the inclusion of O1 only the robust codebook, O2 only the
+entries are set to 1, indicating that the corresponding bits in                  check code, either O3                   the dual-sample or O4 the triple-
+the key have been leaked, while the remaining entries are set
+to 0. The attacker can then construct a similar key K(i)0              using     sample, and finally, the integration of three components
+the equation:                                                                    O1 O2 O3.
+    K    (i)0     = (K   (i)M(i))|(∆¬M(i) )                             (27)                      Figure 9 offers a visual comparison between the original
+                                                                                 secret images obtained through our scheme with various
+where ∆ represents a pseudorandom binary sequence of the                         configurations and their corresponding recovered versions
+same length as K (i)   .             0 The attacker subsequently attempts to     in the present of distortions. It becomes evident that the
+retrieve the secret image using K (i)     .                                      incorporation of both components markedly diminishes the
+    In all instances where both K                (1) and K(2) are leaked, we     distortion in the finer details of the recovered images. Table V
+progressively decrease the percentage of leaked key bits, p%,                    presents the PSNR scores of the recovered images obtained
+from 100% to 96%. Figure 8 visually compares the recovered                       using different configurations under various distortion lev-
+images using keys with varying p% values. It is evident that,                    els, along with the improvement values compared to the
+with only 1% of the bits of both keys remaining unknown, the                     baseline. Notably, the robust codebook in Γ1 contributes
+recovered secret images exhibit considerable visual distortion,                  marginally more than the check code in Γ2 and dual-sample
+making the content unrecognizable. Table IV outlines the                         in Γ3. Additionally, we implemented a majority voting strat-
+decline in PSNR scores of the recovered images as p%                             egy in the triple-sample approach. However, this approach
+decreases. It can be inferred that the proposed method offers                    led to an increase in message errors due to the selection
+adequate confidentiality, as the PSNR scores of the recovered                    of more coefficients with small amplitudes. The fusion of
+images drop significantly below 10 when the percentage of                        the three components O1 O2 and O3 results in a substantial
+leaked bits for any key is below 100%.                                           enhancement in robustness, with this enhancement becoming
+                                                                                 more evident as the distortion intensity increases. Conse-
+F. Ablation Studies                                                              quently, the integration of the robust codebook, the check
+                    To assess the effectiveness of the key components within     code, and the dual-sample is indispensable in our proposed
+Γ1,     Γ2,                    and Γ3, we conduct ablation experiments using     scheme.
+
+    Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+    CHEN et al.: ROBUST GENERATIVE STEGANOGRAPHY FOR IMAGE HIDING USING CONCATENATED MAPPINGS    5963
+
+
+
+
+
+
+
+
+
+
+       Fig. 9. Visual comparisons of the robustness obtained by the proposed scheme with different configurations.
+
+                                                         TABLE V
+PSNR SCORES OF THE RECOVERED IMAGES USING DIFFERENT CONFIGURATIONS. THE VALUE AFTER ’+’ OR ’-’ IN THE BOTTOM RIGHT CORNER
+                              INDICATES THE IMPROVEMENT OR DECLINE COMPARED TO THE BASELINE
+
+
+
+
+
+
+
+
+
+
+V. CONCLUSION                                                                            also enhances robustness. Following these three mappings,
+    This paper introduces a generative steganography model                            the secret image is transformed into an initial noise latent
+that satisfies four crucial properties: security, diversity, robust-                 that adheres to a standard Gaussian distribution. This latent
+            ness, and capacity. It is worth noting that the inherent                    representation is then fed into the Stable Diffusion model
+      numerical instability and sensitivity to perturbations in most                    to generate a high-quality stego image. By utilizing EDICT
+        generative models present significant obstacles to achieving                    Inversion and the three reverse mappings, the secret image
+        robustness. To address this issue, the proposed scheme inte-                  can be recovered with high fidelity, even in the presence of
+          grates three reversible mappings. In the first mapping, we                 channel distortion. Furthermore, the proposed scheme provides
+             utilize the concept of perceptual image compression and                    both provable steganographic security and perfect secrecy.
+                  design a compression mapping based on VQGAN. Addi-                    However, we acknowledge that achieving high capacity comes
+         tionally, an order-preserving codebook generation algorithm                   at the expense of reduced recovered quality. This trade-off
+          is introduced, which lays a solid foundation for achieving                   motivates our future efforts to design improved compressive
+            robust image encoding. In the second mapping, to bolster                    mappings that can maintain both high capacity and superior
+        robustness against potential network errors, we append check    recovered quality.
+         codes, thereby providing error correction capabilities. The                          While the vector-quantized codebook employed ensures
+        third mapping features a novel distribution-preserving noise                  robustness against various attacks, it unfortunately imposes
+        sampling module, which not only offers provable security but    constraints                     on the perceptual quality of the recovered
+
+    Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+    5964    IEEE TRANSACTIONS ON INFORMATION FORENSICS AND SECURITY, VOL. 20, 2025
+
+
+                                images. To overcome this limitation, our future research           [22] T. Salimans, I. Goodfellow, W. Zaremba, V. Cheung, A. Radford, and
+                             will delve into exploring robust latent representation that     X. Chen, “Improved techniques for training GANs,” in Proc. Adv. Neural
+                                                                                             Inf. Process. Syst., Jan. 2016, pp. 2234–2242.
+                             possesses heightened generative capabilities. Moreover, the           [23] P. Wei, G. Luo, Q. Song, X. Zhang, Z. Qian, and S. Li, “Generative
+                             present implementation is contingent upon Diffusion models,     steganographic flow,” in Proc. IEEE Int. Conf. Multimedia Expo (ICME),
+                            which entails considerable computational overhead. Exploring     Jul. 2022, pp. 1–6.
+                          lightweight architectures represents another avenue for future    [24] Z. Zhou et al., “Secret-to-image reversible transformation for generative
+                                                                                             steganography,” IEEE Trans. Depend. Secure Comput., vol. 20, no. 5,
+    work.                                                                                    pp. 4118–4134, Oct. 2022.
+                                                                                                 [25] D. P. Kingma and P. Dhariwal, “Glow: Generative flow with invertible
+                                                                                             1x1 convolutions,” in Proc. Adv. Neural Inf. Process. Syst., vol. 31, Jan.
+REFERENCES                                                                                   2018, pp. 10215–10224.
+    [1]     J. Mielikainen, “LSB matching revisited,” IEEE Signal Process. Lett.,                  [26] Z. Yang, K. Zeng, K. Chen, H. Fang, W. Zhang, and N. Yu, “Gaussian
+            vol. 13, no. 5, pp. 285–287, May 2006.                                           shading: Provable performance-lossless image watermarking for diffu-
+    [2]     B. Feng, W. Lu, and W. Sun, “Novel steganographic method based                   sion models,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit.
+            on generalized K-distance N-dimensional pixel matching,” Multimedia              (CVPR), Jun. 2024, pp. 12162–12171.
+            Tools Appl., vol. 74, no. 21, pp. 9623–9646, Jun. 2014.                              [27] X. Hu, S. Li, Q. Ying, W. Peng, X. Zhang, and Z. Qian, “Establishing
+    [3]     T. Filler, J. Judas, and J. Fridrich, “Minimizing additive distortion in         robust generative image steganography via popular stable diffusion,”
+            steganography using syndrome-trellis codes,” IEEE Trans. Inf. Forensics          IEEE Trans. Inf. Forensics Security, vol. 19, pp. 8094–8108, 2024.
+            Security, vol. 6, no. 3, pp. 920–935, Sep. 2011.                                      [28] J. Yu, X. Zhang, Y. Xu, and J. Zhang, “CRoSS: Diffusion model makes
+    [4]     B. Feng, W. Lu, and W. Sun, “Secure binary image steganography based             controllable, robust and secure image steganography,” in Proc. Adv.
+            on minimizing the distortion on the texture,” IEEE Trans. Inf. Forensics         Neural Inf. Process. Syst., Jan. 2023, pp. 80730–80743.
+            Security, vol. 10, no. 2, pp. 243–255, Feb. 2015.                                   [29] Y. Yang et al., “DiffStega: Towards universal training-free coverless
+    [5]     W. Li, W. Zhang, L. Li, H. Zhou, and N. Yu, “Designing near-optimal              image steganography with diffusion models,” in Proc. 33rd Int. Joint
+            steganographic codes in practice based on polar codes,” IEEE Trans.              Conf. Artif. Intell., Aug. 2024, pp. 1579–1587.
+            Commun., vol. 68, no. 7, pp. 3948–3962, Jul. 2020.                                 [30] A. Babenko and V. Lempitsky, “Additive quantization for extreme vector
+    [6]     C. Yuan, P. Yu, and Y. Wu, “A survey on neural network-based image               compression,” in Proc. IEEE Conf. Comput. Vis. Pattern Recognit., Jun.
+            data hiding for secure communication,” Int. J. Auto. Adapt. Commun.              2014, pp. 931–938.
+            Syst., vol. 17, no. 2, pp. 476–493, 2024.                                              [31] P. Esser, R. Rombach, and B. Ommer, “Taming transformers for high-
+    [7]     Z. Luo, S. Li, G. Li, Z. Qian, and X. Zhang, “Securing fixed neural              resolution image synthesis,” in Proc. IEEE/CVF Conf. Comput. Vis.
+            network steganography,” in Proc. 31st ACM Int. Conf. Multimedia, Oct.            Pattern Recognit. (CVPR), Jun. 2021, pp. 12873–12883.
+            2023, pp. 7943–7951.                                                                        [32] X. Deng, C. Gao, and M. Xu, “PIRNet: Privacy-preserving image
+    [8]     G. Li, S. Li, Z. Qian, and X. Zhang, “Cover-separable fixed neural               restoration network via wavelet lifting,” in Proc. IEEE/CVF Int. Conf.
+            network steganography via deep generative models,” in Proc. 32nd ACM             Comput. Vis. (ICCV), Oct. 2023, pp. 22311–22320.
+            Int. Conf. Multimedia, Oct. 2024, pp. 10238–10247.                                          [33] X. Deng, J. Xu, F. Gao, X. Sun, and M. Xu, “DeepM2M2CDL: Deep
+    [9]     S. Baluja, “Hiding images in plain sight: Deep steganography,” in Proc.          multi-scale multi-modal convolutional dictionary learning network,”
+            Adv. Neural Inf. Process. Syst., vol. 30, Dec. 2017, pp. 2066–2076.              IEEE Trans. Pattern Anal. Mach. Intell., vol. 46, no. 5, pp. 2770–2787,
+                  [10] J. Jing, X. Deng, M. Xu, J. Wang, and Z. Guan, “HiNet: Deep image     May 2024.
+            hiding by invertible network,” in Proc. IEEE/CVF Int. Conf. Comput.                [34] J. Song, C. Meng, and S. Ermon, “Denoising diffusion implicit models,”
+            Vis. (ICCV), Oct. 2021, pp. 4733–4742.                                           in Proc. Int. Conf. Learn. Represent., Jan. 2020, pp. 1–20.
+                      [11] S.-P. Lu, R. Wang, T. Zhong, and P. L. Rosin, “Large-capacity         [35] B. Wallace, A. Gokul, and N. Naik, “EDICT: Exact diffusion inversion
+            image steganography based on invertible neural networks,” in Proc.               via coupled transformations,” in Proc. IEEE/CVF Conf. Comput. Vis.
+            IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), Jun. 2021,                 Pattern Recognit. (CVPR), Jun. 2023, pp. 22532–22541.
+            pp. 10816–10825.                                                                      [36] O. Ronneberger, P. Fischer, and T. Brox, “U-Net: Convolutional net-
+               [12] Y. Xu, C. Mou, Y. Hu, J. Xie, and J. Zhang, “Robust invertible image     works for biomedical image segmentation,” in Proc. 18th Int. Conf. Med.
+            steganography,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit.           Image Comput. Comput.-Assist. Intervent., vol. 9351.           Cham, Switzer-
+            (CVPR), Jun. 2022, pp. 7875–7884.                                                land: Springer, 2015, pp. 234–241.
+                     [13] Z. Guan et al., “DeepMIH: Deep invertible network for multiple                 [37] R. Rombach, A. Blattmann, D. Lorenz, P. Esser, and B. Ommer,
+            image hiding,” IEEE Trans. Pattern Anal. Mach. Intell., vol. 45, no. 1,          “High-resolution image synthesis with latent diffusion models,” in
+            pp. 372–390, Jan. 2023.                                                          Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit., Jun. 2022,
+                  [14] X. Deng, C. Zhang, L. Jiang, J. Xia, and M. Xu, “DeepSN-net: Deep     pp. 10684–10695.
+            semi-smooth Newton driven network for blind image restoration,” IEEE                          [38] L. McInnes, J. Healy, and J. Melville, “UMAP: Uniform mani-
+            Trans. Pattern Anal. Mach. Intell., vol. 47, no. 4, pp. 2632–2646, Apr.          fold approximation and projection for dimension reduction,” 2018,
+            2025.                                                                            arXiv:1802.03426.
+                     [15] B. Boehm, “StegExpose—A tool for detecting LSB steganography,”      [39] S. Lloyd, “Least squares quantization in PCM,” IEEE Trans. Inf. Theory,
+            2014, arXiv:1410.6656.
+                [16] G. Xu, H.-Z. Wu, and Y.-Q. Shi, “Structural design of convolutional     vol. IT-28, no. 2, pp. 129–137, Mar. 1982.
+            neural networks for steganalysis,” IEEE Signal Process. Lett., vol. 23,            [40] C. K. Huang and H. H. Nien, “Multi chaotic systems based pixel shuffle
+            no. 5, pp. 708–712, May 2016.                                                    for image encryption,” Opt. Commun., vol. 282, no. 11, pp. 2123–2127,
+                 [17] M. Boroumand, M. Chen, and J. Fridrich, “Deep residual network for     Jun. 2009.
+            steganalysis of digital images,” IEEE Trans. Inf. Forensics Security,                            [41] K. Chen, H. Zhou, H. Zhao, D. Chen, W. Zhang, and N. Yu,
+            vol. 14, no. 5, pp. 1181–1193, Sep. 2018.                                        “Distribution-preserving steganography based on text-to-speech gener-
+                 [18] P. Wei, S. Li, X. Zhang, G. Luo, Z. Qian, and Q. Zhou, “Generative     ative models,” IEEE Trans. Depend. Secure Comput., vol. 19, no. 5,
+            steganography network,” in Proc. 30th ACM Int. Conf. Multimedia, Oct.            pp. 3343–3356, Sep. 2022.
+            2022, pp. 1621–1629.                                                              [42] T. Karras, S. Laine, and T. Aila, “A style-based generator architecture
+            [19] T. Karras, S. Laine, M. Aittala, J. Hellsten, J. Lehtinen, and T. Aila,     for generative adversarial networks,” in Proc. IEEE/CVF Conf. Comput.
+            “Analyzing and improving the image quality of StyleGAN,” in Proc.                Vis. Pattern Recognit. (CVPR), Jun. 2019, pp. 4401–4410.
+            IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), Jun. 2020,                                                                          [Online]. Available:  [43] G. Santana. (2022). Stable-diffusion-Prompts.
+            pp. 8110–8119.                                                                   https://huggingface.co/datasets/Gustavosta/Stable-Diffusion-Prompts
+                      [20] W. Su, J. Ni, and Y. Sun, “StegaStyleGAN: Towards generic and                 [44] C. Lu, Y. Zhou, F. Bao, J. F. Chen, C. Li, and J. Zhu, “DPM-
+            practical generative image steganography,” in Proc. AAAI Conf. Artif.            solver: A fast ODE solver for diffusion probabilistic model sampling
+            Intell., Mar. 2024, vol. 38, no. 1, pp. 240–248.                                 in around 10 steps,” in Proc. Adv. Neural Inf. Process. Syst., Jan. 2022,
+                   [21] X. Liu, Z. Ma, J. Ma, J. Zhang, G. Schaefer, and H. Fang, “Image     pp. 5775–5787.
+            disentanglement autoencoder for steganography without embedding,” in                  [45] L. Zhang, L. Zhang, and A. C. Bovik, “A feature-enriched completely
+            Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), Jun.                 blind image quality evaluator,” IEEE Trans. Image Process., vol. 24,
+            2022, pp. 2303–2312.                                                             pp. 2579–2591, 2015.
+
+        Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.
+
+  CHEN et al.: ROBUST GENERATIVE STEGANOGRAPHY FOR IMAGE HIDING USING CONCATENATED MAPPINGS    5965
+
+
+[46] M. Heusel, H. Ramsauer, T. Unterthiner, B. Nessler, and S. Hochreiter,     Wei Lu (Member, IEEE) received the B.S. degree
+          “GANs trained by a two time-scale update rule converge to a local     in automation from Northeast University, China, in
+    Nash equilibrium,” in Proc. Adv. Neural Inf. Process. Syst., Jan. 2017,     2002, and the M.S. and Ph.D. degrees in computer
+  pp. 6629–6640.                                                                science from Shanghai Jiao Tong University, China,
+  [47] A. Radford et al., “Learning transferable visual models from natural     in 2005 and 2007, respectively.
+   language supervision,” in Proc. Int. Conf. Mach. Learn., vol. 139, 2021,                               He was a Research Assistant with The Hong Kong
+  pp. 8748–8763.                                                                Polytechnic University from 2006 to 2007. He is
+      [48] W. Zhou, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, “Image     currently a Professor with the School of Computer
+  quality assessment: From error visibility to structural similarity,” IEEE     Science and Engineering, Sun Yat-sen University,
+  Trans. Image Process., vol. 13, pp. 600–612, 2004.                            Guangzhou, China. His research interests include
+                                                                                multimedia forensics and security, data hiding and
+                             Liyan Chen received the B.S. degree from Jinan    watermarking, and privacy protection. He is an Associate Editor of Signal
+                         University, Guangzhou, China, in 2023, where he is     Processing and Journal of Visual Communication and Image Representation.
+                    currently pursuing the M.S. degree.
+                    His research interests include multimedia security
+                    and image steganography.
+
+
+
+
+
+
+
+                    Bingwen Feng received the B.E. and Ph.D. degrees
+                    from Sun Yat-sen University, Guangzhou, China, in
+                    2008 and 2014, respectively.
+                                    He is currently an Associate Professor with
+                    the College of Cyber Security, Jinan University,
+                    Guangzhou. His research interests include multime-
+                    dia security, AI security, and privacy protection.
+
+                                                                                                                 Jian Weng (Senior Member, IEEE) received the
+                                                                                                             Ph.D. degree in computer science and engineering
+                                                                                   from Shanghai Jiao Tong University in 2008.
+                    Zhihua Xia (Member, IEEE) received the Ph.D.                                                   From 2008 to 2010, he held a post-doctoral
+                    degree in computer science and technology from                                           position with the School of Information Systems,
+                    Hunan University, China, in 2011.                                                      Singapore Management University. He is currently a
+                                 He worked successively as a Lecturer, an Asso-                            Professor and the Vice Chancellor of Jinan Univer-
+                    ciate Professor, and a Professor with the College                                      sity, Guangzhou, China. He has published more than
+                    of Computer and Software, Nanjing University of                                       100 papers in cryptography and security conferences
+                    Information Science and Technology. He was a                                                and journals, such as CRYPTO, EUROCRYPT, ASI-
+                    Visiting Scholar with New Jersey Institute of Tech-                                                ACRYPT, TCC, PKC, IEEE TRANSACTIONS ON
+                    nology, USA, in 2015, and a Visiting Professor with                          PATTERN ANALYSIS AND MACHINE INTELLIGENCE, IEEE TRANSACTIONS
+                    Sungkyunkwan University, South Korea, in 2016. He                            ON INFORMATION FORENSICS AND SECURITY, and IEEE TRANSACTIONS
+                    is currently a Professor with the College of Cyber                     ON DEPENDABLE AND SECURE COMPUTING. His research interests include
+   Security, Jinan University, Guangzhou, China. His research interests include    public key cryptography, cloud security, and blockchain. He served as a PC
+     AI security, cloud computing security, and digital forensics. He serves as        co-chair or a PC member for more than 30 international conferences. He
+       the Managing Editor for International Journal of Autonomous and Adaptive              serves as an Associate Editor for IEEE TRANSACTIONS ON VEHICULAR
+  Communications Systems.        TECHNOLOGY.
+
+
+
+
+
+
+
+
+
+
+  Authorized licensed use limited to: POLITECHNIKI WARSZAWSKIEJ. Downloaded on May 04,2026 at 16:20:41 UTC from IEEE Xplore. Restrictions apply.

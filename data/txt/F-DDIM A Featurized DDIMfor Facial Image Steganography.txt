@@ -1,0 +1,661 @@
+          DIGITAL      Spezza,     <Smopen>                                             PDF Download
+                                                                                        3746027.3755517.pdf
+                                                                                        12 February 2026
+ dates                                                                                  Total Citations: 0
+                                                                                        Total Downloads: 138
+          Latest updates: hps://dl.acm.org/doi/10.1145/3746027.3755517            Published: 27 October 2025
+          RESEARCH-ARTICLE                                                         Citation in BibTeX format
+          F-DDIM: A Featurized Denoising Diffusion Implicit Model for Facial
+          Image Steganography                                                      MM '25: The 33rd ACM International
+                                                                                   Conference on Multimedia
+                                                                                   October 27 - 31, 2025
+          LIQI YAN, Hangzhou Dianzi University, Hangzhou, Zhejiang, China          Dublin, Ireland
+          XUEBIN LI, Hangzhou Dianzi University, Hangzhou, Zhejiang, China         Conference Sponsors:
+          JIANHUI ZHANG, Hangzhou Dianzi University, Hangzhou, Zhejiang, China     SIGMM
+          FANGLI GUAN, Hangzhou Dianzi University, Hangzhou, Zhejiang, China
+          KANGLEI PENG, Hangzhou Dianzi University, Hangzhou, Zhejiang, China
+          PAN LI, Hangzhou Dianzi University, Hangzhou, Zhejiang, China
+
+          Open Access Support provided by:
+          Hangzhou Dianzi University
+
+
+
+
+
+
+
+
+
+
+                                MM '25: Proceedings of the 33rd ACM International Conference on Multimedia (October 2025)
+                                                                                   hps://doi.org/10.1145/3746027.3755517
+                                                                                                      ISBN: 9798400720352
+.
+
+            F-DDIM: A Featurized Denoising Diffusion Implicit Model for
+                            Facial Image Steganography
+         Liqi Yan                    Xuebin Li                                                                                                Jianhui Zhang∗
+Hangzhou Dianzi University  Hangzhou Dianzi University                                                                                Hangzhou Dianzi University
+      Hangzhou, China             Hangzhou, China                                                                                            Hangzhou, China
+   lqyan18@fudan.edu.cn                                                                               jh_zhang@hdu.edu.cn
+
+        Fangli Guan                Kanglei Peng                                                       Pan Li
+Hangzhou Dianzi University  Hangzhou Dianzi University                                                                                Hangzhou Dianzi University
+      Hangzhou, China             Hangzhou, China                                                                                            Hangzhou, China
+
+    Abstract
+    Facial image steganography is crucial for privacy-preserving me-                                                                                   Noise
+    dia transmission. Traditional embedding methods degrade image
+    quality and are vulnerable to steganalysis, while GAN-based non-
+    embedding approaches lack controllability and realism. Diffusion-                             Face Detection Masks (e.g., Mosaic)    Age: 20                 Age: 85
+    based methods using textual prompts face two key issues: (1) secu-
+    rity risks from interpretable prompts and (2) poor preservation of                            (a) Traditional Method    (b) GAN-Based Method
+    facial details. This paper presents Featurized Denoising Diffusion                                Original Image                                Distinct     Target Image
+    Implicit Models (F-DDIM), a novel non-embedding steganography                                                                Real Faces
+    framework. First, F-DDIM replaces explicit textual prompts with
+    implicit image-based encoding, enhancing security. Second, it selec-
+    tively refines facial regions for natural and high-quality recovery                                                                              Feature     Hiding
+    through iterative reconstruction. Third, it enables indistinguishable                                                                              S-LSB
+    encryption without secret key sharing via a novel sub-code embed-    “A photo of man with a large
+    ding algorithm. Fourth, a refinement step post-decoding improves           amount of beard.”                                 Recovering
+    the clarity and accuracy of recovered facial image details. Experi-     Descriptive Text Prompt        Recovered Image                                       Stego Image
+    mental results demonstrate that F-DDIM achieves superior image    (c) Previous Diffusion-Based Method                     (d) F-DDIM (Ours)
+    fidelity and robustness against transmission interference.
+                                                                                                  Figure 1: A comparison of different types of facial image pri-
+    CCS Concepts                                                                                  vacy protection methods. Unlike traditional (a), GAN-based
+    • Security and privacy; • Computing methodologies → Ma-                                       (b), and previous Diffusion-based (c) methods that cannot
+    chine learning; Computer vision;                                                              recover the original hidden face or produce obviously privacy-
+                                                                                                  protected and low-quality images, our F-DDIM (d) embeds
+    Keywords                                                                                      extracted facial features into a carrier image, a.k.a., a stego
+    Facial Image Steganography, Privacy Protection, Diffusion Model,                              image, producing natural-looking stego images and enabling
+    Deep Learning, Computer Vision                                                                high-quality recovery of the original face and high security,
+                                                                                                  since it only modifies the identity attributes while keeping
+    ACM Reference Format:                                                                         other on-identity information intact, e.g., hairstyle, clothing,
+    Liqi Yan, Xuebin Li, Jianhui Zhang, Fangli Guan, Kanglei Peng, and Pan                        posture, and background.
+    Li. 2025. F-DDIM: A Featurized Denoising Diffusion Implicit Model for
+    Facial Image Steganography. In Proceedings of the 33rd ACM International                      1 Introduction
+    Conference on Multimedia (MM ’25), October 27–31, 2025, Dublin, Ireland.
+    ACM, New York, NY, USA, 9 pages. https://doi.org/10.1145/3746027.3755517                      In the era of multimedia Internet, facial information protection [22]
+                                                                                                  has become a critical issue due to privacy and security concerns. Ex-
+    ∗CorrespondingAuthor.                                                                         isting works, including face detection masks and Generative Adver-
+                                                                                                  sarial Networks (GAN)-based methods, have contributed to address-
+    Permission to make digital or hard copies of all or part of this work for personal or         ing this issue, as shown in Figure 1. Image steganography [3, 21, 34],
+    classroom use is granted without fee provided that copies are not made or distributed
+    for profit or commercial advantage and that copies bear this notice and the full citation     which hides information within images, is an effective method for
+    on the first page. Copyrights for components of this work owned by others than the            safeguarding sensitive visual data. Among its various applications,
+    author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or        facial image steganography [7] is particularly important, as it allows
+    republish, to post on servers or to redistribute to lists, requires prior specific permission
+    and/or a fee. Request permissions from permissions@acm.org.                                   for concealing an original facial image within a carrier facial image,
+    MM ’25, Dublin, Ireland                                                                       making the original face information either invisible or seamlessly
+    © 2025 Copyright held by the owner/author(s). Publication rights licensed to ACM.             replaced. This technique offers robust security and privacy pro-
+    ACM ISBN 979-8-4007-2035-2/2025/10
+    https://doi.org/10.1145/3746027.3755517                                                       tection, driving extensive research and practical implementations.
+
+
+
+
+                                                                   8488
+
+MM ’25, October 27–31, 2025, Dublin, Ireland                                                                                      Liqi Yan et al.
+
+However, traditional image steganography methods [3, 8], whether            image. To address the aforementioned issues, we propose a novel
+in the spatial or transform domain [9, 14], inevitably modify the           framework, called Featurized Denoising Diffusion Implicit Model
+carrier image, limiting steganographic capacity and making the              (F-DDIM). First, compared to previous Stable Diffusion models
+hidden data more vulnerable to steganalysis.                                for non-overlapping steganography, F-DDIM proposes a new diffu-
+Embedding-free image steganography methods [43] have emerged                sion autoencoder as the steganographic model, which can recover
+to overcome the limitations of traditional methods by generating            encrypted information. The conditional signal is a semantic embed-
+carrier images through image generation techniques without em-              ding extracted from images instead of descriptive text to prevent
+bedding data. Most mainstream embedding-free methods are based              inference attacks. Second, an Iterative Optimization for Semantic
+on GANs [6], which significantly enhance steganographic capacity            Encoding (IOSE) is proposed for steganography in facial images.
+and demonstrate robust resistance to steganalysis. However, GAN-            It modifies only the facial region of the original image, creating
+based methods [19, 21, 33, 39] rely on random noise to generate             a stego image with a more natural visual appearance compared
+carrier images, resulting in limited controllability. Additionally, the     to traditional methods. Third, to eliminate the need for explicit
+generated images often lack fine details and realistic visual effects       private key distribution, we propose a Shifted Least Significant Bit
+compared to the original images, making them easily distinguish-            (S-LSB) algorithm that embeds semantic codes into the stego image.
+able to the human eye and reducing steganographic security.                 This ensures a highly secure and efficient transmission process.
+Nowadays, Stable Diffusion [2], a cutting-edge text-to-image                Fourth, to enhance recovery quality, a Secondary Reconstruction
+generative model, has recently been explored for image steganog-            (SR) algorithm is introduced, which further refines the initial recov-
+raphy [12, 23, 44]. Its core lies in a bidirectional process where          ered image based on extracted semantic features. In summary, our
+forward diffusion adds noise to push data toward a Gaussian distri-         key contributions in this paper are triplefold as follows:
+bution, and reverse diffusion denoises the data to recover the origi-           • We propose F-DDIM, a diffusion autoencoder-based image
+nal content. This enables the generation of high-quality images with                      steganography framework that uses a semantic encoder to
+hidden messages by simulating gradual distribution shifts, thereby                  extract high-level features as conditional sub-codes, guiding
+enhancing both security and imperceptibility through controlled                  and accelerating controllable stego image generation.
+noise addition and removal. Techniques like Diffusion-Stego [18]                • We introduce IOSE and S-LSB, two semantic steganography
+embed secret messages into the latent noise space of diffusion                         methods that embed semantic features while preserving non-
+models, producing stego images through iterative denoising. This                     identity content and image quality, enabling natural-looking
+method enhances message capacity while preserving image qual-                    stego images without hindering original image recovery.
+ity, making detection difficult for eavesdroppers. Frameworks like              • We propose SR, a facial image decryption algorithm using
+CRoSS [41] further improve the controllability, robustness, and                        approximate reconstruction to enhance detail accuracy, ac-
+security of steganographic methods, offering clear advantages over                 celerate diffusion, refine recovery via semantic features, and
+traditional cover-based techniques. These innovations highlight the              improve robustness against transmission interferences.
+potential of diffusion models in revolutionizing image steganogra-
+phy by providing more secure and undetectable means of informa-
+tion concealment. However, challenges remain, particularly during           2 Related Works
+the original image recovery stage in facial image steganography.            2.1  Facial Image Privacy Protection
+○1 Text Dependency. In the context of image steganography,
+methods utilizing Stable Diffusion often require the extra transmis-        With the rise of face recognition technology [25], privacy concerns
+sion of specific descriptive text prompts for every image [24, 41]. It      have led to techniques like image obfuscation and adversarial per-
+necessitates manual effort to craft appropriate prompts, which can          turbation. Image obfuscation methods, such as pixelation, blurring,
+be both time-consuming and prone to human error. Moreover, the              and face-swapping, alter facial images to hinder recognition [22, 35],
+reliance on unique text prompts introduces a security vulnerability:        but often cause noticeable distortions [45]. Adversarial perturba-
+an attacker may be able to extract or manipulate the hidden infor-          tions introduce subtle changes that disrupt recognition models with-
+mation within the image by guessing or infering the descriptive             out human detection [20, 37], though they require knowledge of the
+text used as the key. The risk is exacerbated when prompts are              target system. Recent work on generative models like GANs and
+predictable or follow discernible patterns.                                 diffusion models aims to create de-identified faces while preserving
+○2 Detail Inadequacy. Existing image steganography methods                  appearance [11]. However, privacy techniques face two challenges:
+based on Stable Diffusion models primarily focus on concealing              content distortion and irreversibility, which prevent recovery of the
+text or binary data within images rather than embedding one image           original image. Our method addresses these issues by generating
+inside another [12, 21]. However, when attempting to hide an entire         natural-looking stego images that allow for the reversible recovery
+image, particularly a facial image, the challenge becomes signifi-          of the original image through minor modifications.
+cantly greater. This is because hiding such a facial image requires a
+considerably larger steganographic capacity to retain meaningful            2.2  Image Information Steganography
+facial details, while ensuring high-quality reconstruction remains          Image information steganography [31] has advanced with deep
+difficult due to potential distortion, artifacts, or information loss       learning. Traditional approaches like Discrete Cosine Transform
+introduced during the encoding and decoding processes.                      (DCT)[1, 27] and Discrete Wavelet Transform (DWT)[28, 30] embed
+Overcoming these limitations demands new advanced techniques                messages by modifying frequency domain coefficients but face
+that balance capacity, imperceptibility, and fidelity in the recovered      limitations in robustness and imperceptibility. GAN-based methods,
+
+
+
+
+
+8489
+
+  F-DDIM: A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography    MM ’25, October 27–31, 2025, Dublin, Ireland
+
+
+  Image Hiding Phase                 Conditional DDIM"#$               Conditional DDIM)"$                                 Iterative Optimization
+                                 MLP() MLP()                              MLP()   MLP()
+                                     Eq (14)                                                  Eq (16)                    !"#$%& = '      !"#$ − ⋅sign ∇!"#$    )$
+
+  Original Image !                   Add-Noise            Sub-Code %              De-Noise    Generated Stego Image  *
+
+                                                                                                  S-LSB
+ENC!                             High-Level Semantic                      ENC!                Semantic                    Generated Stego Image *     Target Image   &'(
+  Semantic Encoder               Features !        Semantic Encoder                        Features     &'(  Unsafe
+                                                      Target Image &'(                            Transmission           Eq (22)                                 Eq (20)
+                                                                                                                            Conditional DDIM)"$                  Eq (21)
+  Image Recovering Phase             Conditional DDIM)"$               Conditional DDIM"#$                               MLP()    MLP()
+                                 MLP() MLP()                              MLP()   MLP()
+                      Eq (14)        Eq (16)                                                                             Semantic
+                                                                                                                         Features                                &'(
+                                                                                                                                       De-Noise
+  Recovered Image     !+                        De-Noise  Sub-Code %+             Add-Noise   Recieved Stego Image   *+   Feature Embedding     Scale     Layer Norm
+  Figure 2: The pipeline of the proposed F-DDIM steganographic framework. The process consists of two main phases: (1) the
+  image hiding phase (§ 3.3), where a semantic encoder (§ 3.2) extracts high-level semantics from the original image, which then
+  serves as the conditioning variable for a forward diffusion process to generate a visually similar but distinct carrier image;
+  and (2) the image recovering phase (§ 3.4), where the original image is reconstructed by reversing the diffusion process using
+  the transmitted stego image as input. The entire framework employs a conditional DDIM with our proposed accelerated and
+  iterative optimization strategies (§ 3.5), ensuring reversibility and high-security steganographic transformation.
+
+  such as HiDDeN [38] and StegGAN [31], improve security and have                      enhancing both security and reversibility. The proposed framework,
+  been used in anti-counterfeiting by concealing data without visible                  F-DDIM, comprises a semantic encoder and a conditional Denoising
+  changes. However, most focus on text rather than hiding images                       Diffusion Implicit Model (DDIM) [5]. The semantic encoder extracts
+  within images. Some methods [15] use Invertible Neural Networks                      high-level features from the original image, serving as guidance
+  (INNs) [32] to embed a secret image into another but significantly                   for the diffusion process. The conditional DDIM then generates
+  alter the cover image, losing non-identity features. Our method                      the carrier image in a controlled manner, allowing for accurate
+  increases hiding capacity for facial image while preserving essential                reconstruction of the original image from the generated carrier.
+  details by modifying only identity-related features of the original
+  image, supporting applications keeping non-identity attribution.                     3.1    Framework Design
+                                                                                       The overall framework of our F-DDIM is illustrated in Figure 2.
+  2.3  Diffusion Model for Image Steganography                                         Its core idea is to encode a facial image into both a semantic la-
+  Image steganography [21] has advanced with diffusion models,                         tent representation and a random latent representation, enabling
+  offering new methods for embedding secret information within                         reversible transformations between the original and stego images,
+  images [10]. For example, DiffStega [40] improves security but                       i.e., the carrier image containing hidden information. A semantic
+  still relies on text, making it vulnerable to password-targeting at-                 encoder first encodes the original image 0 into a semantic latent
+  tacks [18, 41]. Techniques like LDStega [24] combine latent space                    representation 0, which acts as the conditioning variable in the
+  generation with data hiding to improve recovery accuracy. How-                       forward diffusion process. The resulting stochastic latent code
+  ever, these methods often depend on plaintext keys, posing security                  is used to synthesize a carrier image                 , guided by a target seman-
+  risks. Some recent approaches [40] introduce password-dependent                      tic code      tar    . This target semantic code          tar is extracted from a
+  reference images, but password theft remains a concern. These                        target image tar, which can be synthesized by a Stable Diffusion
+  issues highlight the need for better security in diffusion model-                    model. The semantic latent representation 0 could also be hidden
+  based steganography. Our method uses semantic features as the                        in                    during transmission via the proposed Shifted Least Signifi-
+  conditional signal for diffusion, eliminating descriptive text, and                  cant Bit (S-LSB) Steganography algrithm. In the recovery phase, the
+  improves both stego and restored image quality with optimized en-                    process is reversed to reconstruct the original image                  0 from the
+  cryption and decryption algorithms, addressing security concerns.                    transmitted carrier image         ′         , and a Secondary Reconstruction (SR)
+                                                                                       strategy is introduced to further enhance the recovery quality. The
+  3 F-DDIM Methodology                                                                 network architecture of the conditional DDIM encoder DDIMenc
+                                                                                       and decoder DDIMdec is adapted from diffusion autoencoders [26].
+  In this work, we present a novel steganographic method based on                      Several optimization strategies are designed, including Iterative
+  a diffusion autoencoder that enables embedding-free image hiding.                    Optimization for Semantic Encoding (IOSE), which accelerates the
+  Unlike traditional approaches that alter carrier images, our method                  optimization speed and preserves the non-identity information of
+  generates the carrier directly using a conditional diffusion model,                  the original image in the stego image.
+
+
+
+
+
+                                                                          8490
+
+MM ’25, October 27–31, 2025, Dublin, Ireland                                                                                             Liqi Yan et al.
+
+3.2      Multi-Level Semantic Encoding Diffusion                              process that reconstructs it while integrating the hidden informa-
+Our proposed steganography process begins with encoding the orig-             tion. To generate the stego image           , we first obtain the semantic
+inal image into a structured latent space that facilitates controlled         encoding tar from a target image tar:
+information hiding. This stage consists of two major components:                                 tar = Enc (tar),                                    (4)
+the semantic encoding of the original image and the forward diffu-
+sion process to obtain a stochastic latent representation.                    where tar determines the appearance of the stego image. The
+                                                                              conditional DDIM is then used to generate                   by running the
+3.2.1            Semantic Encoding. Given an original image 0, a semantic     reverse diffusion process:
+encoder is employed to extract high-level semantic features, de-                  √              tar) + √︃
+noted as 0. This semantic encoding aims to retain the essential                   =      ¯   (  , ,        1 − ¯     −  2  (      , , tar) +    ,    (5)
+structure and meaningful content of the image while discarding                where ¯ = Î               , and
+low-level details such as noise and texture variations. The encoding                            =1               ∼ N (0, ) is Gaussian noise, and     is
+process is formulated as follows:                                             the denoising function:      1        √        
+    0 = Enc (0),                                                      (1)         (             ,     ,  ) = √¯   −     1 − ¯     (  , ,  ) .        (6)
+where Enc represents the semantic encoder parameterized by              .     The generated stego image      visually resembles
+In our implementation, the encoder is constructed using a Convolu-                                                                         tar, ensuring
+tional Neural Network (CNN), which maps the original image into               high security as it does not reveal 0 directly.
+a non-spatial semantic vector 0 of dimension            = 512. The choice     3.3.1          Conditional Modulation for Facial Feature. To enable condi-
+of CNN ensures that the extracted features encapsulate essential              tional modulation of the U-Net during training, we employ Adaptive
+high-level representations, making them suitable for conditioning             Group Normalization (AdaGN). This approach extends Group Nor-
+the subsequent diffusion process.                                             malization by applying channel-wise scaling and shifting to the
+                                                                              normalized feature maps     ∈ R     ×ℎ×         . The AdaGN transformation
+3.2.2            Forward Diffusion Process. Once semantic encoding is ob-     is formulated as follows:
+tained, the image undergoes forward diffusion, gradually adding
+Gaussian noise to convert it into a stochastic representation           .         AdaGN(, , ) =      · (      · GroupNorm() +      ),                (7)
+This is performed by the DDIM encoder DDIMenc, which progres-                 where      ∈ R     = Affine(), and (     ,  ) ∈ R    2×    are the outputs
+sively introduces noise following a predefined schedule. The for-             of a multilayer perceptron (MLP) layer with a sinusoidal encoding
+ward process is mathematically expressed as:                                  function    ():
+    (      |−1) = N (√︁   1 −      −1,      ),  = 1, 2,. . .,   ,     (2)                        (     ,      ) = MLP( ()),                          (8)
+where            represents the noise variance at each step , controlling     where GroupNorm is applied to normalize the feature maps, while
+the diffusion process as a hyperparameter. The noise schedule is              the learnable affine parameters              , the MLP-generated scale and
+defined such that             increases linearly with , ensuring a smooth     the bias terms ( ,      ) enable adaptive conditioning.
+transition from the clean image to a pure noise distribution.                 3.3.2            Conditional Guidance for Stego Image Formation. To ensure
+             By recursively applying the above transformation, we can di-     that the generated stego image preserves both perceptual quality
+rectly express the conditional distribution of a noisy image        given     and the integrity of the embedded information, a conditional con-
+the original image 0:                                                         straint is imposed during the diffusion process. Specifically, we
+    (      |0) = N (√      0, (1 −      )),                           (3)     train the conditional DDIMenc and DDIMdec using the following
+where      is defined as:  = Î     =1        (1 − ). This formulation in-     objective function:
+dicates that as increases, the mean of               gradually approaches
+zero while its variance expands, leading to a complete loss of the                           simple =      ∑︁ E0, -∥      (  , ,  ) −  ∥            (9)
+original image details when =             . The forward diffusion process                        2
+effectively transforms the image distribution into a controlled noise                                      =1
+distribution, enabling reversible transformations through the subse-          where      ∈ R 3×ℎ×            is sampled from a standard Gaussian distri-
+quent reverse process. In our framework, the semantic latent code             bution N (0, ). This objective guides the transformation from the
+        0 serves as a conditioning variable, ensuring that the stochastic     original image      0 to the stego image             by injecting Gaussian
+encoding           retains information necessary for accurate reconstruc-     noise modulated by the target image tar. In doing so, it enforces
+tion while allowing flexibility in generating stego images with               consistency between the perceptual fidelity of the output and the
+controlled attributes.                                                        fidelity of the embedded information.
+                                                                              3.3.3         Shifted Least Significant Bit (S-LSB). Transmitting semantic
+3.3      Stego Facial Image Generation                                        features              0 separately risks information leakage. F-DDIM miti-
+To achieve information hiding without explicit embedding, a con-              gates it by embedding 0 into the stego image with an additional
+ditional diffusion model is designed to guide the generation of the           steganography process. Traditional LSB-based methods embed se-
+stego image. The core idea is to utilize a diffusion autoencoder              crets into the least significant bits of RGB channels, but they are
+framework, which consists of a forward diffusion process that grad-           prone to corruption during transmission and easily compromised
+ually adds noise to the original image and a reverse denoising                if the embedding strategy is known. To overcome the problem, we
+
+
+
+
+
+8491
+
+    F-DDIM: A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography                                                                                MM ’25, October 27–31, 2025, Dublin, Ireland
+
+                                                                                  Sender                       Receiver    Conditional DDIM#$%
+                                                                                                                               MLP() MLP()
+                                                                                                                                                                                                     …
+
+ Original Image    !      Target Image       $%&        …                                 Recovered Image        !#    "
+      ENC!                                                       Generated StegoImage  "        Conditional            !                                                                         &""                      !""
+                                   High-LevelSemantic                                     DDIM'()                 MLP() MLP()                                                 MLP() MLP()
+Semantic Encoder              Features !                                                  …
+  S-LSB                   Embedding                                                                                                 !"                                                                                        !
+        N     … 0      N  … 0      N         … 0                                                                                 Conditional DDIM#$%                      Conditional DDIM'#%                   Scale     Layer Norm
+
+              R           G                  B                   Embedded StegoImage   "##    Received StegoImage     "#         Figure 4: The process of the proposed Secondary Reconstruc-
+                                                                                                                                 tion. The initially recovered image                          0′                from Figure 2 is fed
+    Figure 3: The process of a plug-in semantic feature steganog-                                                                into the semantic encoder to obtain its semantic feature                                      ′   .
+    raphy method based on our proposed S-LSB algorithm. The                                                                                                                                                                    0
+    method embeds the extracted semantic features 0 into the                                                                     Along with the recovered image, it is then input into the
+                                                                                                                                 conditional DDIMenc to generate the corresponding random
+    generated stego images, reducing the information leaking                                                                     sub-code   ′′
+    risk cased by additional transmission.                                                                                                                                             . Finally, the random sub-code and the origi-
+                                                                                                                                 nal image’s semantic feature 0 are fed into the conditional
+    propose the S-LSB embedding, as illustrated in Figure 3. S-LSB em-                                                           DDIMdec to produce the final refined recovered image                                     0′′  .
+    beds 0 into the           ℎ least significant bit from the R channels                                                  ,
+    to improve robustness:                                                                                                       inference distribution follows:                                        √
+                                                                                                                                                           √             √                    (     −     ¯0 )     
+   ′′         =    − -(       mod 2) − (                         mod 2−1) + 2                                     −10, (10)         (−1 |  ,  0 )     = N      ¯         −10 +  1 − ¯  −1           √  1 − ¯    , 0      .     (13)
+    where the      ℎ bit (weight 2   −1                                                      ) is isolated and replaced with     Replacing 0 in Eq. (13) with the output of                          (  ,   ,          ), the deter-
+    2                                                           −10. It reduces sensitivity to noise and interference during     ministic forward process becomes:
+    transmission compared to traditional LSB. A shared secret key is    √                                                                                                 ) + √
+    used to shift and recover 0 from the new stego image                                  ′′                      , prevent-                +1 =      ¯ +1      (         , ,      1 − ¯         +1     (   ,    ,  ).          (14)
+    ing unauthorized extraction even if the method is exposed.                                                                   The conditional DDIM encoder generates the stochastic sub-encoding
+                                                                                                                                                                     , encoding missing stochastic details absent from 0. The seman-
+    3.4       Encrypted Facial Image Recovery                                                                                    tic sub-code tar determines the carrier image’s characteristics. The
+    The image recovery process reverses the concealment phase, recon-                                                            decoder is modeled as:
+    structing the original image                                                          0 from the transmitted stego image
+      ′                                                       using the same conditional DDIM model to ensure reversibility.                  (0:     |      ) = (  )     Ö             (−1 |        ,          ),              (15)
+    The process consists of Random Encoding, which maps                                   ′                           into a                                              =1
+    latent space, Deterministic Decoding, which removes noise for re-                                                            matches the inference distribution from Eq. (13). The conditional
+    construction progressively, and Secondary Reconstruction, which                                                              distribution follows:
+    refines the recovered image                              ′                          to correct distortions by leveraging                  (
+                                                             0                                                                                              N (              (1, 1, ), 0),                 if       = 1
+    an additional encoding-decoding step.                                                                                            (−1 |     ,      ) =       (−1 |      ,      (        ,     ,      )), otherwise           (16)
+    3.4.1     Random Encoding. The received stego image                                   ′                        undergoes
+    random encoding using the conditional DDIM forward process.                                                                  3.4.3                                    Secondary Reconstruction (SR). Direct reconstruction using
+    The corresponding semantic feature tar, originally used as a sub-                                                            the original image’s random and semantic sub-codes ensures high
+    code to generate                                                        , is reused as a conditioning input. The forward     quality. However, after transmission, substituting the random sub-
+    diffusion process then maps                              ′                          into the latent space, producing the     code with that of a stego image causes color distortion. To mitigate
+    random sub-code           ′:                                                                                                 it, we apply a second reconstruction, as shown in Figure 4. Specifi-
+                                                            tar) = N (√                                                                                                                    ′
+                  (           ′ |      ′,                                          ′, (1 −    )).                       (11)     cally, the initially reconstructed image                  0                is fed into the semantic
+                                                                                                                                 encoder to obtain its semantic feature                    0′                . Along with the recon-
+    3.4.2     Deterministic Decoding. With                                     ′                 obtained, the deterministic     structed image, it is then input into the conditional DDIM encoder
+    denoising process reconstructs    0′                                                   . The high-level semantic feature     to generate the corresponding random sub-code                              ′′    . Finally,      ′′
+      0, extracted from                                                         0 during concealment, guides the conditional     and 0 are fed into the conditional DDIM decoder to produce the
+    DDIM sampling. The process follows:                                                                                          final recovered image    0     ′′. The updated final random sub-code                             ′′
+                  ′           √                              ′                 !                                                 is obtained using the forward diffusion process:
+        =     √    ¯      −     1 − ¯            (               ,  ,   0 )        √      ′    ,     ,  0 )    .        (12)                  ′′            ′         ′    ) = N (√
+                              √                 ¯                                  + 1 − ¯    (                                               (      |      0   ,     0                 0′ , (1 −      )),                      (17)
+    The process in Eq (12) removes noise iteratively while maintaining                                                           where                                       follows the same formulation as in the initial encoding
+    semantic consistency, and ensuring                                         0′   closely resembles                 0. The     step. To reconstruct the final image, the conditional DDIM sampling
+
+
+
+                                                                                                                 8492
+
+
+
+
+
+
+
+
+
+
+Transmission
+
+
+
+
+
+
+ Recovering
+
+MM ’25, October 27–31, 2025, Dublin, Ireland                                                                                                              Liqi Yan et al.
+
+Table 1: Quantitative comparison with the SOTA methods. Metrics including PSNR, SSIM [36], and LPIPS [42] are adopted to
+evaluate the visual quality of recovered facial images. Additionally, this section assesses the preservation of identity information
+by measuring the Identity Cosine Similarity (ID Sim) with FaceNet embeddings [29]. As to the stego image, a lower ID Sim
+indicates better performance, whereas the recovered image prefers to a higher ID Sim.
+Method                                                               Stego Image                                                 Recovered Image
+                                       PSNR↑                    SSIM↑          LPIPS↓     ID Sim↓                PSNR↑        SSIM↑            LPIPS↓  ID Sim↑
+CRoSS [41]                             19.034                   0.657          0.365              0.892         21.248        0.711            0.320     0.877
+CRoSS* [41]                            17.139                   0.606          0.435              0.516         19.553        0.673            0.348     0.750
+DiffStega [40]                         18.611                   0.590          0.461              0.343         23.290        0.769            0.266     0.893
+DiffStega†             [40]            18.529                   0.586          0.462              0.340         23.365        0.773            0.261     0.902
+DiffStega‡             [40]            19.734                   0.653          0.421              0.413         23.920        0.785            0.252     0.924
+F-DDIM (Ours)                          22.150                   0.836          0.117              0.345         29.133        0.933            0.070     0.905
+
+process is applied:                                                                                the time complexity of the optimization process is  (        ×), where
+                                       ′′    ′′                                                        is the iteration count.
+                                       0     = DDIMdec(        ,     0),                 (18)
+where           ′′                      represents the final refined reconstruction. The sec-      3.5.2        Acceleration via Approximate Image Reconstruction. To re-
+                0                                                                                  duce computational overhead, we leverage the non-Markovian
+ondary reconstruction step refines the random sub-code, bring-                                                                    ()
+ing it closer to the original representation and thereby improving                                 property of DDIM to approximate           with a few steps. Instead of
+reconstruction quality compared to single-pass decoding.                                           performing a complete DDIM decoding process at each iteration,
+                                                                                                   we estimate  ()          by a single intermediate sampling step. Let 0
+3.5      Accelerated Optimization Strategies                                                       be a pre-selected timestep during the forward process. Instead of
+To improve the effectiveness and efficiency of the proposed stegano-                               running the full decoding process, we obtain the corresponding
+graphic method, this section introduces an optimization strategy                                   noisy latent representation     0       from the DDIM encoding process
+to obtain the target semantic encoding tar and an acceleration                                     and approximate      () as follows:
+technique to speed up the iterative optimization process. These                                           ()        ()           1     0 − √︁1 − ¯    ·  (0  tar)
+strategies ensure both precise controllability in the generation of                                                           √︁ ¯  ≈  (0, 0, tar) = 0    0    , 0,  .
+stego images and practical feasibility in real-world applications.                                                                                                   (22)
+3.5.1                               Iterative Optimization for Semantic Encoding (IOSE). When      Since        0 remains fixed throughout the optimization process, this
+applying our method to the face encryption task, we aim to gen-                                    approach significantly reduces computational complexity from
+erate a stego image                                 that resembles a target image tar closely    (      × ) to             (), making the optimization process more prac-
+while maintaining a under-control semantic modification constraint.                                tical for real-time applications. By combining the iterative opti-
+Our F-DDIM attains a precise localized face replacement affection                                  mization for semantic encoding with the acceleration strategy, our
+through iterative optimization of the semantic feature tar in §3.3.                                proposed method ensures both high-quality stego image generation
+The optimization process can be formulated as the following con-                                   and computational efficiency. The balance is crucial for applications
+strained optimization problem:                                                                     requiring secure and visually imperceptible image steganography.
+      min    (         ) =    ((                         ), (tar)), s.t. ∥tar − 0 ∥∞ < , (19)      4 Experiments
+      tar                                                                                          We extensively evaluate F-DDIM across architectures and hyperpa-
+where is a constraint budget that limits the extent of semantic                                    rameters, which illustrates its superior performance over previous
+modification, and                              (·) represents a face recognition model, e.g.,      state-of-the-art (SOTA) image steganography methods.
+MobileFace [4], that maps an input face image to its corresponding
+feature vector, and                              (·) is a distance function that computes the      4.1          Implementation Details
+cosine distance between the feature vectors of                              and tar. To solve
+this optimization problem, we employ a Projected Gradient Descent                                  4.1.1     Experimental Settings. Our diffusion autoencoder is designed
+(PGD) method, which iteratively refines tar to minimize the loss                                   based on the standard DDIM model [5]. The size of semantic feature
+function while adhering to the constraint. The updating rules are                                      tar is set as 512. The MLP consists of      = 10 layers, each with
+defined as follows:                                                                                a hidden dimension of 2048. The parameter           of S-LSB is set as
+                            ()  = DDIMdec(                 ()                                      3. During training,      is set as 1000, with a batch size of 64 and a
+                                                       ,   tar ),                        (20)      learning rate of 10−4  . The noise schedule    increases linearly. The
+                       (+1)                  ()                          ()                        semantic encoder     shares the same architecture as the first half of
+                       tar      = P          tar −     · sign(∇      ()     (  ))  ,    (21)      the U-Net decoder     . Both     and are trained jointly using Eq. (9)
+                                                                     tar
+where           (0)    = 0, and                     is the step size, and P is the projection      until convergence by the AdamW optimizer with a weight decay
+                tar                                                                                of 0.01. During the decoding phase, the value of      is set as 100 to
+onto the feasible set                      = {tar |               ∥tar − 0 ∥∞ < }. Since each      accelerate sampling, and the carrier image        is generated through
+iteration requires a full DDIM decoding process to generate                                (),     a deterministic process.
+
+
+
+                                                                               8493
+
+  F-DDIM: A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography                               MM ’25, October 27–31, 2025, Dublin, Ireland
+
+  Original Image ! Descriptive Text   Stego Image   " Recovered Image !#     Recovered Image     !#  Target Image $%& Stego Image " Stego Image " Recovered Image #
+                                                                                                     (w/o IOSE)      (with IOSE)                                  !
+
+                     Private Key:
+                     A young girl
+
+                      Public Key:
+                      A young man
+
+                     Private Key:
+                     A young girl
+
+                      Public Key:
+                      An old lady
+
+                                      CRoSS [43]                              DiffStega [42]         F-DDIM (Ours)
+
+                                             Figure 5: Qualitative comparison with SOTA methods (including CRoSS [41] and DiffStego [40]), and the ablation results
+                                          of our F-DDIM with or without (w/o) IOSE. All experiments are conducted on a batch size of 64 and a learning rate of 10−4.
+                                         Unlike prior diffusion-based steganography methods needing for transmitting additional explicit descriptive text as prompt
+  for recovery, F-DDIM hides the extracted feature tar in the stego image                                         , improving security and facial recovery. It also
+  generates natural-looking stego images, making it imperceptible whenever any secrets are embedded.
+  Table 2: Effect of different semantic feature steganography                               27.9%, while the LPIPS drops to 0.117, indicating a 72.2% reduction
+  approaches. Note that using the extracted semantic feature                                in perceptual distortion. F-DDIM achieves 0.345 ID similarity for
+  tar instead of     0 for recovery yields the same metric re-                              stego image, matching top methods in identity preservation while
+  sults, indicating that this replacement has no negative im-                               maintaining superior visual quality in stego images. For the recov-
+  pact while enhancing the security of the transmission.                                    ered image, F-DDIM further demonstrates its effectiveness with an
+                                                                                            SSIM of 0.933, outperforming the previous best by 18.9%. These re-
+IOSE             tar     SR    S-LSB     PSNR↑        SSIM↑        LPIPS↓                   sults confirm that F-DDIM delivers both high-fidelity stego images
+  ×              ×       ×       ×       23.731       0.835         0.139                   and highly accurate image recovery with minimal perceptual loss
+  ✓              ×       ×       ×       29.491       0.939         0.069                   and strong identity preservation.
+  ✓              ×       ✓       ×       28.562       0.924         0.080
+  ✓              ✓       ×       ×       29.491       0.939         0.069                   4.2.2        Qualitative Analysis. We qualitatively compared our F-DDIM
+  ✓              ✓       ✓       ×       28.562       0.924         0.080                   with SOTA methods like CRoSS [41] to demonstrate its advantages.
+  ✓              ✓       ×       ✓       29.576       0.938         0.067                   As shown in Figure 5, prior diffusion-based image steganography
+  ×              ✓       ×       ✓       23.731       0.835         0.139                   approaches require descriptive text, e.g., “‘An old lady”, for both the
+  ×              ✓       ✓       ✓       25.053       0.845         0.126                   generation and recovery of the stego image,stego image, which com-
+                                                                                            promises security and facial detail. In contrast, F-DDIM transmits no
+                                                                                            extra implicit information and preserves identity attributes more
+  4.1.2                 Data Preparation. We adopt the Flickr-Faces-HQ (FFHQ)               faithfully. For instance, CRoSS erroneously recovers eyeglasses,
+  [17] dataset to train our F-DDIM. This dataset comprises 70,000                           while F-DDIM avoids such artifacts. Moreover, our method pro-
+  high-quality PNG images of human faces, exhibiting considerable                           duces more natural-looking stego images, making it difficult to
+  variation in age, ethnicity, and background. For our experiments,                         discern whenever the secret content is embedded, and thereby
+  we downsample the FFHQ dataset to a resolution of 256×256 pixels.                         enhancing both imperceptibility and reconstruction quality.
+  This version preserves the original diversity and quality, making
+  it well-suited for evaluating generative models such as GANs and                          4.3      Ablation Study
+  denoising diffusion models. We utilize the CelebA-HQ [16] dataset
+  for testing, which contains 30,000 high-quality celebrity faces, also                     To validate the effectiveness of key components in F-DDIM, we
+  resampled to 256×256 pixels. For comparison, we use a large lan-                          conduct a comprehensive ablation study analyzing the effects of all
+  guage model, such as GPT-4o, to generate descriptive text for facial                      proposed modules, algorithms, and parameter settings.
+  images, e.g., “A young girl with blonde hair”, “A young man”. A                           4.3.1          Ablation Study on Semantic Feature Steganography Strate-
+  manual check is then applied to verify correctness.                                       gies. Table 2 presents ablation results for different semantic feature
+                                                                                            steganography strategies. Using the extracted semantic feature tar
+  4.2      Main Results                                                                     instead of 0 for recovery enables secure transmission without
+  4.2.1             Quantitative Analysis. Table 1 presents the steganography               sacrificing reconstruction quality (PSNR: 28.562, SSIM: 0.924, LPIPS:
+  performance of our F-DDIM method compared to SOTA approaches,                             0.080). The SR module improves PSNR from 23.731 to 25.053. The
+  CRoSS [41] and DiffStega [40]. For fair comparison, CRoSS* uses                           IOSE module further boosts PSNR to 29.491, SSIM to 0.939, and re-
+  two diffusion models. DiffStega†  replaces null-text with meaningful                      duces LPIPS to 0.069. Adding S-LSB achieves the best results (PSNR:
+  prompts, while DiffStega‡ disables Noise Flip. For the stego image,                       29.576, LPIPS: 0.067). These results confirm the effectiveness of our
+  F-DDIM achieves an SSIM of 0.836, outperforming DiffStega‡ by                             semantic feature-based facial image steganography framework.
+
+
+
+                                                                      8494
+
+    MM ’25, October 27–31, 2025, Dublin, Ireland                                                                  Liqi Yan et al.
+
+    Table 3: Impact of varying semantic modification extent in Eq. 19. Image quality is FID, PSNR, SSIM, and LPIPS. To evaluate
+    the effectiveness of facial identity steganography, we report feature similarity (S) and face recognition accuracy (RA), with
+    results from MobileFace [4] and IR101 [13] detectors presented in a single row for conciseness. All metrics are computed on
+both the stego image (SI) and the recovered image (RI). As usual, the confidence threshold for face recognition is set to 0.6.
+
+                                                    Image Quality     Facial Identity Steganography Performance
+         SI-FID↓  RI-FID↓  RI-PSNR↑  RI-SSIM↑              RI-LPIPS↓    SI-S↓         SI-RA↓          RI-S↑         RI-RA↑
+    0.02  8.17     8.22     30.929     0.948                 0.060  0.717 / 0.691  0.915 / 0.803  0.920 / 0.919  1.000 / 0.998
+    0.03  11.27    8.57     30.166     0.942                 0.064  0.598 / 0.561  0.503 / 0.399  0.908 / 0.906  1.000 / 0.998
+    0.04  14.51    8.73     29.576     0.938                 0.067  0.511 / 0.472  0.204 / 0.144  0.898 / 0.896  1.000 / 0.996
+    0.05  17.27    9.04     29.133     0.933                 0.070  0.453 / 0.413  0.092 / 0.062  0.890 / 0.888  1.000 / 0.996
+    0.06  19.46    9.22     28.756     0.929                 0.073  0.408 / 0.367  0.042 / 0.039  0.883 / 0.882  1.000 / 0.998
+    0.07  21.34    9.39     28.535     0.926                 0.075  0.356 / 0.335  0.023 / 0.016  0.879 / 0.878  0.999 / 0.997
+    0.08  22.89    9.53     28.282     0.924                 0.077  0.349 / 0.310  0.011 / 0.008  0.875 / 0.874  1.000 / 0.996
+
+
+    Table 4: Impact of varying iteration count                       in § 3.5.1. Our     identity similarity in the recovered image gradually degrade, while
+                            F-DDIM achieves a localized face replacement performance     identity leakage in the stego image is reduced. It indicates a trade-
+                       by iteratively optimizing semantic feature tar. The best per-     off that lower ensures high-fidelity recovery, while higher offers
+    formance is achieved when           = 50 and            = 100.                       better identity concealment. This proves that IOSE enhances both
+                     PSNR↑         SSIM↑                    LPIPS↓     FID↓              the stego and recovered image quality by setting a small   .
+             10      28.546        0.897                    0.099      11.03             4.3.4    Impact of  in § 3.5.1. Table 4 shows how the iteration count
+             20      29.394        0.928                    0.082      10.71                 affects the optimization of the semantic featuretar in F-DDIM. As
+             50      29.576        0.937                    0.068      8.73                   increases, the quality of the generated stega image continuously
+             100     29.509        0.936                    0.067      8.09              improves, leading to a consistent decrease in FID. However, when
+             200     29.442        0.933                    0.069      7.82              considering other metrics, the overall performance peaks at      = 50
+                                                                                         and     = 100, with the highest PSNR (29.576), best SSIM (0.937), and
+                         Table 5: Comparison of anti-interference ability with SOTA.     lowest LPIPS (0.067). Beyond         = 100, the gains become minimal.
+                          Gaussian blurring or JPEG compression is applied as trans-     Therefore,     = 50 is recommended as it offers the optimal trade-off
+    mission interference to                                                ′             between quality and efficiency in localized face replacement. This
+                                     , obtaining the received                  . The     further illustrates the effectiveness of the proposed IOSE.
+                      Gaussian kernel size is set to 7. The quality of the recovered
+    image is reported in terms of PSNR.                                                  4.3.5    Analysis of Anti-Interference Ability. Table 5 shows that F-
+                             Gaussian Blurring                      JPEG Compression     DDIM achieves the best robustness against transmission interfer-
+    Method      Clean          = 10     = 20        = 30     20%      40%        80%     ence. For example, under Gaussian blurring with      = 30, it reaches
+                                                                                         a PSNR of 23.1, higher than CRoSS at 21.2 and DiffSteg at 20.8. Un-
+    HiNet       50.8       10.0     9.9              9.7     10.9    10.8       10.7     der JPEG compression at 80%, F-DDIM achieves 29.5, significantly
+    CRoSS       23.8       21.1    21.1             21.2     20.6    21.8       23.3     outperforming CRoSS at 23.3 and DiffSteg at 20.7. These results
+    DiffSteg    21.7       20.8    20.8             20.8     15.4    18.6       20.7     demonstrate that F-DDIM provides strong and stable performance
+    F-DDIM      29.1       23.2    23.1             23.1     26.6    28.1       29.5     under different transmission interferences.
+
+    4.3.2                Effect of ISOE in §3.5.1. In Figure 5, we compare stego im-     5 Conclusion
+                       ages with and without (w/o) the proposed ISOE module. Without     We present F-DDIM, a novel diffusion-based framework for fa-
+                     ISOE, the stego image resembles the target image more but loses     cial image steganography that addresses the limitations of text
+                   non-identity attributes such as hairstyle, clothing, posture, and     dependency and the inadequacy of detail in existing methods. By
+                     background, which are important in practical applications. ISOE     replacing textual prompts with implicit image-based encoding, F-
+                is specifically designed to minimize these attribute differences be-     DDIM enhances security while preserving facial details through
+                tween the stego and original images. It effectively preserves impor-     iterative refinement and a novel S-LSB embedding algorithm. It
+                tant non-identity information, allowing for controlled modifications     also generates a natural-looking stego image. Extensive experi-
+                 while maintaining the visual characteristics of the original image.     ments demonstrate superior performance in image fidelity, identity
+                                                                                         preservation, and robustness against different transmission inter-
+    4.3.3    Impact of                  in Eq. (19). Table 3 shows the impact of the     ferences compared to state-of-the-art methods. Our work advances
+    semantic constraint                 on image quality and identity steganography.     privacy-preserving media transmission, offering a scalable and se-
+               A smaller (e.g., 0.02) yields the best overall performance, achieving     cure solution for real-world applications. Future directions include
+                highest RI-PSNR (30.929), lowest LPIPS (0.060), and perfect identity     extending F-DDIM to broader multimedia domains and further
+    recovery (RA: 1.000 / 0.998). As               increases, the visual quality and     optimizing computational efficiency.
+
+
+
+
+
+                                                                                8495
+
+F-DDIM: A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography          MM ’25, October 27–31, 2025, Dublin, Ireland
+
+Acknowledgments                                                                                    [23] Yinyin Peng, Donghui Hu, Yaofei Wang, Kejiang Chen, Gang Pei, and Weiming
+                    This project is funded by Zhejiang Provincial Natural Science Foun-     Zhang. 2023. Stegaddpm: Generative image steganography based on denois-
+                                                                                            ing diffusion probabilistic model. In Proceedings of the 31st ACM International
+                         dation of China (No. LQN25F020019), Fundamental Research Funds     Conference on Multimedia. 7143–7151.
+                       for the Provincial Universities of Zhejiang (No. GK249909299001-          [24] Yinyin Peng, Yaofei Wang, Donghui Hu, Kejiang Chen, Xianjin Rong, and Weim-
+                                                                                            ing Zhang. 2024. LDStega: Practical and Robust Generative Image Steganography
+                        033), Zhiyuan Laboratory (No. ZYL2024023), and National Key R&D     based on Latent Diffusion Models. In Proceedings of the 32nd ACM International
+Program of China (No. 2021YFC3320301).                                                      Conference on Multimedia. 3001–3009.
+                                                                                               [25] P Jonathon Phillips, Hyeonjoon Moon, Syed A Rizvi, and Patrick J Rauss. 2000.
+                                                                                            The FERET evaluation methodology for face-recognition algorithms. IEEE Trans-
+References                                                                                  actions on pattern analysis and machine intelligence 22, 10 (2000), 1090–1104.
+                                                                                                    [26] Konpat Preechakul, Nattanat Chatthee, Suttisak Wizadwongsa, and Supasorn
+   [1] Nasir Ahmed, T_ Natarajan, and Kamisetty R Rao. 2006. Discrete cosine transform.     Suwajanakorn. 2022. Diffusion autoencoders: Toward a meaningful and decodable
+IEEE transactions on Computers 100, 1 (2006), 90–93.                                        representation. In Proceedings of the IEEE/CVF conference on computer vision and
+   [2] Daniel Bolya and Judy Hoffman. 2023. Token merging for fast stable diffusion. In     pattern recognition. 10619–10629.
+Proceedings of the IEEE/CVF conference on computer vision and pattern recognition.               [27] Tamer Rabie and Ibrahim Kamel. 2017. High-capacity steganography: a global-
+4599–4603.                                                                                  adaptive-region discrete cosine transform approach. Multimedia Tools and Appli-
+       [3] Abbas Cheddad, Joan Condell, Kevin Curran, and Paul Mc Kevitt. 2010. Digital     cations (2017), 6473–6493.
+image steganography: Survey and analysis of current methods. Signal processing                 [28] HS Manjunatha Reddy and KB Raja. 2009. High capacity and security steganogra-
+90, 3 (2010), 727–752.                                                                      phy using discrete wavelet transform. International Journal of Computer Science
+         [4] Nikolai Chinaev, Alexander Chigorin, and Ivan Laptev. 2018. MobileFace: 3D     and Security (IJCSS) 3, 6 (2009), 462–472.
+face reconstruction with efficient CNN regression. In Proceedings of the European                  [29] Florian Schroff, Dmitry Kalenichenko, and James Philbin. 2015. Facenet: A
+Conference on Computer Vision (ECCV) Workshops. 0–0.                                        unified embedding for face recognition and clustering. In Proceedings of the IEEE
+           [5] Prafulla Dhariwal and Alexander Nichol. 2021. Diffusion models beat gans     conference on computer vision and pattern recognition. 815–823.
+on image synthesis. Advances in neural information processing systems (2021),                   [30] Mark J Shensa. 1992. The discrete wavelet transform: wedding the a trous and
+8780–8794.                                                                                  Mallat algorithms. IEEE Transactions on signal processing 40, 10 (1992), 2464–2482.
+    [6] Ian J Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley,          [31] Brijesh Singh, Prasen Kumar Sharma, Shashank Anil Huddedar, Arijit Sur, and
+Sherjil Ozair, Aaron Courville, and Yoshua Bengio. 2014. Generative adversarial             Pinaki Mitra. 2022. StegGAN: hiding image within image using conditional
+nets. Advances in neural information processing systems 27 (2014).                          generative adversarial networks. Multimedia Tools and Applications 81, 28 (2022),
+          [7] Yuan Guo and Ziqi Liu. 2024. Coverless Steganography For Face Recognition     40511–40533.
+Based on Diffusion Model. IEEE Access (2024).                                                 [32] Yang Song, Chenlin Meng, and Stefano Ermon. 2019. Mintnet: Building invertible
+               [8] Nagham Hamid, Abid Yahya, R Badlishah Ahmad, and Osamah M Al-Qershi.     neural networks with masked convolutions. Advances in Neural Information
+2012. Image steganography techniques: an overview. International Journal of                 Processing Systems 32 (2019).
+Computer Science and Security (IJCSS) 6, 3 (2012), 168–187.                                      [33] Jingxuan Tan, Xin Liao, Jiate Liu, Yun Cao, and Hongbo Jiang. 2021. Channel
+           [9] M Hassaballah, Mohamed Abdel Hameed, Ali Ismail Awad, and Khan Muhammad.     attention image steganography with generative adversarial networks. IEEE
+2021. A novel image steganography method for industrial internet of things                  transactions on network science and engineering 9, 2 (2021), 888–903.
+security. IEEE Transactions on Industrial Informatics 17, 11 (2021), 7743–7751.                      [34] Jinyuan Tao, Sheng Li, Xinpeng Zhang, and Zichi Wang. 2018. Towards ro-
+       [10] Xiao He, Mingrui Zhu, Dongxin Chen, Nannan Wang, and Xinbo Gao. 2024. Diff-     bust image steganography. IEEE Transactions on Circuits and Systems for Video
+privacy: Diffusion-based face privacy protection. IEEE Transactions on Circuits             Technology 29, 2 (2018), 594–600.
+and Systems for Video Technology (2024).                                                     [35] Yinggui Wang, Jian Liu, Man Luo, Le Yang, and Li Wang. 2022. Privacy-preserving
+      [11] Shengshan Hu, Xiaogeng Liu, Yechao Zhang, Minghui Li, Leo Yu Zhang, Hai Jin,     face recognition in the frequency domain. In Proceedings of the AAAI Conference
+and Libing Wu. 2022. Protecting facial privacy: Generating adversarial identity             on Artificial Intelligence, Vol. 36. 2558–2566.
+masks via style-robust makeup transfer. In Proceedings of the IEEE/CVF conference                [36] Zhou Wang, Alan C Bovik, Hamid R Sheikh, and Eero P Simoncelli. 2004. Image
+on computer vision and pattern recognition. 15014–15023.                                    quality assessment: from error visibility to structural similarity. IEEE transactions
+       [12] Xiaoxiao Hu, Sheng Li, Qichao Ying, Wanli Peng, Xinpeng Zhang, and Zhenxing     on image processing 13, 4 (2004), 600–612.
+Qian. 2024. Establishing robust generative image steganography via popular                        [37] Zhibo Wang, He Wang, Shuaifan Jin, Wenwen Zhang, Jiahui Hu, Yan Wang, Peng
+stable diffusion. IEEE Transactions on Information Forensics and Security (2024).           Sun, Wei Yuan, Kaixin Liu, and Kui Ren. 2023. Privacy-preserving adversarial
+       [13] Yuge Huang, Yuhan Wang, Ying Tai, Xiaoming Liu, Pengcheng Shen, Shaoxin Li,     facial features. In Proceedings of the IEEE/CVF Conference on Computer Vision and
+Jilin Li, and Feiyue Huang. 2020. Curricularface: adaptive curriculum learning loss         Pattern Recognition. 8212–8221.
+for deep face recognition. In proceedings of the IEEE/CVF conference on computer                   [38] Min Wu and Bede Liu. 2003. Data hiding in image and video. I. Fundamental
+vision and pattern recognition. 5901–5910.                                                  issues and solutions. IEEE Transactions on image processing 12, 6 (2003), 685–695.
+             [14] Mehdi Hussain, Ainuddin Wahid Abdul Wahab, Yamani Idna Bin Idris, An-              [39] Jianhua Yang, Danyang Ruan, Jiwu Huang, Xiangui Kang, and Yun-Qing Shi.
+thony TS Ho, and Ki-Hyun Jung. 2018. Image steganography in spatial domain:                 2019. An embedding cost learning framework using GAN. IEEE Transactions on
+A survey. Signal Processing: Image Communication 65 (2018), 46–66.                          Information Forensics and Security 15 (2019), 839–851.
+        [15] Junpeng Jing, Xin Deng, Mai Xu, Jianyi Wang, and Zhenyu Guan. 2021. Hinet:         [40] Yiwei Yang, Zheyuan Liu, Jun Jia, Zhongpai Gao, Yunhao Li, Wei Sun, Xiaohong
+Deep image hiding by invertible network. In Proceedings of the IEEE/CVF interna-            Liu, and Guangtao Zhai. 2024. DiffStega: towards universal training-free coverless
+tional conference on computer vision. 4733–4742.                                            image steganography with diffusion models. In Proceedings of the Thirty-Third
+      [16] Tero Karras, Timo Aila, Samuli Laine, and Jaakko Lehtinen. 2018. Progressive     International Joint Conference on Artificial Intelligence. 1579–1587.
+Growing of GANs for Improved Quality, Stability, and Variation. In International                   [41] Jiwen Yu, Xuanyu Zhang, Youmin Xu, and Jian Zhang. 2023. Cross: Diffusion
+Conference on Learning Representations.                                                     model makes controllable, robust and secure image steganography. Advances in
+       [17] Tero Karras, Samuli Laine, and Timo Aila. 2019. A style-based generator ar-     Neural Information Processing Systems 36 (2023), 80730–80743.
+chitecture for generative adversarial networks. In Proceedings of the IEEE/CVF                 [42] Richard Zhang, Phillip Isola, Alexei A Efros, Eli Shechtman, and Oliver Wang.
+conference on computer vision and pattern recognition. 4401–4410.                           2018. The unreasonable effectiveness of deep features as a perceptual metric.
+           [18] Daegyu Kim, Chaehun Shin, Jooyoung Choi, Dahuin Jung, and Sungroh Yoon.     In Proceedings of the IEEE conference on computer vision and pattern recognition.
+2023. Diffusion-Stego: Training-free Diffusion Generative Steganography via                 586–595.
+Message Projection. CoRR (2023).                                                               [43] Pengbiao Zhao, Yuanjian Zhou, Salman Ijaz, Fazlullah Khan, Jingxue Chen, Ban-
+           [19] Fengyong Li, Zongliang Yu, and Chuan Qin. 2022. GAN-based spatial image     dar Alshawi, Zhen Qin, and Md Arafatur Rahman. 2025. RLL-SWE: A robust
+steganography with cross feedback mechanism. Signal Processing (2022), 108341.              linked list steganography without embedding for intelligence networks in smart
+          [20] Minghui Li, Jiangxiong Wang, Hao Zhang, Ziqi Zhou, Shengshan Hu, and Xi-     environments. Journal of Network and Computer Applications 234 (2025), 104053.
+aobing Pei. 2024. Transferable adversarial facial images for privacy protection.                  [44] Qing Zhou, Ping Wei, Zhenxing Qian, Xinpeng Zhang, and Sheng Li. 2025. Im-
+In Proceedings of the 32nd ACM International Conference on Multimedia. 10649–               proved Generative Steganography Based on Diffusion Model. IEEE Transactions
+10658.                                                                                      on Circuits and Systems for Video Technology (2025).
+      [21] Xiao Li, Liquan Chen, Ju Jia, Zhongyuan Qin, and Zhangjie Fu. 2024. A Light-              [45] Junjie Zhu, Lin Gu, Xiaoxiao Wu, Zheng Li, Tatsuya Harada, and Yingying
+weight Image Forgery Prevention Scheme for IoT Using GAN-Based Steganogra-                  Zhu. 2023. People taking photos that faces never share: Privacy protection and
+phy. IEEE Transactions on Industrial Informatics (2024).                                    fairness enhancement from camera to user. In Proceedings of the AAAI Conference
+        [22] Elaine M Newton, Latanya Sweeney, and Bradley Malin. 2005. Preserving pri-     on Artificial Intelligence, Vol. 37. 14646–14654.
+vacy by de-identifying face images. IEEE transactions on Knowledge and Data
+Engineering 17, 2 (2005), 232–243.
+
+
+
+
+
+8496
