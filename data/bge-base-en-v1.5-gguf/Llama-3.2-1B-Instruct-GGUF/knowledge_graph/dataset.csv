@@ -1,0 +1,19 @@
+article_id,dataset
+P_0,ImageNet
+P_0,CIFAR-10
+P_0,MNIST
+P_0,CIVIL
+P_0,VOC2007
+P_0,COCO2017
+P_0,STUFF-1K
+P_0,STUFF-3K
+P_1,Belle Belle
+P_2,ImageNet
+P_2,COCO
+P_2,Visual Genome
+P_3,training
+P_3,validation
+P_3,testing
+P_8,BoSSBase
+P_8,Siga
+P_9,BOSSBase

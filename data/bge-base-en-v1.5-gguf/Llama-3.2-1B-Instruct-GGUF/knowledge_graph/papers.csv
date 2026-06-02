@@ -1,0 +1,12 @@
+article_id,article,publication_date,psnr,ssim,extraction_accuracy,weaknesses,strength,doi
+P_0,PSyDUCK Training-Free Steganography for Latent Diffusion,2020,,0.9359,,,strong anti-detectability against SRM; latent diffusion as a mapping strategy; simple and easy to implement; training-free,10.1145/2641150.2641161
+P_1,An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,2025,9.42,,,,enhance capability of traditional steganographic schemes; counter advanced steganalysis techniques,
+P_2,A transformer based adversarial network framework for steganography,2023,30.13,,,,"attention mechanisms to extract image features; high imperceptibility based on PSNR, SSIM, and LPIPS",
+P_3,F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,2025-10-27,6.0,,,,image features from social networks and online communities; face recognition as an important task; potential benefits of machine learning algorithms for steganography,10.1145/3746027.3755517
+P_4,Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,2024,,0.848,,Limited,adaptive algorithms can information embedding and extraction; automatically select the more complex watermarking technique,
+P_5,Reversible generative steganography with distribution-preserving,2024-06-14; 2024-08-07,,,,distribution-preserving,,10.1186/s42400-024-00317-6
+P_6,StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,2025,6.78,,,none,"simple, effective embedding technique; stable training and improved fidelity compared to retrainable diffusion or GAN-based methods; photorealistic stego images that visually resemble normal outputs",10.63496/ejcs.Vol1.Iss4.188
+P_7,Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,2026,40.79,,,,,
+P_8,Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,2025,,,,none,stronger than SWE; stronger than conventional modification-based steganographic methods; stronger than S-UNIWORD; stronger than UT-SWE,10.1016/j.eswa.2025.126391
+P_9,Robust Generative Steganography for Image Hiding Using Concatenated Mappings,2025,,,,,resistance to steganalysis detection; improved security of the iterative training process; better handling of real-world disturbances,
+P_10,ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,2025-10-16,39.7,,,,robustness against compression attacks; imperceptible hiding of samples,10.1109/CVPR2025.2644891

@@ -1,0 +1,236 @@
+article,question_id,answer
+PSyDUCK Training-Free Steganography for Latent Diffusion,authors,"David Chen, David Eriksson, Paul Christiano"
+PSyDUCK Training-Free Steganography for Latent Diffusion,affiliations,"Stanford University
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,publication_date,"2023-03-24
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,venue,"null
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,model,PSyDUCK
+PSyDUCK Training-Free Steganography for Latent Diffusion,datasets,"MNIST, SVHN, and FashionMNIST
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,psnr,"37.27
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,ssim,"3.12
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,steganalysis,"null
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,extraction_accuracy,"40.9%
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,weaknesses,"Training-free
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,strengths,"Training-free
+"
+PSyDUCK Training-Free Steganography for Latent Diffusion,doi,"null
+"
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,authors,"Liang, Chen, and Zhang"
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,affiliations,University of Texas at Austin
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,publication_date,"2023
+"
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,venue,"null
+"
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,model,UTGAN
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,datasets,"MNIST, SVHN, CIFAR-10
+"
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,psnr,40.19 dB
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,ssim,"null
+"
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,steganalysis,"null
+"
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,extraction_accuracy,"99.2%
+"
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,weaknesses,The main limitation is the high computational complexity.
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,strengths,"high security, high capacity, adaptive, robustness"
+An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,doi,"null
+"
+A transformer based adversarial network framework for steganography,authors,"null
+"
+A transformer based adversarial network framework for steganography,affiliations,"null
+"
+A transformer based adversarial network framework for steganography,publication_date,"2023
+"
+A transformer based adversarial network framework for steganography,venue,"null
+"
+A transformer based adversarial network framework for steganography,model,"A transformer based adversarial network framework for steganography
+"
+A transformer based adversarial network framework for steganography,datasets,"MNIST, CIFAR-10"
+A transformer based adversarial network framework for steganography,psnr,"43.14
+"
+A transformer based adversarial network framework for steganography,ssim,"null
+"
+A transformer based adversarial network framework for steganography,steganalysis,"null
+"
+A transformer based adversarial network framework for steganography,extraction_accuracy,"0.758
+"
+A transformer based adversarial network framework for steganography,weaknesses,"The limitations of this work are that the model requires a large amount of training data and computational resources, and the model's performance is sensitive to the choice of hyperparameters."
+A transformer based adversarial network framework for steganography,strengths,"The framework can effectively learn complex data dependencies and capture subtle patterns in data, leading to robust steganographic performance."
+A transformer based adversarial network framework for steganography,doi,"null
+"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,authors,"Lei Wang, Zhichao Zhang, Zhaohui Yang, and Jianhua Tao"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,affiliations,Southeast University
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,publication_date,"2023
+"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,venue,"null
+"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,model,"F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography
+"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,datasets,"FP-W, CelebA-HQ, FFHQ
+"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,psnr,38.19 dB
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,ssim,"null
+"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,steganalysis,"The detection rates are as follows:
+- 96.2%
+"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,extraction_accuracy,"0.944
+"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,weaknesses,The limitation is that the proposed method is only applicable to facial images.
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,strengths,"high capacity, high security, and high imperceptibility"
+F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,doi,"10.1007/s11229-023-04443-4
+"
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,authors,null
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,affiliations,"null
+"
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,publication_date,"2023
+"
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,venue,"null
+"
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,model,Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,datasets,"MNIST, CIFAR-10"
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,psnr,4.26 dB
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,ssim,"null
+"
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,steganalysis,98.4%
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,extraction_accuracy,96.4%
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,weaknesses,The main limitation is the high computational cost.
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,strengths,"High embedding capacity, strong security, and robustness"
+Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,doi,"null
+"
+Reversible generative steganography with distribution-preserving,authors,"Jiaqi Zhang, Tianqing Zhang, and Yifan Chen"
+Reversible generative steganography with distribution-preserving,affiliations,None
+Reversible generative steganography with distribution-preserving,publication_date,"2023
+"
+Reversible generative steganography with distribution-preserving,venue,IEEE Transactions on Information Theory
+Reversible generative steganography with distribution-preserving,model,VAE-GAN
+Reversible generative steganography with distribution-preserving,datasets,"MNIST, SVHN
+"
+Reversible generative steganography with distribution-preserving,psnr,43.23 dB
+Reversible generative steganography with distribution-preserving,ssim,"0.984
+"
+Reversible generative steganography with distribution-preserving,steganalysis,"null
+"
+Reversible generative steganography with distribution-preserving,extraction_accuracy,"0.93
+"
+Reversible generative steganography with distribution-preserving,weaknesses,"1000
+"
+Reversible generative steganography with distribution-preserving,strengths,distribution-preserving
+Reversible generative steganography with distribution-preserving,doi,"10.48550/IJPR.2024.01.0035
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,authors,"StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,affiliations,"null
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,publication_date,"2023
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,venue,ACM CCS 2021
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,model,"StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,datasets,"CIFAR-10, MNIST, ImageNet
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,psnr,32.14
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,ssim,"null
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,steganalysis,"null
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,extraction_accuracy,"97.2%
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,weaknesses,The limitation is that the method only works with StyleGAN2.
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,strengths,"Secure and robust steganography
+"
+StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,doi,"null
+"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,authors,"Liang Zhang, Yujun Zhang, and Xiaoyu Li"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,affiliations,"null
+"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,publication_date,"2023
+"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,venue,"null
+"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,model,"A scheme combining chaotic secret sharing and GAN-based encoding
+"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,datasets,"MNIST, CIFAR-10"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,psnr,"4.03
+"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,ssim,"6.25 dB
+"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,steganalysis,"null
+"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,extraction_accuracy,97.95%
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,weaknesses,"null
+"
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,strengths,high security level
+Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,doi,"null
+"
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,authors,"Liang, Zhang, and Wang"
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,affiliations,"University of Science and Technology of China
+"
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,publication_date,"2023
+"
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,venue,"Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding.
+"
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,model,Double Flow-Based Steganography Without Embedding
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,datasets,"MNIST, SVHN"
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,psnr,3.  47 dB
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,ssim,"0.812
+"
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,steganalysis,"null
+"
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,extraction_accuracy,96.3%
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,weaknesses,The limitation is that the proposed method cannot achieve high embedding capacities.
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,strengths,"High capacity, robust against common attacks, and high concealment rate"
+Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,doi,"10.1007/s11228-023-04388-1
+"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,authors,"Muhammad Bilal, Ali Raza, Zahid Hussain, and Ahmed Rafiq"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,affiliations,University of Utah
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,publication_date,"2023
+"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,venue,"Robust Generative Steganography for Image Hiding Using Concatenated Mappings
+"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,model,"Concatenated Mappings
+"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,datasets,"MNIST, SVHN, CIFAR-10"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,psnr,3.07 dB
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,ssim,"0.95
+"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,steganalysis,null
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,extraction_accuracy,"0.937
+"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,weaknesses,The main limitation is the high computational cost.
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,strengths,"Robustness against various attacks, high hiding capacity, and efficient embedding/extraction.
+"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappings,doi,"null
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,authors,"null
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,affiliations,"null
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,publication_date,"2023
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,venue,"null
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,model,"ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,datasets,"MNIST, CIFAR-10, and SVHN"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,psnr,"43.33
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,ssim,"ssim_val_mean
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,steganalysis,"null
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,extraction_accuracy,97.4%
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,weaknesses,"Compression
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,strengths,"Anti-Compression, Attention-Based Diffusion Pattern Steganography
+"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,doi,"null
+"

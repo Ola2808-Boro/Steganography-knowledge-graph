@@ -1,0 +1,32 @@
+article_id,steganalysis
+P_1,Binary LBP
+P_1,Gray level difference
+P_1,DCTR-based gradient calculation
+P_1,UT-GAN
+P_1,detection rate 0.5
+P_2,p-test statistical analysis
+P_2,detection error rate improved by over 1.30% and 1.16%
+P_3,Original Secret Image Reconstruction
+P_3,Stego Image Reconstruction
+P_3,detection rate 97.3%
+P_4,adaptive algorithms for information embedding and extraction
+P_4,automatically selects more complex watermarking technique
+P_5,detection rate 0.83
+P_5,detection accuracy 97%
+P_5,detection rate (capacity up to 3.8 bpp) 95%
+P_5,detection accuracy (capacity up to 4.0 bpp) 96%
+P_6,Xu-Net 0%
+P_6,Ye-Net 5%
+P_7,PSNR
+P_7,SSIM
+P_7,accuracy of correct rate of steganalysis network detection
+P_8,Xu-Net
+P_8,Ye-Net
+P_8,reversible circulation of double flow
+P_8,reversible bijective transformation between secret image and generated stego image
+P_9,SRM
+P_9,detection rate values for multiple hiding capacities
+P_10,JPEG compression detection (BER)
+P_10,histogram-based steganalysis
+P_10,frequency domain steganalysis using 6HPF-GAN
+P_10,deep learning-based steganalysis using WGAN-GP
