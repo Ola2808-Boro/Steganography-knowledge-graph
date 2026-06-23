@@ -8,7 +8,7 @@ from liteparse import LiteParse
 logging.basicConfig(
      filename="prepare_data.log",
      encoding="utf-8",
-     filemode="w",
+     filemode="a",
      format="{asctime} - {levelname} - {message}",
      style="{",
     datefmt="%Y-%m-%d %H:%M",
@@ -16,14 +16,30 @@ logging.basicConfig(
  )
 
 
-# Approach 1: Converting pdf-> txt using pdfplumber
-# Approach 2: Converting pdf-> txt using docling
 
 def read_pdf_files(pdf_dir:str)->list:
+    """
+    Reads all PDF files from a given directory.
+
+    Args:
+        pdf_dir (str): Path to the directory containing PDF files.
+
+    Returns:
+        list: List of PDF file paths.
+    """
     pdf_files=glob.glob(f'{pdf_dir}/*.pdf')
     return pdf_files
 
 def convert_pdf_docling(pdf_file:str):
+    """
+    Converts a PDF file to text using Docling and saves the result as a .txt file.
+
+    Args:
+        pdf_file (str): Path to the PDF file.
+
+    Returns:
+        None
+    """
     try:
         converter = DocumentConverter()
         result = converter.convert(pdf_file)
@@ -39,6 +55,15 @@ def convert_pdf_docling(pdf_file:str):
         logging.info(f'End process for pdf: {pdf_file}')
 
 def convert_pdf_liteparse(pdf_file:str):
+    """
+    Converts a PDF file to text using LiteParse and saves the result as a .txt file.
+
+    Args:
+        pdf_file (str): Path to the PDF file.
+
+    Returns:
+        None
+    """
     try:
         parser = LiteParse()
         result = parser.parse(pdf_file)
@@ -56,6 +81,15 @@ def convert_pdf_liteparse(pdf_file:str):
 
 
 def convert_pdf_to_txt(pdf_file:str):
+    """
+    Converts a PDF file to text using pdfplumber and saves the result as a .txt file.
+
+    Args:
+        pdf_file (str): Path to the PDF file.
+
+    Returns:
+        None
+    """
     try:
         with pdfplumber.open(pdf_file) as pdf:
             path=pdf_file.replace('pdf','txt')
@@ -84,5 +118,5 @@ def convert_pdfs(pdf_dir:str,option:str):
 
 
 
-pdf_dir='C:/Users/aleks/OneDrive - PROFITIA Management Consultants Mazurowski, Turek spółka jawna/Pulpit/KRAI/Steganography-knowledge-graph/data/pdf'
+pdf_dir='KRAI/Steganography-knowledge-graph/data/pdf'
 convert_pdfs(pdf_dir=pdf_dir,option='liteparse')

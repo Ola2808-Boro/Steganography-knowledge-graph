@@ -2,7 +2,7 @@ from transformers import T5Tokenizer, T5ForConditionalGeneration
 import glob
 
 def read_article():
-    articles=glob.glob('C:/Users/aleks/OneDrive - PROFITIA Management Consultants Mazurowski, Turek spółka jawna/Pulpit/KRAI/Steganography-knowledge-graph/data/txt/*.txt')
+    articles=glob.glob('KRAI/Steganography-knowledge-graph/data/txt/*.txt')
     return articles
 
 def summary():
@@ -32,7 +32,7 @@ def summary():
             early_stopping=True
         )
         summary = tokenizer.decode(summary_ids[0], skip_special_tokens=True)
-        with open('C:/Users/aleks/OneDrive - PROFITIA Management Consultants Mazurowski, Turek spółka jawna/Pulpit/KRAI/Steganography-knowledge-graph/datasummary.txt','w') as f:
+        with open('KRAI/Steganography-knowledge-graph/datasummary.txt','w') as f:
             f.write(summary)
 
         print("Summary:", summary)
