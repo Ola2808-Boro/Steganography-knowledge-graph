@@ -1,0 +1,94 @@
+article_id,steganalysis
+P_0,DR 100%
+P_1,CMD-C-SUNIWARD
+P_1,CMD-C-HILL
+P_1,ACMP-SUNIWARD
+P_1,ACMP-HILL
+P_1,GINA-SUNIWARD
+P_1,GINA-HILL
+P_1,CIS-GAN
+P_1,Proposed
+P_1,SCRM
+P_1,CovNet
+P_1,SRNet
+P_1,WISERNet
+P_1,UCNet
+P_2,XuNet
+P_2,SRNet
+P_2,SiaStegNet
+P_3,Zhunet
+P_3,Yenet
+P_3,Srnet
+P_3,Cross
+P_4,Transformer-based adversarial network framework
+P_4,Detection rate 97.8%
+P_5,JC IFRGB
+P_5,HiNet
+P_5,ISN
+P_5,MSM-DIH
+P_5,ZhuNet
+P_6,UT-GAN
+P_6,NN-DCTR
+P_6,J-UNIWARD
+P_6,UERWARD
+P_6,DCTR
+P_7,XuNet
+P_7,YeNet
+P_7,SRNet
+P_7,SiaStegNet
+P_7,StegNet
+P_7,MISNet
+P_7,Cross
+P_8,YeNet
+P_8,SiaStegNet
+P_8,XuNet
+P_8,PCI
+P_8,AHOS
+P_10,PSNR
+P_10,SSIM
+P_10,LPIPS
+P_10,FID
+P_10,RA
+P_10,S
+P_11,StegExpose
+P_11,YeNet
+P_11,HSDetect-Net
+P_12,SRM
+P_12,XuNet
+P_12,detection error rate 0.28
+P_13,UT-GAN
+P_13,SPAR-RL
+P_13,Steg-GMAN
+P_13,Ye-Net
+P_13,UMRA-GAN
+P_13,S-UNIWARD
+P_13,HILL
+P_13,SR-Net
+P_14,ASDL-GAN
+P_14,UT-GAN
+P_14,GMAN
+P_14,SPAR-RL
+P_14,HILL
+P_14,Yedroudj-Net
+P_14,SRNet
+P_14,CovNet
+P_15,S-UNIWARD
+P_15,UT-6HPF-GAN
+P_15,SWE
+P_15,Ours
+P_15,SRM
+P_15,XuNet
+P_16,StegExpose
+P_16,PSNR
+P_16,SSIM
+P_17,StegExpose
+P_17,TPR 0.81
+P_17,FPR 0.19
+P_18,Key sensitivity
+P_18,Key space
+P_19,SRNet
+P_19,HiDDeN
+P_19,Weng et al.
+P_20,StyleGAN2
+P_21,Wide ResNet (FGM)
+P_21,Wide ResNet (PGD)

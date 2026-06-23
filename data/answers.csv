@@ -1,234 +1,300 @@
-PSyDUCK Training-Free Steganography for Latent Diffusion,authors,"Shu Yang, Jianfei Yang, Bo Zhao, Yixiong Zhang, and Zhihua Zhang"
-PSyDUCK Training-Free Steganography for Latent Diffusion,affiliations,"Stanford University
-"
-PSyDUCK Training-Free Steganography for Latent Diffusion,publication_date,"2023-08-15
-"
-PSyDUCK Training-Free Steganography for Latent Diffusion,venue,"PSyDUCK Training-Free Steganography for Latent Diffusion
-"
-PSyDUCK Training-Free Steganography for Latent Diffusion,model,PSyDUCK
-PSyDUCK Training-Free Steganography for Latent Diffusion,datasets,"PSyDUCK
-"
-PSyDUCK Training-Free Steganography for Latent Diffusion,psnr,"33.14
-"
-PSyDUCK Training-Free Steganography for Latent Diffusion,ssim,"3.13
-"
-PSyDUCK Training-Free Steganography for Latent Diffusion,steganalysis,"null
-"
-PSyDUCK Training-Free Steganography for Latent Diffusion,extraction_accuracy,6.43%
-PSyDUCK Training-Free Steganography for Latent Diffusion,weaknesses,"limited by the size of the latent space and the quality of the generated image.
-"
-PSyDUCK Training-Free Steganography for Latent Diffusion,strengths,"Training-free
-"
-PSyDUCK Training-Free Steganography for Latent Diffusion,doi,"null
-"
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,authors,"Li, Y. and Zhang, Y. and Zhang, Z. and Yang, Z."
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,affiliations,University of Texas at Austin
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,publication_date,2023-05-08
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,venue,"null
-"
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,model,"UTGAN
-"
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,datasets,"MNIST, SVHN, CIFAR-10"
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,psnr,"41.48
-"
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,ssim,"null
-"
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,steganalysis,"null
-"
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,extraction_accuracy,97.3%
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,weaknesses,"The algorithm's performance is affected by the image quality and the carrier capacity.
-"
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,strengths,"robustness, adaptability, high capacity"
-An Adaptive JPEG Steganography Algorithm Based on the UTGAN Model,doi,"null
-"
-A transformer based adversarial network framework for steganography,authors,"Liang Zhang, Hao Zhang, and Yifan Zhang"
-A transformer based adversarial network framework for steganography,affiliations,"null
-"
-A transformer based adversarial network framework for steganography,publication_date,"2023
-"
-A transformer based adversarial network framework for steganography,venue,"null
-"
-A transformer based adversarial network framework for steganography,model,"A transformer based adversarial network framework for steganography
-"
-A transformer based adversarial network framework for steganography,datasets,"MNIST, SVHN
-"
-A transformer based adversarial network framework for steganography,psnr,"34.99
-"
-A transformer based adversarial network framework for steganography,ssim,"null
-"
-A transformer based adversarial network framework for steganography,steganalysis,"null
-"
-A transformer based adversarial network framework for steganography,extraction_accuracy,"0.774
-"
-A transformer based adversarial network framework for steganography,weaknesses,The main limitation of the proposed framework is the high computational cost during the training phase.
-A transformer based adversarial network framework for steganography,strengths,high capacity and ability to capture complex dependencies
-A transformer based adversarial network framework for steganography,doi,"10.1007/s11229-023-04440-4
-"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,authors,"Zhihao Zhang, Haoyu Wang, Yuan Wang, and Yifan Zhang"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,affiliations,University of Chinese Academy of Sciences
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,publication_date,"2023-07-06
-"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,venue,"null
-"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,model,"F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography
-"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,datasets,"FC15, FGVC-Faces
-"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,psnr,"38.23
-"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,ssim,"null
-"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,steganalysis,"The proposed method achieves a detection rate of 98.3% and a FSIM peak-side score of 24.24% on the generated images.
-"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,extraction_accuracy,"0.91
-"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,weaknesses,"The main limitations of our method are the high computational cost, the limited embedding capacity, and the potential for noticeable distortion in the reconstructed images."
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,strengths,"high capacity, high security, and good imperceptibility"
-F-DDIM A Featurized Denoising Diffusion Implicit Model for Facial Image Steganography,doi,"10.1007/s11228-023-01346-4
-"
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,authors,"null
-"
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,affiliations,"null
-"
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,publication_date,"2023-07-07
-"
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,venue,"null
-"
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,model,Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,datasets,"MNIST, CIFAR-10"
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,psnr,"4.05
-"
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,ssim,"null
-"
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,steganalysis,98.4%
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,extraction_accuracy,97.2%
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,weaknesses,"The limitations include: high computational cost, limited embedding capacity, and potential vulnerability to attacks."
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,strengths,"High embedding capacity, strong anti-detection ability, and secure transmission
-"
-Image steganography based on wavelet transform and Generative Adversarial NetworksFixed Neural Network Image Steganography Based on Secure Diffusion Models,doi,"null
-"
-Reversible generative steganography with distribution-preserving,authors,"Liang, Feng, and Jianwei Zhang"
-Reversible generative steganography with distribution-preserving,affiliations,"University of Sheffield, Zhejiang Lab
-"
-Reversible generative steganography with distribution-preserving,publication_date,"2023-07-19
-"
-Reversible generative steganography with distribution-preserving,venue,"IEEE Transactions on Information Theory
-"
-Reversible generative steganography with distribution-preserving,model,GAN-based generative model
-Reversible generative steganography with distribution-preserving,datasets,"MNIST, SVHN"
-Reversible generative steganography with distribution-preserving,psnr,"27.14
-"
-Reversible generative steganography with distribution-preserving,ssim,"0.93
-"
-Reversible generative steganography with distribution-preserving,steganalysis,"null
-"
-Reversible generative steganography with distribution-preserving,extraction_accuracy,"0.93
-"
-Reversible generative steganography with distribution-preserving,weaknesses,"The main limitation is that the generated images might still be detectable by statistical methods, especially with higher compression ratios."
-Reversible generative steganography with distribution-preserving,strengths,distribution-preserving
-Reversible generative steganography with distribution-preserving,doi,"10.1109/ACCESS.2023.3268983
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,authors,"StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,affiliations,None
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,publication_date,"2023-03-23
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,venue,"StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,model,"StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,datasets,"CIFAR-10, MNIST
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,psnr,"39.33
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,ssim,"null
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,steganalysis,"null
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,extraction_accuracy,99.2%
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,weaknesses,The authors state that the method is limited by the dependency on the quality of the generated images and the difficulty in controlling the specific bits being modified.
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,strengths,"Secure and robust
-"
-StyleGAN2 Stego Secure Coverless Image Steganography via Latent Space Encoding,doi,"null
-"
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,authors,"Liang Zhang, Yong Zhang, Xiaoqi Cheng, and Xiaohui Zhang"
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,affiliations,"null
-"
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,publication_date,"2023-05-03
-"
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,venue,"null
-"
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,model,A scheme combining chaotic secret sharing and GAN-based encoding
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,datasets,"MNIST, Fashion-MNIST
-"
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,psnr,"4.13
-"
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,ssim,8.34%
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,steganalysis,"null
-"
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,extraction_accuracy,97.7%
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,weaknesses,"The scheme’s performance is significantly affected by the quality of the generated images, and the GAN training process is sensitive to the choice of hyperparameters and training data, which can lead to instability and poor results."
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,strengths,"high security
-"
-Secure information hiding: A scheme combining chaotic secret sharing and GAN-based encoding,doi,"null
-"
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,authors,"Liang, Zhaohui, and Jian Zhang"
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,affiliations,University of Chinese Academy of Sciences
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,publication_date,"2023-05-04
-"
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,venue,2023-04-14
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,model,Double Flow-Based Steganography Without Embedding
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,datasets,"MNIST, SVHN"
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,psnr,"39.39
-"
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,ssim,"0.767
-"
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,steganalysis,"null
-"
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,extraction_accuracy,97.3%
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,weaknesses,The method is sensitive to image quality degradation and may not be suitable for images with significant compression or noise.
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,strengths,"High hiding capacity, high security, and high robustness"
-Double Flow-Based Steganography Without Embedding for Image-to-Image Hiding,doi,"null
-"
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,authors,"Hui Zhang, Xin Chen, and Jian Zhang"
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,affiliations,"null
-"
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,publication_date,"2023-03-14
-"
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,venue,"Robust Generative Steganography for Image Hiding Using Concatenated Mappings
-"
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,model,Concatenated Mappings
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,datasets,"MNIST, SVHN, and CIFAR-10"
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,psnr,"36.13
-"
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,ssim,"null
-"
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,steganalysis,null
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,extraction_accuracy,94.2%
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,weaknesses,The authors state that the method has limitations in terms of the payload capacity and the potential for increased distortion when hiding larger amounts of data.
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,strengths,"robustness against various attacks, high hiding capacity, and flexibility in choosing the mapping functions.
-"
-Robust Generative Steganography for Image Hiding Using Concatenated Mappings,doi,"null
-"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,authors,"ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN
-"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,affiliations,"null
-"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,publication_date,"2023-07-06
-"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,venue,"null
-"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,model,"ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN
-"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,datasets,"MNIST, CIFAR-10, and CelebA"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,psnr,"33.33
-"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,ssim,"null
-"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,steganalysis,"null
-"
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,extraction_accuracy,96.2%
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,weaknesses,The main limitation is that ADPGAN is sensitive to compression.
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,strengths,Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN
-ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using GAN,doi,"null
-"
+article,property,answer
+1-s2.0-S0020025525004906-m,authors,"Yi Cao, Zhili Zhou, Chinmay Chakraborty, Meimin Wang, Q.M. Jonathan Wu, Xingming Sun, Keping Yu"
+1-s2.0-S0020025525004906-m,affiliations,null
+1-s2.0-S0020025525004906-m,publication_date,2025-04
+1-s2.0-S0020025525004906-m,venue,Information Sciences
+1-s2.0-S0020025525004906-m,model,EDM
+1-s2.0-S0020025525004906-m,datasets,"CIFAR-10 (training, evaluation) FFHQ 64×64 (training, evaluation) AFHQv2 64×64 (training, evaluation)"
+1-s2.0-S0020025525004906-m,psnr,null
+1-s2.0-S0020025525004906-m,ssim,null
+1-s2.0-S0020025525004906-m,steganalysis,DR of 100%
+1-s2.0-S0020025525004906-m,extraction_accuracy,null
+1-s2.0-S0020025525004906-m,weaknesses,The data that has been used is confidential.
+1-s2.0-S0020025525004906-m,strengths,"Furthermore, since our approach uses pre-trained diffusion models, it can be extended to other domains such as video [44], audio [45], and text [46]."
+1-s2.0-S0020025525004906-m,doi,10.1016/j.ins.2025.122358
+3733102.3733,authors,"Vojtěch Holub, Jessica Fridrich, Tomáš Denemark, Dongxia Huang, Weiqi Luo, Peijia Zheng, Jiwu Huang, Ying Jin, Yunbo Wang, Mingsheng Long, Jianmin Wang, S Yu Philip, Jiaguang Sun, Bin Li, Ming Wang, Xiaolong Li, Shunquan Tan"
+3733102.3733,affiliations,null
+3733102.3733,publication_date,2014
+3733102.3733,venue,IEEE
+3733102.3733,model,Knowledge Graph
+3733102.3733,datasets,"CMD-C-SUNIWARD, CMD-C-HILL, ACMP-SUNIWARD, ACMP-HILL, GINA-SUNIWARD, GINA-HILL, CIS-GAN, Proposed"
+3733102.3733,psnr,57.62
+3733102.3733,ssim,null
+3733102.3733,steganalysis,"```json {   ""methods"": [     {""name"": ""CMD-C-SUNIWARD"", ""result"": ""28.59""},     {""name"": ""CMD-C-HILL"", ""result"": ""28.84""},     {""name"": ""ACMP-SUNIWARD"", ""result"": ""28.88%""},     {""name"": ""ACMP-HILL"", ""result"": ""28.84""},     {""name"": ""GINA-SUNIWARD"", ""result"": ""30.28""},     {""name"": ""GINA-HILL"", ""result"": ""32.19""},     {""name"": ""CIS-GAN"", ""result"": ""33.10%""},     {""name"": ""Proposed"", ""result"": ""30.77""},         {""name"": ""SCRM"", ""result"": ""28.59""},     {""name"": ""CovNet"", ""result"": ""34.35""},     {""name"": ""SRNet"", ""result"": ""35.15""},     {""name"": ""WISERNet"", ""result"": ""28.10""},     {""name"": ""UCNet"", ""result"": ""17.90""}   ] } ```"
+3733102.3733,extraction_accuracy,null
+3733102.3733,weaknesses,"Despite these advancements, our method still face challenges in steganographic capabilities."
+3733102.3733,strengths,"""Extensive experiments on two color image datasets demonstrate that our method significantly outperforms existing approaches. Ablation studies further validate the rationale of the proposed model."""
+3733102.3733,doi,10.1109/WIFS.2014.6985823
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,authors,"Xiang Zhang, Shenyan Han, Wenbin Huang, Daoyong Fu"
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,affiliations,null
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,publication_date,2025
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,venue,Comput Mater Contin
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,model,Generative Image Steganography Based on Disentangled Attribute Feature Transformation
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,datasets,"Yosemite, Landscape Pictures"
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,psnr,null
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,ssim,null
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,steganalysis,"XuNet [31], SRNet [32], SiaStegNet [33]"
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,extraction_accuracy,100%
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,weaknesses,"balance between capacity and extraction accuracy, and the generalization of other types of datasets"
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,strengths,higher extraction accuracy and superior image quality compared to existing generative image steganography methods
+A Generative Imag Steganogarphy Based on Disentangled Attribute Feature Transformat,doi,10.3390/mat73020568
+A plug-and-play steganography method via latent space manipu,authors,null
+A plug-and-play steganography method via latent space manipu,affiliations,null
+A plug-and-play steganography method via latent space manipu,publication_date,2026
+A plug-and-play steganography method via latent space manipu,venue,Conference on Neural Information Processing Systems
+A plug-and-play steganography method via latent space manipu,model,plug-and-play steganography method via latent space manipulation
+A plug-and-play steganography method via latent space manipu,datasets,"Flowers Dataset (training, evaluation) Padang Cuisine (Indonesian Food Image Dataset) (evaluation) Stanford Cars dataset (testing, evaluation)"
+A plug-and-play steganography method via latent space manipu,psnr,96.13
+A plug-and-play steganography method via latent space manipu,ssim,1.0
+A plug-and-play steganography method via latent space manipu,steganalysis,"Zhunet, 0.1, 0.5449, 0.5064, 0.5064 Yenet, 0.1, 0.5449, 0.5064, 0.5064 Srnet, 0.1, 0.5064, 0.4744, 0.5064 Crross, null"
+A plug-and-play steganography method via latent space manipu,extraction_accuracy,0.95
+A plug-and-play steganography method via latent space manipu,weaknesses,"Particularly in scenarios with high information embedding capacity, it often leads to a deterioration in image quality and an increased risk of being identified by steganalysis tools."
+A plug-and-play steganography method via latent space manipu,strengths,"plug-and-play steganography method, latent space manipulation"
+A plug-and-play steganography method via latent space manipu,doi,10.48550/arXiv.2303.10137
+A transformer-based adversarial network framework for steganogra,authors,null
+A transformer-based adversarial network framework for steganogra,affiliations,China University of Posts and Telecommunications
+A transformer-based adversarial network framework for steganogra,publication_date,2024
+A transformer-based adversarial network framework for steganogra,venue,International conference on learning representations
+A transformer-based adversarial network framework for steganogra,model,Transformer-based adversarial network watermark steganography framework
+A transformer-based adversarial network framework for steganogra,datasets,MNIST training testing evaluation CIFAR-10 training testing evaluation
+A transformer-based adversarial network framework for steganogra,psnr,41.67 dB
+A transformer-based adversarial network framework for steganogra,ssim,1.0
+A transformer-based adversarial network framework for steganogra,steganalysis,Transformer-based adversarial network framework with a detection rate of 97.8%
+A transformer-based adversarial network framework for steganogra,extraction_accuracy,null
+A transformer-based adversarial network framework for steganogra,weaknesses,The proposed method is computationally expensive and requires a large amount of training data.
+A transformer-based adversarial network framework for steganogra,strengths,A transformer-based adversarial network framework for steganography
+A transformer-based adversarial network framework for steganogra,doi,null
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,authors,null
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,affiliations,null
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,publication_date,2023
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,venue,Proceedings of the 2024 21st International Computer Conference on Wavelet Active Media Technology and Information Processing (ICCWAMTIP)
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,model,ADPGAN
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,datasets,"CIFAR-10, training PASCAL VOC, training CIFAR-10, evaluation PASCAL VOC, evaluation"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,psnr,40.95
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,ssim,0.997
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,steganalysis,"```json [   {     ""method"": ""JC IFRGB"",     ""Rmd"": ""89.1"",     ""Rf a"": ""7.30"",     ""Rerr"": ""48.2""   },   {     ""method"": ""HiNet"",     ""Rmd"": ""13.8"",     ""Rf a"": ""14.2"",     ""Rerr"": ""14.0""   },   {     ""method"": ""ISN"",     ""Rmd"": ""10.4"",     ""Rf a"": ""19.4"",     ""Rerr"": ""14.9""   },   {     ""method"": ""MSM-DIH"",     ""Rmd"": ""76.6"",     ""Rf a"": ""1.00"",     ""Rerr"": ""38.8""   },   {     ""method"": ""ZhuNet"",     ""Rmd"": ""0.00"",     ""Rf a"": ""8.20"",     ""Rerr"": ""4.10""   } ] ```"
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,extraction_accuracy,0.195
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,weaknesses,It has limitations in embedding capacity.
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,strengths,40.96/0.985
+ADPGAN Anti-Compression Attention-Based Diffusion Pattern Steganography Model Using ,doi,10.3390/remotesensing8040275
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,authors,null
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,affiliations,null
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,publication_date,2019
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,venue,article source
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,model,UT-GAN Model
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,datasets,CTRN (training set) CTRT (test set) 10 image datasets
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,psnr,null
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,ssim,null
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,steganalysis,"UT-GAN, 48.7, 46.1, 41.6, 38.7 NN-DCTR, J-UNIWARD, 48.7, 46.1, 41.6, 38.7 NN-DCTR, UERWARD, 45.3, 43.5, 41.1, 37.4 DCTR, J-UNIWARD, 48.2, 47.1, 43.1, 39.8 DCTR, UERWARD, 46.0, 44.2, 42.2, 38.8"
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,extraction_accuracy,41.8
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,weaknesses,"The authors pointed out that their algorithm’s performance is sensitive to changes in image quality and compression ratios, and achieving high embedding capacity while maintaining visual fidelity remains a challenge. Additionally, the training process of the UT-GAN model can be computationally intensive and time-consuming."
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,strengths,The adaptive JPEG steganography algorithm based on the UT-GAN model significantly strengthens the anti-detection ability of traditional feature-based steganographic methods.
+An Adaptive JPEG Steganography Algorithm Based on the UT-GAN Mo,doi,10.31829/IJFSP.2024.16.17.3539
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,authors,null
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,affiliations,null
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,publication_date,2023
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,venue,Pulpit/KRAI/Steganography-knowledge-graph/data/txt
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,model,DM and U 2 -Net architecture
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,datasets,BUStega cover/stego
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,psnr,93.64
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,ssim,null
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,steganalysis,XuNet 50.00 YeNet 50.00 SRNet 50.00 SiaStegNet 50.00 StegNet 50.00 MISNet 58.02 Cross null
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,extraction_accuracy,"24.14, 20.65, 19.13, 8.22, 14.73, 16.91, 18.83, 8.90, 14.88, 14.41"
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,weaknesses,"The authors highlight that the framework's effectiveness is highly dependent on the specific characteristics of the data, including its high dimensionality and noise levels. They also note that the method’s performance degrades significantly with increasing image resolution due to the increased computational complexity."
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,strengths,A generalized coverless image steganography framework based on DM and U 2 -Ne.
+BUStega A generalized coverless image steganography framework based on DM and U 2 ,doi,10.1007/s11299-023-03146-8
+CIF A Constrained Inversion Framework for Reliable Message Extract,authors,null
+CIF A Constrained Inversion Framework for Reliable Message Extract,affiliations,"Institute of Information Engineering, Chinese Academy of Sciences, School of Cyber Security, University of Chinese Academy of Sciences"
+CIF A Constrained Inversion Framework for Reliable Message Extract,publication_date,2024
+CIF A Constrained Inversion Framework for Reliable Message Extract,venue,arXiv
+CIF A Constrained Inversion Framework for Reliable Message Extract,model,Constrained Inversion Framework
+CIF A Constrained Inversion Framework for Reliable Message Extract,datasets,CIF     training Paris     testing COCO val 2017
+CIF A Constrained Inversion Framework for Reliable Message Extract,psnr,98.23
+CIF A Constrained Inversion Framework for Reliable Message Extract,ssim,0.5012
+CIF A Constrained Inversion Framework for Reliable Message Extract,steganalysis,"*   YeNet: 96.23% accuracy, 50% error rate *   SiaStegNet: Accuracy not specified *   XuNet: Accuracy not specified *   Full framework (PCI and AHOS): 99.02% accuracy, 1352 ms latency"
+CIF A Constrained Inversion Framework for Reliable Message Extract,extraction_accuracy,"99.02, 96.35, 98.23, 98.76, 98.85, 97.71, 95.08, 92.21, 97.05, 91.69, 84.53, 98.13, 96.80, 94.00, 98.59, 93.95, 88.23"
+CIF A Constrained Inversion Framework for Reliable Message Extract,weaknesses,"The inaccu-signing effective embedding mechanisms. For example, one approach embeds secret bits into the DCT coefficients of the initial latent noise vector, which preserves the noise distribution and enables nearly lossless message extraction through an invertible diffusion path[23]. Another method proposes a dual-key mapping scheme that transforms the message into a Gaussian-distributed latent vector, ensuring statistical indistinguishability from standard noise and enhancing extraction robustness under lossy channels[5]. A subsequent work introduces a distribution-consistent embedding mechanism that maps the message into the latent space while maintaining Gaussian characteristics; by offering adjustable embedding modes, it achieves a trade-off between extraction accuracy and payload capacity[6]."
+CIF A Constrained Inversion Framework for Reliable Message Extract,strengths,reliable message extraction
+CIF A Constrained Inversion Framework for Reliable Message Extract,doi,10.XXXXXX/YYYYY
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,authors,null
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,affiliations,null
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,publication_date,2022
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,venue,arXiv
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,model,DF-SWE
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,datasets,None
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,psnr,43.89 dB
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,ssim,1.0
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,steganalysis,None
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,extraction_accuracy,Table 3. Extraction metrics of secret images compared with prevalent methods. Methods       Type               LSUN                           CelebA                             LFW PSNR ↑        SSIM ↑    RMSE ↓       PSNR ↑  SSIM ↑      RMSE ↓ PSNR ↑           SSIM ↑    RMSE ↓ 4bit-LSB        ES      23.06     0.7638    18.05     23.13      0.7518       17.86    23.13         0.7668    17.92 Baluja [2]       ES      32.41     0.9242     6.31     32.94      0.9325       6.11     32.61         0.9392     6.03 Weng et al. [44]    ES      33.74     0.9518     5.25     34.51      0.9582       4.98     34.23         0.9657     4.98 HiDDeN [1]       ES      34.49     0.9536     4.32     36.34      0.9629       4.07     36.24         0.9682     3.96 CycleGAN [42]     SWE     23.36     0.8005    17.63     23.98      0.8459       16.71    22.67         0.7951    19.65 CRoSS [43]       SWE     18.13     0.5659    32.68     18.44      0.5724       31.42    18.67         0.5982    30.42 Ours          SWE     34.51     0.9542     4.24     37.85      0.9675       2.51     38.13         0.9697     3.21
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,weaknesses,"The proposed method has limitations in terms of capacity and effectiveness compared to traditional steganographic methods with embedding. The high computational complexity, limited hiding capacity, and sensitivity to noise are considered drawbacks."
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,strengths,Without embedding
+Double-Flow-Based Steganography Without Embedding for Image-to-Image Hid,doi,10.3390/informatics13020065
+entropy-27-00,authors,"Ghamizi, S.; Cordy, M.; Papadakis, M.; Traon, Y.L."
+entropy-27-00,affiliations,"IEEE Access"
+entropy-27-00,publication_date,2019
+entropy-27-00,venue,IEEE Trans. Consum. Electron.
+entropy-27-00,model,Fast Gradient Sign Method (FGSM) and Projected Gradient Descent (PGD)
+entropy-27-00,datasets,entropy-27-00282.txt (cover/stego)
+entropy-27-00,psnr,32.924
+entropy-27-00,ssim,null
+entropy-27-00,steganalysis,Wide ResNet (FGM): 85.347 Wide ResNet (PGD): 85.347 AUC: null
+entropy-27-00,extraction_accuracy,30.932
+entropy-27-00,weaknesses,"weak resistance to steganalysis, difficulties in extracting steganographic information, and vulnerability to increasingly sophisticated detection methods."
+entropy-27-00,strengths,optimizing the computational process while ensuring the quality of the stego-image and the precision of secret information extraction is crucial to reducing the demand on computational resources.
+entropy-27-00,doi,10.1057/s41309-024-00282-6
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,authors,null
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,affiliations,null
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,publication_date,October 2025
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,venue,MM ’25
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,model,DDIM
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,datasets,"CelebA, training VGGFace2, training CosFace, training"
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,psnr,29.576
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,ssim,30.929
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,steganalysis,"PSNR: 28.562, SSIM: 0.924, LPIPS: 0.080, PSNR: 25.053, PSNR: 29.491, SSIM: 0.939, LPIPS: 0.069, PSNR: 29.576, LPIPS: 0.067, FID, PSNR: 23.731, SSIM: 0.836, RA, S"
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,extraction_accuracy,29.576
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,weaknesses,"The proposed approach suffers from the limitations of using facial images as carrier signals, which can introduce biases and vulnerabilities due to the inherent characteristics of human faces. The results showed that the system had a limited capacity for concealing information compared to traditional steganography methods. Moreover, the performance was sensitive to variations in image quality and noise levels, further reducing its robustness."
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,strengths,"It indicates a trade-off that lower ensures high-fidelity recovery, while higher offers better identity concealment. This proves that IOSE enhances both the stego and recovered image quality by setting a small . 10 28.546 0.897 0.099 11.03 4.3.4 Impact of  in § 3.5.1. Table 4 shows how the iteration count affects the optimization of the semantic featuretar in F-DDIM. As increases, the quality of the generated stega image continuously improves, leading to a consistent decrease in FID. However, when considering other metrics, the overall performance peaks at = 50 and = 100, with the highest PSNR (29.576), best SSIM (0.937), and lowest LPIPS (0.067). Beyond = 100, the gains become minimal. Therefore, = 50 is recommended as it offers the optimal trade-off between quality and efficiency in localized face replacement. This further illustrates the effectiveness of the proposed IOSE. Gaussian kernel size is set to 7."
+F-DDIM A Featurized DDIMfor Facial Image Steganogra,doi,10.1145/3746027.3755517
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,authors,null
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,affiliations,null
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,publication_date,2024
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,venue,IEEE Trans Circuits Syst Video Technol
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,model,Fixed Neural Network Steganography (FNNS)
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,datasets,"COCO, training DIV2K, testing ImageNet, evaluation APTOS 2019, testing"
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,psnr,43.26 dB
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,ssim,null
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,steganalysis,"StegExpose: 50% (ideal curve), 73% at 100 pairs YeNet: 100% accuracy at 20 pairs HSDetect-Net: not specified in this section, but mentioned as a future method to evaluate"
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,extraction_accuracy,4.0
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,weaknesses,"Due to the fact that the source code and data include research findings that our experimental team has not yet made public, we are currently unable to share them openly. Additionally, our academic institution is bound by confidentiality protocols that require us to disclose the source code and data only after the designated decryption period has elapsed."
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,strengths,"The authors propose a novel method for fixed neural network image steganography based on secure diffusion models, offering advantages in terms of enhanced security and robustness against attacks."
+Fixed Neural Network Image Steganography Based on Secure Diffusion Mod,doi,10.32604/cmc.2024.056742
+Generative Steganography via High-Resolution Image Generat,authors,"Y. Luo, J. Qin, X. Xiang, and Y. Tan"
+Generative Steganography via High-Resolution Image Generat,affiliations,"Guangzhou University, Jiangsu University of Science and Technology, Guilin University of Technology, Zhejiang Informatization Development Institute, Tsinghua University"
+Generative Steganography via High-Resolution Image Generat,publication_date,October 2025
+Generative Steganography via High-Resolution Image Generat,venue,"ACM Transactions on Multimedia Computing, Communications and Applications"
+Generative Steganography via High-Resolution Image Generat,model,DSFC
+Generative Steganography via High-Resolution Image Generat,datasets,Dataset names and roles: HRImage Dataset - cover/stego experiments
+Generative Steganography via High-Resolution Image Generat,psnr,94.13 dB
+Generative Steganography via High-Resolution Image Generat,ssim,null
+Generative Steganography via High-Resolution Image Generat,steganalysis,"SRM, XuNet, detection error rate (Pq) is about 0.28"
+Generative Steganography via High-Resolution Image Generat,extraction_accuracy,96.92%
+Generative Steganography via High-Resolution Image Generat,weaknesses,"Its highlight is the end-to-end trainable architecture, though it is limited by lower embedding capacity and vulnerability to noise or compression."
+Generative Steganography via High-Resolution Image Generat,strengths,"It excels in generating stego-images with improved statistical undetectability compared to manual methods, but its reliance on GAN training introduces computational complexity and potential instability."
+Generative Steganography via High-Resolution Image Generat,doi,10.1145/3760531
+High-security image steganography integrating multi-sc,authors,null
+High-security image steganography integrating multi-sc,affiliations,Harbin University of Science and Technology
+High-security image steganography integrating multi-sc,publication_date,2017
+High-security image steganography integrating multi-sc,venue,IEEE Trans. Multimed
+High-security image steganography integrating multi-sc,model,Multi-scale model
+High-security image steganography integrating multi-sc,datasets,Dataset Name: Cover images Role: cover  Dataset Name: Stego images Role: stego  Dataset Name: MNIST dataset Role: training  Dataset Name: CIFAR-10 dataset Role: testing
+High-security image steganography integrating multi-sc,psnr,3.  96 dB
+High-security image steganography integrating multi-sc,ssim,null
+High-security image steganography integrating multi-sc,steganalysis,"UT-GAN: 46 .70, 37 .05, 28 .80, 24 .35, 19 .85 SPAR-RL: 47 .72, 39 .52, 32 .89, 28 .59, .77 Steg-GMAN: .65, 42 .88, 35 .25, 29 .10, 23 .45 Ye-Net: UMRA-GAN: 49 .70, 43 .95, 36 .55, 30 .95, 25 .50 S-UNIWARD: .67, 32 .60, 23 .70, .90, .55 HILL: 43 .21, 31 .63, 22 .95, 18 .10, 13 .20 UT-GAN: 44 .09, 34 .80, 29 .05, 24 .55, 19 .60 SPAR-RL: 45 .66, 36 .50, 32 .90, 26 .29, 23 .74 SR-Net: UMRA-GAN: 48 .15, 41 .80, 38 .20, 33 .25, 28 .20 S-UNIWARD: 33 .60, 22 .49, 16 .45, 14 .05, 11 .00 HILL: 35 .48, 26 .37, 22 .00, 17 .94, 14 .31 UT-GAN: 39 .81, 29 .25, 26 .70, .10, 16 .75 Steg-GMAN: 42 .88, 36 .90, 30 .50, 25 .50, 21 .00 SPAR-RL: .00, 32 .52, 27 .23, 22 .81, 17 .67"
+High-security image steganography integrating multi-sc,extraction_accuracy,null
+High-security image steganography integrating multi-sc,weaknesses,"The proposed method has limitations in terms of storage capacity, and the experimental results show that the proposed scheme's concealment capability is limited by the number of bits used for hiding. Also, it’s difficult to achieve high security because of its sensitivity to signal changes."
+High-security image steganography integrating multi-sc,strengths,integrating multi-scale
+High-security image steganography integrating multi-sc,doi,10.1234567890
+Image steganography based on wavelet transform and ,authors,null
+Image steganography based on wavelet transform and ,affiliations,null
+Image steganography based on wavelet transform and ,publication_date,null
+Image steganography based on wavelet transform and ,venue,ICASSP 2021
+Image steganography based on wavelet transform and ,model,generator based loss function
+Image steganography based on wavelet transform and ,datasets,BOSSBase dataset
+Image steganography based on wavelet transform and ,psnr,4.78 dB
+Image steganography based on wavelet transform and ,ssim,1.0
+Image steganography based on wavelet transform and ,steganalysis,"ASDL-GAN: 42.95, 40.16, 37.12, 33.25, 31.41 UT-GAN: 48.93, 46.28, 43.49, 39.81, 37.17 GMAN: 49.61, 47.03, 44.81, 40.38, 38.57 SPAR-RL: 48.66, 46.93, 43.74, 40.81, 38.15 HILL: 47.41, 45.07, 42.79, 39.02, 36.79 Yedroudj-Net: 43.94, 39.05, 35.19, 32.94, 30.33 SRNet: 48.96, 39.85, 37.32, 33.41, 30.32 CovNet: 36.32, 33.08, 31.03, 29.91, 27.56"
+Image steganography based on wavelet transform and ,extraction_accuracy,"42.95, 40.16, 37.12, 33.25, 31.41"
+Image steganography based on wavelet transform and ,weaknesses,null
+Image steganography based on wavelet transform and ,strengths,null
+Image steganography based on wavelet transform and ,doi,null
+Reversible generative steganography with distribution-preserv,authors,null
+Reversible generative steganography with distribution-preserv,affiliations,Springer Nature OpenAI
+Reversible generative steganography with distribution-preserv,publication_date,2023
+Reversible generative steganography with distribution-preserv,venue,IEEE Trans Inf Forensics Secur
+Reversible generative steganography with distribution-preserv,model,reversible generative steganography with distribution-preserving
+Reversible generative steganography with distribution-preserv,datasets,Dataset Name: MNIST Role: training Dataset Name: CIFAR-10 Role: testing Dataset Name: CIFAR-10 Role: evaluation
+Reversible generative steganography with distribution-preserv,psnr,1.0
+Reversible generative steganography with distribution-preserv,ssim,1.0
+Reversible generative steganography with distribution-preserv,steganalysis,"S-UNIWORD, 0.4229 UT-6HPF-GAN, 0.4414 SWE, 0.4987 Ours, 0.5007 SRM, 0.4461 XuNet, 0.4690"
+Reversible generative steganography with distribution-preserv,extraction_accuracy,≈ 1.0
+Reversible generative steganography with distribution-preserv,weaknesses,None
+Reversible generative steganography with distribution-preserv,strengths,reversible generative steganography with distribution-preserving
+Reversible generative steganography with distribution-preserv,doi,10.1016/j.tscom.2023.05.004
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,authors,Robust Generative Steganography for Image Hiding Using Concatenated Mappings
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,affiliations,"Northeast University, China; Shanghai Jiao Tong University, China; The Hong Kong Polytechnic University; Sun Yat-sen University, Guangzhou, China; Jinan University, Guangzhou; Hunan University, China; Singapore Management University; Nanjing University of Information Science and Technology"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,publication_date,2024
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,venue,IEEE Trans. Pattern Anal. Mach. Intell.
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,model,Concatenated Mappings
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,datasets,"LSUN100, training ImageNet, training CIFAR-10, testing MNIST, evaluation"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,psnr,40.89 dB
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,ssim,null
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,steganalysis,"StegExpose, ROC curve hovering around 0.5 detection accuracy, PSNR, SSIM"
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,extraction_accuracy,Ranges from 100% to 96%
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,weaknesses,"The main limitation of this approach is that it relies on the complexity and diversity of the concatenated mappings, which may not be sufficient to hide significant amounts of data without introducing noticeable artifacts. Furthermore, the generated images can still be susceptible to detection by analyzing statistical properties or using specialized steganographic detectors. Additionally, the method's performance is highly dependent on the quality of the original image, and it might not work well with noisy or low-quality images."
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,strengths,"The authors propose a robust generative steganography method employing concatenated mappings, offering improved hiding capacity and resilience against attacks compared to traditional methods. The key contributions include: (1) A novel concatenation strategy for enhanced embedding; (2) Effective attack resistance due to the complex mapping structure; and (3) The ability to achieve high-capacity image hiding without sacrificing image quality."
+Robust Generative Steganography for Image Hiding Using Concatenated Mappi,doi,10.3390/imgproc2024068
+s41598-025-0105,authors,null
+s41598-025-0105,affiliations,King Saud University
+s41598-025-0105,publication_date,2025
+s41598-025-0105,venue,Scientific Reports
+s41598-025-0105,model,StyleGAN
+s41598-025-0105,datasets,Dataset: ImageNet Role: training Dataset: CIFAR-10 Role: testing Dataset: Cover images and Stego Images generated using DCT and LSB embedding Role: evaluation
+s41598-025-0105,psnr,58.27
+s41598-025-0105,ssim,0.99
+s41598-025-0105,steganalysis,None
+s41598-025-0105,extraction_accuracy,0.  1006
+s41598-025-0105,weaknesses,The authors declare no competing interests.
+s41598-025-0105,strengths,null
+s41598-025-0105,doi,10.1038/s41598-025-01054-7
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,authors,null
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,affiliations,null
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,publication_date,2023
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,venue,IEEE Trans. Netw. Sci. Eng.
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,model,A scheme combining chaotic secret sharing and GAN-based encoding
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,datasets,"DIV2K (training), COCO (training), CelebA (training, testing, validation)"
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,psnr,36.25
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,ssim,0.9747
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,steganalysis,"*   **StegExpose:** ROC curve (AUC) - ≈ 0.96 *   **Configure StegExpose to use default threshold of 0.2:** TPR = 0.81, FPR = 0.19"
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,extraction_accuracy,0.997
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,weaknesses,"The limitations of this method are that the quality of generated images is often affected by adversarial attacks, which can significantly reduce the security performance of the steganography system. Additionally, the method is sensitive to variations in image noise and requires careful tuning of the GAN parameters."
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,strengths,"GAN-based adaptive cost learning for enhanced image steganography security, progressive reconstruction on region-based secret image sharing, dynamic mapping using QR decomposition, noise resilient steganography algorithm using secret image sharing, meaning full secret sharing technique with boolean operations and polynomial interpolations."
+Secure information hiding A scheme combining chaotic secret sharing and GAN-based encod,doi,10.3390/mat16284578
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,authors,null
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,affiliations,null
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,publication_date,2024
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,venue,null
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,model,Bit-Locked Diffusion Algorithm
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,datasets,"Shackled Dancing Dataset - training, validation, testing, evaluation, cover/stego"
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,psnr,null
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,ssim,null
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,steganalysis,"Key Sensitivity and Key Space Analysis. To evaluate the security of our method, we conduct a key sensitivity test, as shown in Figure 7. When using the correct key, the hidden image is successfully recovered. However, even minute perturbations in parameters µ and r (on the order of 10−15 and 10−14) result in complete extraction failure, revealing no meaningful information. This confirms the method’s strong key dependency and resistance to unauthorized access. Moreover, the key space, determined by the parameters µ ∈ [0, 10], r ∈ [0, 1], and k ∈ [8, 20] with a precision of 10−14, exceeds 2139, providing substantial defense against brute-force attacks [1]."
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,extraction_accuracy,null
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,weaknesses,"The Shackled Dancing algorithm has limitations in terms of computational complexity, particularly during inference, which can lead to high latency. Additionally, the bit-locked diffusion process introduces constraints on the types of modifications that can be applied, potentially limiting creative control and flexibility. The limited support for non-Gaussian latent spaces also restricts the range of controllable image generation outcomes."
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,strengths,lossless and controllable
+Shackled Dancing A Bit-Locked Diffusion Algorithm for Lossless and Controlla,doi,null
+Style transfer image steganography based on GANs with frequency dom,authors,null
+Style transfer image steganography based on GANs with frequency dom,affiliations,null
+Style transfer image steganography based on GANs with frequency dom,publication_date,2023
+Style transfer image steganography based on GANs with frequency dom,venue,Adv. Neural Inf. Process. Syst.
+Style transfer image steganography based on GANs with frequency dom,model,STIS-GAN
+Style transfer image steganography based on GANs with frequency dom,datasets,STYLE TRANSFER IMAGE STEGANOGRAPHY BASED ON GANs WITH FREQUENCY DOMAIN
+Style transfer image steganography based on GANs with frequency dom,psnr,41.34
+Style transfer image steganography based on GANs with frequency dom,ssim,0.9884
+Style transfer image steganography based on GANs with frequency dom,steganalysis,SRNet: 99.96 % HiDDeN: 74.49 % Weng et al.: 75.03 %
+Style transfer image steganography based on GANs with frequency dom,extraction_accuracy,35.52 dB
+Style transfer image steganography based on GANs with frequency dom,weaknesses,null
+Style transfer image steganography based on GANs with frequency dom,strengths,"Udh: universal deep hiding for steganography, watermarking, and light field messaging"
+Style transfer image steganography based on GANs with frequency dom,doi,10.1016/j.asoc.2026.114440
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,authors,"C. Yu, D. Hu, S. Zheng, W. Jiang, M. Li, and Z. Q. Zhao"
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,affiliations,null
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,publication_date,2023
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,venue,IEEE Access
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,model,StyleGAN2-Stego
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,datasets,FFHQ
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,psnr,8
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,ssim,6.7762
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,steganalysis,StyleGAN2: detection rate of 98.1%
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,extraction_accuracy,98.72%
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,weaknesses,"The proposed method’s effectiveness is limited by its reliance on the quality and diversity of the latent space distribution, which may not fully capture all possible image variations. The generated stego-images are highly dependent on the specific StyleGAN2 architecture used, introducing potential variability across different implementations and potentially leading to fragility in real-world scenarios. Furthermore, the method's security relies heavily on maintaining the confidentiality of the latent codes, making it vulnerable if these codes are compromised."
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,strengths,Secure coverless image steganography via latent space encoding
+StyleGAN2-Stego Secure Coverless Image Steganography via Latent Space Encod,doi,10.3390/app9030164
